@@ -2,7 +2,7 @@
 
 在未 root、未解锁 Bootloader 的 Android 手机上，按档位切断预装组件的监控与设备管理（DM）上报。
 
-**下载预览版**：[v0.1.0-preview](https://git.tuxai.org/personal/privacy-shield/-/releases)（`app-release.apk`，2.4 MB，自签名，见 [发布说明](docs/release-notes-v0.1.0-preview.md)）。
+**下载预览版**：[v0.1.0-preview](https://git.tuxai.org/personal/privacy-shield/-/releases/v0.1.0-preview)（`app-release.apk`，2.4 MB，自签名；直链 `https://git.tuxai.org/personal/privacy-shield/-/raw/v0.1.0-preview/dist/app-release.apk`，见 [发布说明](docs/release-notes-v0.1.0-preview.md)）。
 
 目标机型：红米 K60 至尊版（HyperOS 3 / Android 16）；最低兼容 Android 11（API 30）。
 包名：`org.tuxai.shield`；协议：MIT。
