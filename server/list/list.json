@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "version": "2026.12.04-4",
- "updated": "2026-12-04T00:44:05+08:00",
- "next_review": "2026-12-11T00:44:05+08:00",
+ "version": "2026.12.04-5",
+ "updated": "2026-12-04T02:08:34+08:00",
+ "next_review": "2026-12-11",
  "source_license": "CC BY 4.0 (acxun) / GPL-3.0 (smokedzn 列表) / Hagezi 自有许可",
  "notes": [
   "按厂商域名族（suffix）组织：新机型、新版本新增的子域自动覆盖，不再逐主机名枚举。",
@@ -1311,6 +1311,204 @@
    "sources": [],
    "verified": "2026-12-04 dig A -> 有解析",
    "status": "pending"
+  },
+  {
+   "domain": "tpstelemetry.tencent.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "tencent-telemetry",
+   "label": "TPS 终端性能埋点",
+   "component": "",
+   "source": "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，3151 次查询",
+   "sources": [
+    "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，3151 次查询"
+   ],
+   "note": "终端性能埋点（TPS），持续上报设备性能与使用数据",
+   "verified": "2026-12-04 kr22 解析日志 3151 次 + dig A -> 113.240.74.16",
+   "status": "verified",
+   "impact": "腾讯系埋点/广告上报中断；微信、QQ、支付、小程序不受影响",
+   "vendor": "tencent",
+   "harm": "TPS 终端性能埋点：终端性能埋点（TPS），持续上报设备性能与使用数据。"
+  },
+  {
+   "domain": "otheve.beacon.qq.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "tencent-telemetry",
+   "label": "QQ/微信 beacon 上报",
+   "component": "",
+   "source": "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，2528 次查询",
+   "sources": [
+    "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，2528 次查询"
+   ],
+   "note": "beacon 埋点上报通道，周期性上报行为与设备信息",
+   "verified": "2026-12-04 kr22 解析日志 2528 次 + dig A -> 180.102.111.154",
+   "status": "verified",
+   "impact": "腾讯系埋点/广告上报中断；微信、QQ、支付、小程序不受影响",
+   "vendor": "tencent",
+   "harm": "QQ/微信 beacon 上报：beacon 埋点上报通道，周期性上报行为与设备信息。"
+  },
+  {
+   "domain": "h.trace.qq.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "tencent-telemetry",
+   "label": "腾讯链路追踪上报",
+   "component": "",
+   "source": "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，107 次查询",
+   "sources": [
+    "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，107 次查询"
+   ],
+   "note": "链路追踪上报，记录访问路径与时序",
+   "verified": "2026-12-04 kr22 解析日志 107 次 + dig A -> 58.49.216.19",
+   "status": "verified",
+   "impact": "腾讯系埋点/广告上报中断；微信、QQ、支付、小程序不受影响",
+   "vendor": "tencent",
+   "harm": "腾讯链路追踪上报：链路追踪上报，记录访问路径与时序。"
+  },
+  {
+   "domain": "sdk.e.qq.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "tencent-ad",
+   "label": "广点通广告 SDK",
+   "component": "",
+   "source": "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，102 次查询",
+   "sources": [
+    "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，102 次查询"
+   ],
+   "note": "广点通（腾讯广告）SDK 上报，用于广告归因与投放",
+   "verified": "2026-12-04 kr22 解析日志 102 次 + dig A -> 101.227.134.167",
+   "status": "verified",
+   "impact": "腾讯系埋点/广告上报中断；微信、QQ、支付、小程序不受影响",
+   "vendor": "tencent",
+   "harm": "广点通广告 SDK：广点通（腾讯广告）SDK 上报，用于广告归因与投放。"
+  },
+  {
+   "domain": "galileotelemetry.tencent.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "tencent-telemetry",
+   "label": "伽利略埋点",
+   "component": "",
+   "source": "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，61 次查询",
+   "sources": [
+    "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，61 次查询"
+   ],
+   "note": "伽利略（Galileo）埋点上报，采集使用行为",
+   "verified": "2026-12-04 kr22 解析日志 61 次 + dig A -> 121.233.239.146",
+   "status": "verified",
+   "impact": "腾讯系埋点/广告上报中断；微信、QQ、支付、小程序不受影响",
+   "vendor": "tencent",
+   "harm": "伽利略埋点：伽利略（Galileo）埋点上报，采集使用行为。"
+  },
+  {
+   "domain": "report.huatuo.qq.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "tencent-telemetry",
+   "label": "华佗崩溃上报",
+   "component": "",
+   "source": "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，32 次查询",
+   "sources": [
+    "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，32 次查询"
+   ],
+   "note": "华佗崩溃与异常上报，附带设备与堆栈信息",
+   "verified": "2026-12-04 kr22 解析日志 32 次 + dig A 无记录",
+   "status": "verified",
+   "impact": "腾讯系埋点/广告上报中断；微信、QQ、支付、小程序不受影响",
+   "vendor": "tencent",
+   "harm": "华佗崩溃上报：华佗崩溃与异常上报，附带设备与堆栈信息。"
+  },
+  {
+   "domain": "rmonitor.qq.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "tencent-telemetry",
+   "label": "腾讯远程监控",
+   "component": "",
+   "source": "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，29 次查询",
+   "sources": [
+    "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，29 次查询"
+   ],
+   "note": "远程监控上报，采集运行状态与异常",
+   "verified": "2026-12-04 kr22 解析日志 29 次 + dig A -> 115.227.12.33",
+   "status": "verified",
+   "impact": "腾讯系埋点/广告上报中断；微信、QQ、支付、小程序不受影响",
+   "vendor": "tencent",
+   "harm": "腾讯远程监控：远程监控上报，采集运行状态与异常。"
+  },
+  {
+   "domain": "tdid.m.qq.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "tencent-telemetry",
+   "label": "腾讯设备 ID",
+   "component": "",
+   "source": "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，25 次查询",
+   "sources": [
+    "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，25 次查询"
+   ],
+   "note": "设备标识服务，生成/上报设备唯一 ID",
+   "verified": "2026-12-04 kr22 解析日志 25 次 + dig A -> 101.91.33.118",
+   "status": "verified",
+   "impact": "腾讯系埋点/广告上报中断；微信、QQ、支付、小程序不受影响",
+   "vendor": "tencent",
+   "harm": "腾讯设备 ID：设备标识服务，生成/上报设备唯一 ID。"
+  },
+  {
+   "domain": "astrategy.beacon.qq.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "tencent-telemetry",
+   "label": "策略 beacon",
+   "component": "",
+   "source": "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，13 次查询",
+   "sources": [
+    "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，13 次查询"
+   ],
+   "note": "策略分发的 beacon 回执上报",
+   "verified": "2026-12-04 kr22 解析日志 13 次 + dig A -> 101.226.96.25",
+   "status": "verified",
+   "impact": "腾讯系埋点/广告上报中断；微信、QQ、支付、小程序不受影响",
+   "vendor": "tencent",
+   "harm": "策略 beacon：策略分发的 beacon 回执上报。"
+  },
+  {
+   "domain": "wup.imtt.qq.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "tencent-telemetry",
+   "label": "X5 内核上报",
+   "component": "",
+   "source": "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，12 次查询",
+   "sources": [
+    "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，12 次查询"
+   ],
+   "note": "X5 浏览器内核运行上报",
+   "verified": "2026-12-04 kr22 解析日志 12 次 + dig A -> 101.226.142.111",
+   "status": "verified",
+   "impact": "腾讯系埋点/广告上报中断；微信、QQ、支付、小程序不受影响",
+   "vendor": "tencent",
+   "harm": "X5 内核上报：X5 浏览器内核运行上报。"
+  },
+  {
+   "domain": "qqdata.ab.qq.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "tencent-telemetry",
+   "label": "AB 实验上报",
+   "component": "",
+   "source": "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，12 次查询",
+   "sources": [
+    "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，12 次查询"
+   ],
+   "note": "A/B 实验分组与曝光上报",
+   "verified": "2026-12-04 kr22 解析日志 12 次 + dig A -> 117.62.241.40",
+   "status": "verified",
+   "impact": "腾讯系埋点/广告上报中断；微信、QQ、支付、小程序不受影响",
+   "vendor": "tencent",
+   "harm": "AB 实验上报：A/B 实验分组与曝光上报。"
   }
  ]
 }
