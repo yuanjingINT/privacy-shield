@@ -14,7 +14,7 @@
 
 | 文件 | 大小 | sha256 |
 | --- | --- | --- |
-| `privacy-shield-v0.1.13.apk` | 3,028,159 B | `02a1e3814984b936c04ce4d4cc5391e202d1b2372858eba45292d918a044fe32` |
+| `privacy-shield-v0.1.13.apk` | 3,028,159 B | `0b962176f5ad1cfeacdc74ad02e2ad6b3d915b3012a85b9bfbfb2efbcc6a1faa` |
 
 - versionCode 14，minSdk 30（Android 11+）。
 
