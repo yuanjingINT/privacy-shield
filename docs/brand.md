@@ -66,3 +66,14 @@ App 在 Android 12+ 会跟随系统取色；宣传片请用下面这套深色绿
 - 卡片标题：`这档会关掉什么`
 - 名单：`名单 75 个域名`
 - 收尾：`隐私防护` · `开源 · MIT` · `更多系统即将支持`
+
+## App 图标（与宣传片同源）
+
+| 文件 | 用途 |
+| --- | --- |
+| `docs/brand/logo.svg` | 主 logo，viewBox 1024，圆角 224 深底 `#101512` + 青盾 `#8CD5B7` |
+| `docs/brand/logo-1024.png` | 位图母版，用于生成各密度桌面包图标 |
+| `docs/brand/logo-foreground-432.png` / `logo-foreground.svg` | 自适应图标前景层（透明底，盾牌落在 66dp 安全区内） |
+| `docs/brand/logo-monochrome-432.png` / `logo-monochrome.svg` | Android 13+ 主题图标单色层 |
+
+App 侧对应资源：`res/mipmap-anydpi-v26/ic_launcher{,_round}.xml`（背景 `@color/ic_launcher_background`、前景 `@drawable/ic_launcher_foreground`、主题 `@drawable/ic_launcher_monochrome`）+ `res/mipmap-{mdpi..xxxhdpi}/ic_launcher{,_round}.png` 兜底。应用内的 24dp 盾牌 `res/drawable/ic_shield.xml` 保持不变（通知小图标必须单色轮廓）。
