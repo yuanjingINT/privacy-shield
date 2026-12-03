@@ -16,8 +16,10 @@ keystore.properties
 .kotlin/
 
 # 预览版 APK 直接下载（GitLab uploads 需登录，故随仓库分发）
-!dist/*.apk
 
 # Python 缓存（server/report 的接收端是 Python）
 __pycache__/
 *.pyc
+
+# APK 不入库：只放 kr22 的 /shield/apk/ 与 release 附件（仓库里只留 torrent）
+dist/*.apk

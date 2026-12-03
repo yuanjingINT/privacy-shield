@@ -4,9 +4,12 @@
 
 ## 下载
 
+- 首选：<https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.7.apk>（kr22 直链，与更新清单里的 `apk_url` 同一个文件）
+- 备用：GitHub Release 附件
+
 | 文件 | 大小 | SHA-256 |
 | --- | --- | --- |
-| `app-release.apk` | 2.6 MB | `9cdd5313874f758296e776d34266cd28680a5f342e6c42f84cba54bb4d742893` |
+| `privacy-shield-v0.1.7.apk` | 2.6 MB | `9cdd5313874f758296e776d34266cd28680a5f342e6c42f84cba54bb4d742893` |
 
 - 包名 `org.tuxai.shield`，版本 `0.1.7`（versionCode 8），minSdk 30（Android 11+）。
 - 签名证书 SHA-256：`474f32c94639ff866ba35588a4bc0e549173aadcdcef363d296e6a5847f6520c`（与 v0.1.0–v0.1.6 同一把，可覆盖安装）。
