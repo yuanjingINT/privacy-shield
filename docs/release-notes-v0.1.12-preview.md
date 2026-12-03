@@ -13,7 +13,7 @@
 
 | 文件 | 大小 | sha256 |
 | --- | --- | --- |
-| `privacy-shield-v0.1.12.apk` | 3,028,067 B | `8c5c018e8efe83351d390176f449f81b3c1eb443a2eead8f4ae86c872caf2f6e` |
+| `privacy-shield-v0.1.12.apk` | 3,028,115 B | `c45a5e4496ae751ebed8b250c1e3465647bfbc9f87ec8d80c3c6c59e0353ddc1` |
 
 ## 拦截日志
 

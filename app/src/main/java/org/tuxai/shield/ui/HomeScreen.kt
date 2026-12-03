@@ -141,7 +141,7 @@ fun HomeScreen(
                 textAlign = TextAlign.Center,
             )
             TextButton(onClick = onOpenPrivacy) {
-                Text("隐私协议：采集什么、kr22 看到什么")
+                Text("隐私协议 · 采集什么、kr22 看到什么")
             }
             Spacer(Modifier.height(24.dp))
         }
