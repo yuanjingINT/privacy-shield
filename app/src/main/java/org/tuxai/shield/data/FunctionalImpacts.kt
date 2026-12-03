@@ -1,0 +1,33 @@
+package org.tuxai.shield.data
+
+/**
+ * 首页「这档会关掉什么」的数据来源：
+ * 1. 优先用名单条目自带的 `impact` 字段（运维后续可补，App 不用改）；
+ * 2. 名单还没带时，用这里维护的已知功能影响兜底，只对「确实在拦截列表里」的域名生效。
+ *
+ * 只登记会伤及用户功能的族；纯上报/广告目标不列，避免把正常拦截说成损失。
+ */
+object FunctionalImpacts {
+    private val FALLBACK: Map<String, String> = linkedMapOf(
+        "sec.miui.com" to "云查杀不可用（本地扫描保留）",
+        "sys.miui.com" to "部分云控特性失效（不影响开机与系统更新）",
+        "mcc.miui.com" to "信息流内容可能加载失败",
+        "detection-aigc.engine.miui.com" to "AI 通话反诈检测失效（通话本身不受影响）",
+        "fraud-detection.engine.miui.com" to "诈骗号码云端比对失效",
+        "dm.wo.com.cn" to "联通卡 DM 注册可能受影响",
+        "a.fxltsbl.com" to "移动卡 DM 注册可能受影响",
+        "zzhc.vnet.cn" to "设备注册/查找手机关联功能可能受影响",
+    )
+
+    fun collect(blocklist: Blocklist): List<String> {
+        val impacts = LinkedHashSet<String>()
+        blocklist.entries.forEach { entry ->
+            val text = entry.impact?.trim().orEmpty()
+            if (text.isNotEmpty()) impacts += text
+        }
+        FALLBACK.forEach { (domain, text) ->
+            if (blocklist.isBlocked(domain)) impacts += text
+        }
+        return impacts.toList()
+    }
+}

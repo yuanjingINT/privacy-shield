@@ -10,6 +10,9 @@ data class BlocklistEntry(
     val packageName: String?,
     val source: String?,
     val verified: String?,
+    val note: String? = null,
+    /** 名单可选的「会伤及什么功能」说明；没有时由 App 内置的 FunctionalImpacts 兜底。 */
+    val impact: String? = null,
 )
 
 /**
@@ -137,6 +140,12 @@ class Blocklist(
                         },
                         source = obj?.optString("source", "")?.ifBlank { null },
                         verified = obj?.optString("verified", "")?.ifBlank { null },
+                        note = obj?.optString("note", "")?.ifBlank { null },
+                        impact = obj?.let { entry ->
+                            entry.optString("impact", "").ifBlank {
+                                entry.optString("effects", "")
+                            }.ifBlank { null }
+                        },
                     )
                 }
                 if (parsed.isEmpty()) return null

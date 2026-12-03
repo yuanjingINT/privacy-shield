@@ -99,6 +99,10 @@ fun HomeScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (running && viewModel.functionalImpacts.isNotEmpty()) {
+                Spacer(Modifier.height(14.dp))
+                ImpactCard(viewModel.functionalImpacts)
+            }
             Spacer(Modifier.height(28.dp))
             Text(
                 text = "防护等级",
@@ -127,6 +131,29 @@ fun HomeScreen(
                 Text("隐私协议：采集什么、kr22 看到什么")
             }
             Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+private fun ImpactCard(impacts: List<String>) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = colors.secondaryContainer,
+        contentColor = colors.onSecondaryContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Text("这档会关掉什么", style = MaterialTheme.typography.titleSmall)
+            impacts.forEach { impact ->
+                Text("· $impact", style = MaterialTheme.typography.bodySmall)
+            }
+            Text(
+                "这些是换取拦截的代价，不是故障。只影响对应功能，开机、安装应用、登录和推送不受影响。",
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
         }
     }
 }
