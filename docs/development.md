@@ -70,7 +70,7 @@ App 内置 ed25519 公钥（`assets/blocklist-public.key`，base64 32 字节）�
 - 也兼容 minisign 的 74 字节格式（取末尾 64 字节），方便运维用现成工具。
 - 公钥轮换：需要发布新版 App 内置新公钥，旧版会继续拒用新签名（符合预期）。
 
-当前状态：公钥尚未内置时，App 对远程名单一律拒用（fail-closed），只用内置/缓存名单；拿到运维公钥后写入 `assets/blocklist-public.key` 即可启用更新。
+当前状态：公钥已内置（`assets/blocklist-public.key`，key id `f8d2aed9aa649858`），线上 `list.json` 与 `.sig` 端到端验签通过；签名失败时仍 fail-closed 保留旧名单。
 
 ## 测试
 
