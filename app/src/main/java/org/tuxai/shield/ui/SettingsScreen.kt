@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,6 +51,7 @@ import org.tuxai.shield.ShieldViewModel
 import org.tuxai.shield.data.Feedback
 import org.tuxai.shield.data.ImeCheck
 import org.tuxai.shield.data.ProtectionTier
+import org.tuxai.shield.data.StrictMode
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -97,6 +99,9 @@ fun SettingsScreen(
                     onSave = viewModel::saveDohEndpoint,
                 )
             }
+
+            item { SectionTitle("严格模式（实验性）") }
+            item { StrictModeCard(viewModel) }
 
             item { SectionTitle("拦截名单") }
             item {
@@ -238,6 +243,48 @@ fun SettingsScreen(
         }
     }
 
+}
+
+@Composable
+private fun StrictModeCard(viewModel: ShieldViewModel) {
+    val enabled = viewModel.settings.strictMode
+    var showDialog by remember { mutableStateOf(false) }
+    SettingsSwitchRow(
+        title = "拦掉 App 自带的 HTTPDNS",
+        subtitle = if (enabled) {
+            "已开启：B 站、美团、YY、阿里系的 App 内 DNS 被拦，强制回落到系统 DNS，我们的名单才拦得住。代价：个别 App 首屏可能变慢或报错"
+        } else {
+            "默认关闭。App 用自己的 DNS 解析时，本应用的名单拦不到；打开后强制回落，但个别 App 可能变慢或报错"
+        },
+        checked = enabled,
+        onCheckedChange = { want ->
+            if (want) showDialog = true else viewModel.setStrictMode(false)
+        },
+    )
+    if (showDialog) {
+        AlertDialog(
+            onDismissRequest = { showDialog = false },
+            title = { Text("打开严格模式？") },
+            text = {
+                Text(
+                    "会拦掉这 ${StrictMode.domains.size} 个 App 自带的 DNS 端点：\n" +
+                        StrictMode.domains.joinToString("\n") + "\n\n" +
+                        "为什么有效：这些 App 平时绕开系统 DNS 自己解析，我们的名单就拦不到；拦掉端点后它会回落到系统 DNS。\n\n" +
+                        "代价：没有回落逻辑的 App 可能首屏变慢，极少数可能报错。微信支付与系统服务不受影响（微信、Apple 的 DNS 端点不在拦截范围内）。\n\n" +
+                        "随时可以在设置里再关掉。",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDialog = false
+                    viewModel.setStrictMode(true)
+                }) { Text("打开") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDialog = false }) { Text("取消") }
+            },
+        )
+    }
 }
 
 @Composable

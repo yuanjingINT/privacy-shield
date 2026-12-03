@@ -40,6 +40,8 @@ data class ShieldSettings(
     /** 最近一次服务器测速的时间与失败原因；成功与否看 lastDohOk / lastDohMs。 */
     val dohCheckedAt: Long = 0L,
     val dohError: String = "",
+    /** 「严格模式」：拦掉 App 自带的 HTTPDNS 端点，逼它们回落系统 DNS。默认关闭。 */
+    val strictMode: Boolean = false,
 )
 
 class ShieldPreferences(context: Context) {
@@ -63,6 +65,7 @@ class ShieldPreferences(context: Context) {
         val updateSkipped = longPreferencesKey("update_skipped_version")
         val dohCheckedAt = longPreferencesKey("doh_checked_at")
         val dohError = stringPreferencesKey("doh_error")
+        val strictMode = booleanPreferencesKey("strict_mode")
     }
 
     val settings: Flow<ShieldSettings> = appContext.shieldDataStore.data
@@ -88,6 +91,7 @@ class ShieldPreferences(context: Context) {
                 updateSkippedVersionCode = prefs[Keys.updateSkipped] ?: 0L,
                 dohCheckedAt = prefs[Keys.dohCheckedAt] ?: 0L,
                 dohError = prefs[Keys.dohError] ?: "",
+                strictMode = prefs[Keys.strictMode] ?: false,
             )
         }
 
@@ -155,5 +159,9 @@ class ShieldPreferences(context: Context) {
 
     suspend fun setUpdateSkippedVersion(versionCode: Long) {
         appContext.shieldDataStore.edit { it[Keys.updateSkipped] = versionCode }
+    }
+
+    suspend fun setStrictMode(enabled: Boolean) {
+        appContext.shieldDataStore.edit { it[Keys.strictMode] = enabled }
     }
 }

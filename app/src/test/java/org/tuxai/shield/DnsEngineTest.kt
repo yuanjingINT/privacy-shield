@@ -70,4 +70,41 @@ class DnsEngineTest {
         // allowlist 里的域名不会被本机拦截（会走上游，不应在这里合成应答）
         assertEquals(false, blocklist().isBlocked("api.installer.xiaomi.com"))
     }
+
+    @Test
+    fun strictModeBlocksHttpDnsEndpointLocally() {
+        var blocked = 0
+        val engine = DnsEngine(
+            tier = ProtectionTier.MID,
+            // 非法端点：一旦走上游就会立刻失败，保证这个用例不碰网络
+            dohEndpoint = "http://127.0.0.1:9/dns-query",
+            blocklistProvider = { Blocklist.empty() },
+            protect = { _ -> },
+            onBlocked = { blocked += 1 },
+            strictMode = { true },
+        )
+        val response = engine.resolve(query("httpdns.meituan.com", DnsWire.TYPE_A))!!
+        assertEquals(1, blocked)
+        // 合成应答：NOERROR + ANCOUNT=1，rdata 0.0.0.0
+        assertEquals(0, response[3].toInt() and 0x0F)
+        assertEquals(1, ((response[6].toInt() and 0xFF) shl 8) or (response[7].toInt() and 0xFF))
+        assertEquals(0, response.copyOfRange(response.size - 4, response.size).sumOf { it.toInt() })
+    }
+
+    /** 严格模式关闭时，同一个端点不会被本应用拦，会照常走上游。 */
+    @Test
+    fun strictModeOffDoesNotBlockHttpDnsEndpoint() {
+        var blocked = 0
+        val engine = DnsEngine(
+            tier = ProtectionTier.MID,
+            dohEndpoint = "http://127.0.0.1:9/dns-query",
+            blocklistProvider = { Blocklist.empty() },
+            protect = { _ -> },
+            onBlocked = { blocked += 1 },
+        )
+        val response = engine.resolve(query("httpdns.meituan.com", DnsWire.TYPE_A))!!
+        assertEquals(0, blocked)
+        // 上游不可用 → SERVFAIL，而不是本地合成的 0.0.0.0 应答
+        assertEquals(2, response[3].toInt() and 0x0F)
+    }
 }

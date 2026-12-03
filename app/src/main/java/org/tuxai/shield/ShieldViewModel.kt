@@ -296,9 +296,9 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     /** 隧道参数（档位、排除列表）改了就必须重建，否则 addDisallowedApplication 不生效。 */
-    private fun restartIfRunning(): Boolean {
+    private fun restartIfRunning(strictMode: Boolean = settings.strictMode): Boolean {
         if (VpnState.state.value is ProtectionState.Running) {
-            VpnController.start(getApplication(), settings.tier, settings.dohEndpoint)
+            VpnController.start(getApplication(), settings.tier, settings.dohEndpoint, strictMode)
             return true
         }
         return false
@@ -308,13 +308,29 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             prefs.setTier(tier)
             if (VpnState.state.value is ProtectionState.Running) {
-                VpnController.start(getApplication(), tier, settings.dohEndpoint)
+                VpnController.start(getApplication(), tier, settings.dohEndpoint, settings.strictMode)
             }
         }
     }
 
     fun startProtection() {
-        VpnController.start(getApplication(), settings.tier, settings.dohEndpoint)
+        VpnController.start(getApplication(), settings.tier, settings.dohEndpoint, settings.strictMode)
+    }
+
+    /**
+     * 严格模式：拦掉 App 自带的 HTTPDNS 端点。默认关；打开/关闭都要重建隧道才生效
+     * （端点集合在 DnsEngine 构造时确定），重建会让网络闪断一下。
+     */
+    fun setStrictMode(enabled: Boolean) {
+        viewModelScope.launch {
+            prefs.setStrictMode(enabled)
+            val rebuilt = restartIfRunning(strictMode = enabled)
+            notice = when {
+                !enabled -> "严格模式已关闭：App 恢复用自己的 DNS，我们只能拦到走系统 DNS 的部分"
+                rebuilt -> "严格模式已开启（隧道已重建，网络闪断一下）"
+                else -> "严格模式已开启，开启防护后生效"
+            }
+        }
     }
 
     fun stopProtection() {

@@ -146,6 +146,37 @@ addDisallowedApplication(自己)      // 自己的 DoH 请求不进入 tun
 
 正因如此，「最终」档才是唯一能真正停掉组件的那一档。
 
+### 5.2 严格模式（可选，默认关闭，v0.1.10 起）
+
+有一类流量本来就绕开我们：App 自带的 **HTTPDNS**——App 先请求自家端点拿到 CDN IP，再直连，完全不经过系统 resolver，本面名单和 kr22 的 DoH 都看不到。
+
+严格模式的做法是反着用这件事：**把 HTTPDNS 端点本身拦掉**，逼这些 App 回落到系统 DNS，我们的名单才有机会生效。
+
+范围（Chief 于 2026-12-04 批准，只到这六条）：
+
+```
+httpdns.bilivideo.com        B 站点播
+httpdns.bcelive.com          B 站直播
+httpdns.meituan.com          美团
+httpdnsmultiapi.meituan.com  美团（多接口）
+union-httpdns.gslb.yy.com    YY
+httpdns.alicdn.com           阿里系
+```
+
+**绝不包含**微信（`dns.weixin.qq.com.cn`、`aedns.weixin.qq.com`、`paydns.weixin.qq.com`）与 Apple（`doh.dns.apple.com`）的端点——拦了会直接影响微信支付和系统服务。这几条域名在 `StrictModeTest` 里有断言，改动代码时会失败。
+
+实现约束（不能省）：
+
+- 这六个域名**写死在代码里**（`data/StrictMode.kt`），**不进 `list.json`**。名单解析器是「非 allow 即 block」，如果在名单里新增 `action: strict`，老客户端会把它当 block 执行——等于给所有老用户强开严格模式。新动作只能靠新版本客户端引入。
+- 默认关闭。打开时弹一次说明（列出六个端点、讲清代价、写明微信支付不受影响），确认后才生效；随时可以关。
+- 命中后和普通拦截一样：本机合成应答、计入本机拦截计数，不向服务器上报任何内容。
+- 开关改变需要重建隧道（当前实现：`VpnController.start(..., strictMode)` + 服务内 `DnsEngine.strictMode`），重建会让网络闪断一下。
+- 匹配规则：精确或子域（`a.httpdns.meituan.com` 也命中）。
+
+代价（UI 原话）：「没有回落逻辑的 App 可能首屏变慢，极少数可能报错。」
+
+实测（模拟器 `emulator-5554`，v0.1.10，低级档）：打开严格模式后 `ping httpdns.meituan.com` / `httpdns.alicdn.com` / `union-httpdns.gslb.yy.com` 都解析到本机（0.0.0.0，被系统折算成 127.0.0.1）；`dns.weixin.qq.com.cn`、`api.bilibili.com`、`example.com` 解析正常；关掉后美团端点立刻恢复真实 IP。
+
 ## 6. 权限清单
 
 | 权限 / 声明 | 为什么需要 | 不给会怎样 | 备注 |

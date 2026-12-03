@@ -6,12 +6,18 @@ import androidx.core.content.ContextCompat
 import org.tuxai.shield.data.ProtectionTier
 
 object VpnController {
-    fun start(context: Context, tier: ProtectionTier, dohEndpoint: String) {
+    fun start(
+        context: Context,
+        tier: ProtectionTier,
+        dohEndpoint: String,
+        strictMode: Boolean = false,
+    ) {
         VpnState.set(ProtectionState.Preparing)
         val intent = Intent(context, ShieldVpnService::class.java).apply {
             action = ShieldVpnService.ACTION_START
             putExtra(ShieldVpnService.EXTRA_TIER, tier.id)
             putExtra(ShieldVpnService.EXTRA_DOH, dohEndpoint)
+            putExtra(ShieldVpnService.EXTRA_STRICT, strictMode)
         }
         try {
             ContextCompat.startForegroundService(context, intent)

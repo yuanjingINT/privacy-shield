@@ -3,6 +3,7 @@ package org.tuxai.shield.vpn
 import java.net.DatagramSocket
 import org.tuxai.shield.data.Blocklist
 import org.tuxai.shield.data.ProtectionTier
+import org.tuxai.shield.data.StrictMode
 
 /**
  * 单个 DNS 查询的处理：命中名单 → 合成应答；未命中 → 按档位选上游。
@@ -15,12 +16,18 @@ class DnsEngine(
     private val onBlocked: () -> Unit,
     private val onUpstreamProblem: () -> Unit = {},
     private val onUpstreamRecovered: () -> Unit = {},
+    /** 严格模式：只有在用户于设置页打开后才为 true；默认关闭。 */
+    private val strictMode: () -> Boolean = { false },
 ) {
     private val health = UpstreamHealthTracker()
 
     fun resolve(packet: ByteArray): ByteArray? {
         val query = DnsWire.parseQuery(packet) ?: return null
         val domain = Blocklist.normalize(query.name)
+        if (strictMode() && StrictMode.matches(domain)) {
+            onBlocked()
+            return DnsWire.buildBlockedResponse(query)
+        }
         if (blocklistProvider().isBlocked(domain)) {
             onBlocked()
             return DnsWire.buildBlockedResponse(query)

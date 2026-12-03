@@ -33,6 +33,7 @@ class ShieldVpnService : VpnService() {
         const val ACTION_STOP = "org.tuxai.shield.vpn.STOP"
         const val EXTRA_TIER = "tier"
         const val EXTRA_DOH = "doh"
+        const val EXTRA_STRICT = "strict"
         private const val NOTIFICATION_ID = 1001
         private const val CHANNEL_ID = "shield_vpn"
         private const val TUN_ADDRESS = "10.111.222.1"
@@ -57,8 +58,9 @@ class ShieldVpnService : VpnService() {
             ACTION_START -> {
                 val tier = ProtectionTier.fromId(intent.getStringExtra(EXTRA_TIER))
                 val doh = intent.getStringExtra(EXTRA_DOH) ?: Defaults.DOH_ENDPOINT
+                val strict = intent.getBooleanExtra(EXTRA_STRICT, false)
                 startForegroundCompat(tier)
-                if (!establish(tier, doh)) {
+                if (!establish(tier, doh, strict)) {
                     VpnState.fail("VPN 建立失败，请检查是否有其它 VPN 正在运行")
                     stopEverything()
                     return START_NOT_STICKY
@@ -78,7 +80,7 @@ class ShieldVpnService : VpnService() {
         return START_REDELIVER_INTENT
     }
 
-    private fun establish(tier: ProtectionTier, doh: String): Boolean {
+    private fun establish(tier: ProtectionTier, doh: String, strict: Boolean): Boolean {
         teardownTun()
         val app = application as ShieldApp
         val builder = Builder()
@@ -128,13 +130,14 @@ class ShieldVpnService : VpnService() {
                 app.diagnosticsBuffer.append("dns", "upstream recovered")
                 VpnState.clearUpstreamProblem()
             },
+            strictMode = { strict },
         )
         tun = descriptor
         running = true
         VpnState.set(ProtectionState.Running(tier))
         app.diagnosticsBuffer.append(
             "vpn",
-            "established tier=${tier.id} excluded_apps=$excludedApplied/${excluded.size}",
+            "established tier=${tier.id} excluded_apps=$excludedApplied/${excluded.size} strict=$strict",
         )
         // 连接时测一次速：一次 example.com 的 DoH 查询，成功显示毫秒数，失败显示原因。
         if (tier != ProtectionTier.LOW) {
