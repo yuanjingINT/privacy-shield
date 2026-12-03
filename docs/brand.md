@@ -6,9 +6,9 @@
 
 | 文件 | 用途 |
 | --- | --- |
-| `docs/brand/app-icon.svg` | 矢量源文件（圆角方底 + 盾牌） |
-| `docs/brand/app-icon-1024.png` | 1024×1024 透明外框（实际底为 #101512 圆角方） |
-| `docs/brand/app-icon-512.png` | 512×512 |
+| `docs/brand/app-icon.svg` | **仅历史参考**（盾高 68.75%，比现行 logo 大一圈），已移到 `legacy/` |
+| `docs/brand/app-icon-1024.png` | **仅历史参考**，已移到 `legacy/`；现行 logo 用 `logo-1024.png` |
+| `docs/brand/app-icon-512.png` | **仅历史参考**，已移到 `legacy/` |
 
 形状：24×24 viewBox 的 Material shield 路径 `M12,1L3,5v6c0,5.55 3.84,10.74 9,12 5.16,-1.26 9,-6.45 9,-12V5l-9,-4z`，圆角 224/1024。
 
