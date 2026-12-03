@@ -73,7 +73,8 @@ class DnsWireTest {
     @Test
     fun ednsOptIsEchoed() {
         val query = DnsWire.parseQuery(dnsQuery("api.installer.xiaomi.com", DnsWire.TYPE_A, edns = true))!!
-        assertNotNull(query.opt)
+        assertNotNull(query.optPayloadSize)
+        assertEquals(4096, query.optPayloadSize)
         val response = DnsWire.buildBlockedResponse(query)
         // ARCOUNT = 1
         assertEquals(1, (response[10].toInt() shl 8) or (response[11].toInt() and 0xFF))

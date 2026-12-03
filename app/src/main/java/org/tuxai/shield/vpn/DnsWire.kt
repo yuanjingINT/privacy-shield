@@ -15,7 +15,8 @@ object DnsWire {
         val qclass: Int,
         val recursionDesired: Boolean,
         val question: ByteArray,
-        val opt: ByteArray?,
+        /** 查询里 EDNS0 OPT 记录的 UDP 负载大小；null 表示没有 OPT。 */
+        val optPayloadSize: Int?,
     )
 
     fun parseQuery(buffer: ByteArray, offset: Int = 0, length: Int = buffer.size): Query? {
@@ -49,7 +50,7 @@ object DnsWire {
         val questionEnd = cursor + 4
         val question = buffer.copyOfRange(offset + 12, questionEnd)
 
-        var opt: ByteArray? = null
+        var optPayloadSize: Int? = null
         var recordCursor = questionEnd
         var index = 0
         while (index < additionalCount && recordCursor < end) {
@@ -72,7 +73,8 @@ object DnsWire {
             val dataLength = u16(buffer, recordCursor + 8)
             if (recordCursor + 10 + dataLength > end) break
             if (recordType == TYPE_OPT) {
-                opt = buffer.copyOfRange(recordCursor, recordCursor + 10 + dataLength)
+                // class 字段在 OPT 里是请求方的 UDP 负载大小
+                optPayloadSize = u16(buffer, recordCursor + 2)
                 break
             }
             recordCursor += 10 + dataLength
@@ -86,7 +88,7 @@ object DnsWire {
             qclass = qclass,
             recursionDesired = flags and 0x0100 != 0,
             question = question,
-            opt = opt,
+            optPayloadSize = optPayloadSize,
         )
     }
 
@@ -144,13 +146,12 @@ object DnsWire {
     }
 
     private fun optRecord(query: Query): ByteArray? {
-        val source = query.opt ?: return null
+        val payloadSize = query.optPayloadSize ?: return null
         val record = ByteArray(11)
         record[0] = 0
         putU16(record, 1, TYPE_OPT)
         // class 字段在 OPT 里是请求方的 UDP 负载大小，沿用查询里的值
-        record[3] = source[3]
-        record[4] = source[4]
+        putU16(record, 3, payloadSize)
         // TTL（ext-rcode/version/flags）与 rdlen 均为 0
         return record
     }

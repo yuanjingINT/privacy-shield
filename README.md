@@ -26,7 +26,7 @@ cd privacy-shield
 # 产物：app/build/outputs/apk/debug/app-debug.apk
 ```
 
-首次构建会下载 Gradle 依赖。`settings.gradle.kts` 默认把阿里云 Maven 镜像放在官方源前面（`dl.google.com` 在部分网络不可达）；网络能直连 Google 时可以删掉 `maven.aliyun.com` 两行。`local.properties` 里的 `sdk.dir` 指向本机 SDK。
+首次构建会下载 Gradle 依赖。`settings.gradle.kts` 默认把华为云 / 阿里云 Maven 镜像放在官方源前面（`dl.google.com` 在部分网络不可达）；网络能直连 Google 时可以删掉这几行镜像。`local.properties` 里的 `sdk.dir` 指向本机 SDK。
 
 安装：
 

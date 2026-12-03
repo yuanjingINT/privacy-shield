@@ -17,7 +17,7 @@ class Ipv4Test {
         packet[9] = 17
         packet[12] = 10; packet[13] = 0; packet[14] = 0; packet[15] = 1
         packet[16] = 10; packet[17] = 0; packet[18] = 0; packet[19] = 2
-        packet[20] = 0x9C; packet[21] = 0x40 // 40000
+        packet[20] = 0x9C.toByte(); packet[21] = 0x40 // 40000
         packet[22] = 0; packet[23] = 53
         val udpLength = 8 + payload.size
         packet[24] = ((udpLength shr 8) and 0xFF).toByte()
