@@ -118,4 +118,21 @@ class BlocklistTest {
         assertTrue(list.isBlocked("detection-aigc.engine.miui.com"))
         assertFalse(list.isBlocked("api.installer.xiaomi.com"))
     }
+
+    @Test
+    fun parsesLiveKr22Response() {
+        // 2026-12-03 从 kr22 实际拉到的 /shield/list.json 快照：
+        // 数组键是 domains、字段用 component、时间是 updated、version 是字符串、match 全是 suffix
+        val json = javaClass.classLoader!!.getResource("kr22-live-list.json")!!.readText()
+        val list = Blocklist.parse(json, 0L)
+        assertNotNull(list)
+        // 7 条里 1 条是 action=allow，不进 block 列表
+        assertEquals(6, list!!.size)
+        assertTrue(list.updatedAtMillis > 0)
+        assertTrue(list.isBlocked("dm.wo.com.cn"))
+        assertTrue(list.isBlocked("x.dm.wo.com.cn"))
+        assertTrue(list.isBlocked("event-log.cnbj1.mi-fds.com"))
+        assertFalse(list.isBlocked("api.installer.xiaomi.com"))
+        assertFalse(list.isBlocked("sub.api.installer.xiaomi.com"))
+    }
 }

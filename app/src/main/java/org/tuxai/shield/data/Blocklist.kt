@@ -111,7 +111,11 @@ class Blocklist(
                     parsed += BlocklistEntry(
                         domain = normalized,
                         category = obj?.optString("category", "unknown")?.ifBlank { "unknown" } ?: "unknown",
-                        packageName = obj?.optString("package", "")?.ifBlank { null },
+                        packageName = obj?.let { entry ->
+                            entry.optString("package", "").ifBlank {
+                                entry.optString("component", "")
+                            }.ifBlank { null }
+                        },
                         source = obj?.optString("source", "")?.ifBlank { null },
                         verified = obj?.optString("verified", "")?.ifBlank { null },
                     )
@@ -126,13 +130,19 @@ class Blocklist(
                 }
 
                 val updated = root?.let { node ->
-                    parseTime(node.optString("updated_at").ifBlank { node.optString("updatedAt") })
-                } ?: null
+                    parseTime(
+                        node.optString("updated_at").ifBlank {
+                            node.optString("updatedAt").ifBlank {
+                                node.optString("updated")
+                            }
+                        },
+                    )
+                }
 
                 Blocklist(
                     entries = parsed,
                     allowRaw = allow,
-                    version = root?.optInt("version", 1) ?: 1,
+                    version = parseVersion(root?.opt("version")),
                     updatedAtMillis = updated ?: fallbackUpdatedAt,
                 )
             } catch (_: Exception) {
@@ -146,10 +156,24 @@ class Blocklist(
                 ?: root.optJSONArray("domains")
                 ?: root.optJSONArray("rules")
 
-        private fun parseTime(raw: String): Long? = try {
-            if (raw.isBlank()) null else Instant.parse(raw).toEpochMilli()
-        } catch (_: Exception) {
-            null
+        /** version 可能是数字，也可能是 "2026.12.03-1" 这类字符串；取不到就记 0。 */
+        private fun parseVersion(value: Any?): Int = when (value) {
+            is Number -> value.toInt()
+            is String -> value.takeWhile { it.isDigit() }.take(9).toIntOrNull() ?: 0
+            else -> 0
+        }
+
+        private fun parseTime(raw: String): Long? {
+            if (raw.isBlank()) return null
+            return try {
+                Instant.parse(raw).toEpochMilli()
+            } catch (_: Exception) {
+                try {
+                    java.time.OffsetDateTime.parse(raw).toInstant().toEpochMilli()
+                } catch (_: Exception) {
+                    null
+                }
+            }
         }
     }
 }

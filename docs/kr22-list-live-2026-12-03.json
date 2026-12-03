@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "version": "2026.12.03-1",
+  "updated": "2026-12-03T22:10:00+08:00",
+  "next_review": "2026-12-04T22:30:00+08:00",
+  "source_license": "CC BY 4.0",
+  "notes": [
+    "action=block 的域名由 App 本地应答 0.0.0.0（低级）或由 kr22 DoH 黑洞（中级及以上）。",
+    "api.installer.xiaomi.com 显式 allow：拦截会导致无法安装/更新应用。",
+    "zzhc.vnet.cn 已命中 kr22 现有第三方 adblock 表（/etc/dnsmasq-adblock.hosts:80636），观察期内实际仍被拦截。",
+    "fxltsbl.com 另有 m.fxltsbl.com / auc.fxltsbl.com 属同一移动 DM 服务（来源报告 L835），本轮名单未纳入，标记待核。"
+  ],
+  "domains": [
+    {
+      "domain": "dm.wo.com.cn",
+      "match": "suffix",
+      "action": "block",
+      "category": "carrier-dm",
+      "label": "联通 DM 远程管理",
+      "component": "com.mobiletools.systemhelper",
+      "port_hint": "http/18080",
+      "source": "https://github.com/acxun/hyperos-dm-report/blob/main/docs/report_public.md#L17",
+      "verified": "2026-12-03 dig A -> 223.111.128.82 (CNAME icloudv6.com)"
+    },
+    {
+      "domain": "a.fxltsbl.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "carrier-dm",
+      "label": "移动 DM 远程管理",
+      "component": "com.miui.dmregservice",
+      "port_hint": "https/443 + coap/5683",
+      "source": "https://github.com/acxun/hyperos-dm-report/blob/main/docs/report_public.md#L18",
+      "verified": "2026-12-03 dig A -> 117.134.71.39"
+    },
+    {
+      "domain": "zzhc.vnet.cn",
+      "match": "suffix",
+      "action": "block",
+      "category": "carrier-registration",
+      "label": "电信终端自动注册",
+      "component": "com.xiaomi.registration",
+      "port_hint": "https/443",
+      "source": "https://github.com/acxun/hyperos-dm-report/blob/main/docs/report_public.md#L23",
+      "verified": "2026-12-03 kr22 解析被现有 adblock 表劫持为 0.0.0.0"
+    },
+    {
+      "domain": "typdm.tydevice.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "carrier-registration",
+      "label": "电信终端自动注册（备用通道）",
+      "component": "com.xiaomi.registration",
+      "port_hint": "http/80",
+      "source": "https://github.com/acxun/hyperos-dm-report/blob/main/docs/report_public.md#L475",
+      "verified": "2026-12-03 dig A -> 106.120.143.227"
+    },
+    {
+      "domain": "event-log.cnbj1.mi-fds.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "telemetry",
+      "label": "系统遥测事件上报",
+      "component": "com.miui.misightservice + /system_ext/bin/misight",
+      "port_hint": "https/443",
+      "source": "https://github.com/acxun/hyperos-dm-report/blob/main/docs/report_public.md#L19",
+      "verified": "2026-12-03 dig A -> 120.133.85.142 (CNAME cnbj1.mi-fds.com)"
+    },
+    {
+      "domain": "detection-aigc.engine.miui.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "ai-call-detection",
+      "label": "AI 通话防诈视频上传",
+      "component": "com.miui.guardprovider",
+      "port_hint": "https/443",
+      "source": "https://github.com/acxun/hyperos-dm-report/blob/main/docs/report_public.md#L21",
+      "verified": "2026-12-03 dig A -> 120.133.33.137 等 4 个 ALB 地址"
+    },
+    {
+      "domain": "api.installer.xiaomi.com",
+      "match": "suffix",
+      "action": "allow",
+      "category": "app-install",
+      "label": "系统包管理器（必须放行）",
+      "component": "com.miui.packageinstaller",
+      "port_hint": "https/443",
+      "source": "https://github.com/acxun/hyperos-dm-report/blob/main/docs/report_public.md#L22",
+      "verified": "2026-12-03 dig A -> 101.126.91.123 等"
+    }
+  ]
+}
