@@ -94,6 +94,7 @@ class ShieldVpnService : VpnService() {
         val descriptor = try {
             builder.establish()
         } catch (error: Exception) {
+            (application as ShieldApp).diagnosticsBuffer.append("vpn", "establish exception: ${error.javaClass.simpleName}")
             null
         } ?: return false
 
@@ -106,13 +107,18 @@ class ShieldVpnService : VpnService() {
             onBlocked = { VpnState.onBlocked() },
             onUpstreamProblem = {
                 val upstream = if (tier == ProtectionTier.LOW) "明文 DNS 上游" else "DoH 端点"
+                (application as ShieldApp).diagnosticsBuffer.append("dns", "upstream failures >= 3 ($upstream)")
                 VpnState.reportUpstreamProblem("$upstream 连续 3 次无响应，域名解析可能已失效")
             },
-            onUpstreamRecovered = { VpnState.clearUpstreamProblem() },
+            onUpstreamRecovered = {
+                (application as ShieldApp).diagnosticsBuffer.append("dns", "upstream recovered")
+                VpnState.clearUpstreamProblem()
+            },
         )
         tun = descriptor
         running = true
         VpnState.set(ProtectionState.Running(tier))
+        (application as ShieldApp).diagnosticsBuffer.append("vpn", "established tier=${tier.id}")
         worker = thread(name = "shield-dns-loop", isDaemon = true) {
             readLoop(descriptor)
         }

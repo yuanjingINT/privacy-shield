@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "version": "2026.12.03-3",
- "updated": "2026-12-03T22:59:48+08:00",
+ "version": "2026.12.04-1",
+ "updated": "2026-12-04T00:29:38+08:00",
  "next_review": "2026-12-10T22:54:29+08:00",
  "source_license": "CC BY 4.0 (acxun) / GPL-3.0 (smokedzn 列表) / Hagezi 自有许可",
  "notes": [
@@ -11,7 +11,8 @@
   "zzhc.vnet.cn 同时命中 kr22 现有第三方 adblock 表（/etc/dnsmasq-adblock.hosts:80636）。",
   "待核（未纳入 block）：browser.miui.com（浏览器后端，可能影响功能）、n.xiaomi.com（含开发者/主题接口）、io.mi.com（应用商店/BBS 接口）、sdkconfig.<region>.xiaomi.com（非 ad 命名空间）。",
   "smokedzn 原列表包含 account/xmpush/pay 等，本名单按边界剔除，不作为直接采用。",
-  "impact 字段：仅对会伤及功能的族填写人话说明；App 优先读它，读不到才用内置兜底。"
+  "impact 字段：仅对会伤及功能的族填写人话说明；App 优先读它，读不到才用内置兜底。",
+  "vendor 字段：xiaomi | carrier；后续 OPPO/vivo/荣耀/三星按同样字段扩展，App 解析无需改动。"
  ],
  "domains": [
   {
@@ -28,7 +29,8 @@
    "note": "HTTP 18080，周期上报设备/SIM/位置/App 列表",
    "verified": "2026-12-03 dig A -> 63ce5fd2be92dcdf.icloudv6.com.",
    "status": "verified",
-   "impact": "联通远程管理通道断掉"
+   "impact": "联通远程管理通道断掉",
+   "vendor": "carrier"
   },
   {
    "domain": "a.fxltsbl.com",
@@ -44,7 +46,8 @@
    "note": "HTTPS 443 主上报",
    "verified": "2026-12-03 dig A -> 117.134.71.39",
    "status": "verified",
-   "impact": "移动 DM 远程管理通道断掉"
+   "impact": "移动 DM 远程管理通道断掉",
+   "vendor": "carrier"
   },
   {
    "domain": "b.fxltsbl.com",
@@ -60,7 +63,8 @@
    "note": "备用上报",
    "verified": "2026-12-03 dig A -> 117.134.71.39",
    "status": "verified",
-   "impact": "移动 DM 备用通道断掉"
+   "impact": "移动 DM 备用通道断掉",
+   "vendor": "carrier"
   },
   {
    "domain": "m.fxltsbl.com",
@@ -76,7 +80,8 @@
    "note": "LwM2M / CoAP 5683 备用管理",
    "verified": "2026-12-03 dig A -> 117.134.71.81",
    "status": "verified",
-   "impact": "移动 DM CoAP 管理通道断掉"
+   "impact": "移动 DM CoAP 管理通道断掉",
+   "vendor": "carrier"
   },
   {
    "domain": "auc.fxltsbl.com",
@@ -92,7 +97,8 @@
    "note": "SIM 实名认证上传",
    "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
    "status": "verified",
-   "impact": "移动 DM 实名拍照上传不可用"
+   "impact": "移动 DM 实名拍照上传不可用",
+   "vendor": "carrier"
   },
   {
    "domain": "zzhc.vnet.cn",
@@ -108,7 +114,8 @@
    "note": "HTTPS 443，注册设备信息",
    "verified": "2026-12-03 dig A -> 114.80.36.185",
    "status": "verified",
-   "impact": "电信终端自动注册停用"
+   "impact": "电信终端自动注册停用",
+   "vendor": "carrier"
   },
   {
    "domain": "typdm.tydevice.com",
@@ -124,7 +131,8 @@
    "note": "HTTP 80 明文 JSON",
    "verified": "2026-12-03 dig A -> 106.120.143.227",
    "status": "verified",
-   "impact": "电信终端自动注册停用"
+   "impact": "电信终端自动注册停用",
+   "vendor": "carrier"
   },
   {
    "domain": "tracking.miui.com",
@@ -140,7 +148,8 @@
    ],
    "note": "Hagezi Xiaomi Tracker",
    "verified": "2026-12-03 dig A -> extranet-ipv4-pub-alisgp.alb.xiaomi.com.",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "tracking.intl.miui.com",
@@ -156,7 +165,8 @@
    ],
    "note": "Hagezi Xiaomi Tracker",
    "verified": "2026-12-03 dig A -> bigdata-onetrack01-pri-alisgp.alb.xiaomi.com.",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "tracking.eu.miui.com",
@@ -172,7 +182,8 @@
    ],
    "note": "Hagezi Xiaomi Tracker",
    "verified": "2026-12-03 dig A -> extranet-ipv4-pub-azams.alb.xiaomi.com.",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "tracking.rus.miui.com",
@@ -187,7 +198,8 @@
    ],
    "note": "Hagezi Xiaomi Tracker",
    "verified": "2026-12-03 dig A -> ;; communications error to 1.1.1.1#53: timed out",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "tracking.india.miui.com",
@@ -202,7 +214,8 @@
    ],
    "note": "Hagezi Xiaomi Tracker",
    "verified": "2026-12-03 dig A -> extranet-ipv4-pub-azpn.alb.xiaomi.com.",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "mistat.xiaomi.com",
@@ -218,7 +231,8 @@
    ],
    "note": "Hagezi Xiaomi Tracker",
    "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "mistat.intl.xiaomi.com",
@@ -234,7 +248,8 @@
    ],
    "note": "Hagezi Xiaomi Tracker",
    "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "mistat.rus.xiaomi.com",
@@ -250,7 +265,8 @@
    ],
    "note": "Hagezi Xiaomi Tracker",
    "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "mistat.india.xiaomi.com",
@@ -266,7 +282,8 @@
    ],
    "note": "Hagezi Xiaomi Tracker",
    "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "stat.xiaomi.com",
@@ -282,7 +299,8 @@
    ],
    "note": "Hagezi Xiaomi Tracker",
    "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "stat.miui.com",
@@ -298,7 +316,8 @@
    ],
    "note": "Hagezi Xiaomi Tracker",
    "verified": "2026-12-03 dig A -> 180.186.32.218",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "pt.xiaomi.com",
@@ -314,7 +333,8 @@
    ],
    "note": "Hagezi Xiaomi Tracker",
    "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "inf.miui.com",
@@ -330,7 +350,8 @@
    ],
    "note": "Hagezi Xiaomi Tracker",
    "verified": "2026-12-03 dig A -> 127.0.0.1",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "sys.miui.com",
@@ -347,7 +368,8 @@
    "note": "可能导致部分云控特性失效，不影响开机与更新",
    "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
    "status": "verified",
-   "impact": "部分云控特性失效，不影响开机与系统更新"
+   "impact": "部分云控特性失效，不影响开机与系统更新",
+   "vendor": "xiaomi"
   },
   {
    "domain": "event-log.cnbj1.mi-fds.com",
@@ -362,7 +384,8 @@
    ],
    "note": "含 root shell 的 misight 上报通道",
    "verified": "2026-12-03 dig A -> cnbj1.mi-fds.com.",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "ad.xiaomi.com",
@@ -378,7 +401,8 @@
    ],
    "note": "Hagezi Xiaomi Tracker",
    "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "ad.intl.xiaomi.com",
@@ -394,7 +418,8 @@
    ],
    "note": "Hagezi Xiaomi Tracker",
    "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "ad.eu.xiaomi.com",
@@ -410,7 +435,8 @@
    ],
    "note": "suffix 覆盖",
    "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "ad.india.xiaomi.com",
@@ -426,7 +452,8 @@
    ],
    "note": "suffix 覆盖",
    "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "ad.rus.xiaomi.com",
@@ -442,7 +469,8 @@
    ],
    "note": "suffix 覆盖",
    "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "sdkconfig.ad.xiaomi.com",
@@ -457,7 +485,8 @@
    ],
    "note": "smokedzn 列表",
    "verified": "2026-12-03 dig A -> extranet-ipv4-pub-alisgp.alb.xiaomi.com.",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "sdkconfig.ad.intl.xiaomi.com",
@@ -472,7 +501,8 @@
    ],
    "note": "smokedzn 列表",
    "verified": "2026-12-03 dig A -> bigdata-onetrack02-pri-alisgp.alb.xiaomi.com.",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "sdkconfig.ad.eu.xiaomi.com",
@@ -487,7 +517,8 @@
    ],
    "note": "smokedzn 列表",
    "verified": "2026-12-03 dig A -> extranet-ipv4-pub-azams.alb.xiaomi.com.",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "sdkconfig.ad.india.xiaomi.com",
@@ -502,7 +533,8 @@
    ],
    "note": "smokedzn 列表",
    "verified": "2026-12-03 dig A -> 20.33.83.90",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "sdkconfig.ad.rus.xiaomi.com",
@@ -517,7 +549,8 @@
    ],
    "note": "smokedzn 列表",
    "verified": "2026-12-03 dig A -> extranet-ipv4-pub-4-ksmos-epc.alb.xiaomi.com.",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "a.market.xiaomi.com",
@@ -535,7 +568,8 @@
    "note": "t1/t5.a.market 子域随之覆盖；不影响 api.installer.xiaomi.com",
    "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
    "status": "verified",
-   "impact": "安装器推荐位不加载，安装功能正常"
+   "impact": "安装器推荐位不加载，安装功能正常",
+   "vendor": "xiaomi"
   },
   {
    "domain": "pandora.xiaomi.com",
@@ -551,7 +585,8 @@
    ],
    "note": "Hagezi Xiaomi Tracker",
    "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "union.mi.com",
@@ -567,7 +602,8 @@
    ],
    "note": "Hagezi Xiaomi Tracker",
    "verified": "2026-12-03 dig A -> b2c-intranet-pri-c3-c4.alb.xiaomi.srv.",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "union.xiaomi.com",
@@ -583,7 +619,8 @@
    ],
    "note": "Hagezi Xiaomi Tracker",
    "verified": "2026-12-03 dig A -> cname.mione.b2c.srv.",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "mcc.miui.com",
@@ -600,7 +637,8 @@
    "note": "可能影响信息流内容加载",
    "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
    "status": "verified",
-   "impact": "信息流可能加载失败"
+   "impact": "信息流可能加载失败",
+   "vendor": "xiaomi"
   },
   {
    "domain": "sec.miui.com",
@@ -618,7 +656,8 @@
    "note": "含 virus-engine / flash；云查杀会不可用，本地扫描保留",
    "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
    "status": "verified",
-   "impact": "云查杀不可用，本地扫描保留；安全中心上报停止"
+   "impact": "云查杀不可用，本地扫描保留；安全中心上报停止",
+   "vendor": "xiaomi"
   },
   {
    "domain": "fraud-detection.engine.miui.com",
@@ -634,7 +673,8 @@
    "note": "上报型反诈",
    "verified": "2026-12-03 dig A -> matrix-pub-c3-c4.alb.xiaomi.com.",
    "status": "verified",
-   "impact": "NFC 反诈配置与举报不可用"
+   "impact": "NFC 反诈配置与举报不可用",
+   "vendor": "xiaomi"
   },
   {
    "domain": "detection-aigc.engine.miui.com",
@@ -650,7 +690,8 @@
    "note": "每段 3 秒 clip.mp4 上传",
    "verified": "2026-12-03 dig A -> extranet-alllines-pub-c3-c4.alb.xiaomi.com.",
    "status": "verified",
-   "impact": "AI 通话反诈检测失效"
+   "impact": "AI 通话反诈检测失效",
+   "vendor": "xiaomi"
   },
   {
    "domain": "update.miui.com",
@@ -665,7 +706,8 @@
    ],
    "note": "拦截会导致无法检查/下载系统更新",
    "verified": "2026-12-03 dig A -> extranet-ipv4-pub-alisgp.alb.xiaomi.com.",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "update.intl.miui.com",
@@ -680,7 +722,8 @@
    ],
    "note": "同上",
    "verified": "2026-12-03 dig A -> extranet-ipv4-pub-alisgp.alb.xiaomi.com.",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "account.xiaomi.com",
@@ -695,7 +738,8 @@
    ],
    "note": "拦截会导致无法登录/同步；公开列表中有拦截项，本名单显式 allow 防误拦",
    "verified": "2026-12-03 dig A -> 161.117.94.168",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "api.account.xiaomi.com",
@@ -710,7 +754,8 @@
    ],
    "note": "同上；公开列表中有拦截项，本名单显式 allow 防误拦",
    "verified": "2026-12-03 dig A -> 8.219.11.240",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "zhuti.xiaomi.com",
@@ -725,7 +770,8 @@
    ],
    "note": "拦截会导致主题无法浏览/下载；公开列表中有拦截项，本名单显式 allow 防误拦",
    "verified": "2026-12-03 dig A -> matrix-pri-alisgp.alb.xiaomi.com.",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "theme.xiaomi.com",
@@ -740,7 +786,8 @@
    ],
    "note": "同上",
    "verified": "2026-12-03 dig A -> matrix-pub-c3-c4.alb.xiaomi.com.",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "api.installer.xiaomi.com",
@@ -757,7 +804,8 @@
    ],
    "note": "拦截会导致无法安装/更新应用；公开列表中有拦截项，本名单显式 allow 防误拦",
    "verified": "2026-12-03 dig A -> extranet-ipv4-appmarket-c3-ak.slb.miui.com.",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "app.mi.com",
@@ -772,7 +820,8 @@
    ],
    "note": "拦截会导致应用下载失败；公开列表中有拦截项，本名单显式 allow 防误拦",
    "verified": "2026-12-03 dig A -> 124.251.101.62",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "pay.xiaomi.com",
@@ -788,7 +837,8 @@
    ],
    "note": "拦截会导致支付失败；公开列表中有拦截项，本名单显式 allow 防误拦",
    "verified": "2026-12-03 dig A -> cash.pay.xiaomi.com.",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "xmpush.xiaomi.com",
@@ -804,7 +854,8 @@
    ],
    "note": "拦截会导致通知收不到（含 register 子域）；公开列表中有拦截项，本名单显式 allow 防误拦",
    "verified": "2026-12-03 无 A 记录",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "register.xmpush.xiaomi.com",
@@ -819,7 +870,8 @@
    ],
    "note": "同上；公开列表中有拦截项，本名单显式 allow 防误拦",
    "verified": "2026-12-03 dig A -> 47.74.193.254",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   },
   {
    "domain": "i.mi.com",
@@ -834,7 +886,8 @@
    ],
    "note": "拦截会影响云同步与查找设备；公开列表中有拦截项，本名单显式 allow 防误拦",
    "verified": "2026-12-03 dig A -> 161.117.98.244",
-   "status": "verified"
+   "status": "verified",
+   "vendor": "xiaomi"
   }
  ]
 }

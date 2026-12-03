@@ -38,6 +38,10 @@
 
 不采集设备信息、没有广告和统计 SDK。完整说明：[docs/privacy-policy.md](docs/privacy-policy.md)。
 
+## 路线图
+
+**更多系统即将支持。** 目前只覆盖小米、Redmi、POCO；后续 OPPO、vivo、荣耀、三星的遥测域名族会按同样的方式补（suffix 域名族 + 公开来源 + 签名名单），App 不用改匹配逻辑。
+
 ## 许可
 
 MIT。预览版用自签名，正式版会换 key，到时需要卸载重装。

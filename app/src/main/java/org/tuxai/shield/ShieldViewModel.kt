@@ -1,6 +1,7 @@
 package org.tuxai.shield
 
 import android.app.Application
+import java.util.UUID
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -55,6 +56,13 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
         private set
 
     var dohTestResult by mutableStateOf<DohTestResult?>(null)
+        private set
+
+    var diagnosticsSending by mutableStateOf(false)
+        private set
+    var diagnosticsMessage by mutableStateOf<String?>(null)
+        private set
+    var diagnosticsPreview by mutableStateOf<String?>(null)
         private set
 
     init {
@@ -140,6 +148,66 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
     fun clearNotice() {
         notice = null
     }
+
+    fun previewDiagnostics(): String {
+        val payload = app.diagnosticsReporter.buildPayload(settings, repository.current.version.toString())
+        diagnosticsPreview = payload
+        return payload
+    }
+
+    fun enableDiagnostics(sendNow: Boolean) {
+        viewModelScope.launch {
+            prefs.setDiagnosticsEnabled(true)
+            app.diagnosticsBuffer.enabled = true
+            if (sendNow) sendDiagnostics()
+            diagnosticsMessage = "已开启，本地只保留最近 256 KB 技术日志"
+        }
+    }
+
+    fun disableDiagnostics() {
+        viewModelScope.launch {
+            prefs.setDiagnosticsEnabled(false)
+            app.diagnosticsBuffer.enabled = false
+            app.diagnosticsBuffer.clear()
+            diagnosticsMessage = "已关闭，本地缓冲已清空"
+        }
+    }
+
+    fun setDiagnosticsIncludeModel(include: Boolean) {
+        viewModelScope.launch { prefs.setDiagnosticsIncludeModel(include) }
+    }
+
+    fun sendDiagnostics() {
+        if (diagnosticsSending) return
+        if (!settings.diagnosticsEnabled) {
+            diagnosticsMessage = "请先打开上报开关"
+            return
+        }
+        diagnosticsSending = true
+        diagnosticsMessage = null
+        viewModelScope.launch {
+            val payload = app.diagnosticsReporter.buildPayload(settings, repository.current.version.toString())
+            val result = app.diagnosticsReporter.send(payload)
+            diagnosticsMessage = result.fold(
+                onSuccess = {
+                    app.diagnosticsBuffer.clear()
+                    diagnosticsPreview = null
+                    "已发送（不含域名与 IP）"
+                },
+                onFailure = { error -> "发送失败：${error.message ?: "网络错误"}" },
+            )
+            diagnosticsSending = false
+        }
+    }
+
+    fun resetInstallId() {
+        viewModelScope.launch {
+            prefs.setInstallId(UUID.randomUUID().toString())
+            diagnosticsMessage = "匿名 ID 已重置"
+        }
+    }
+
+    fun diagnosticsBufferSize(): Long = app.diagnosticsBuffer.sizeBytes()
 
     /** 从手机侧直接打一次 DoH，用户可据此区分「端点坏了」和「本机网络坏了」。 */
     fun testDohEndpoint() {

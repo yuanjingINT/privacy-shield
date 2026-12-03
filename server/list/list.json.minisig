@@ -1,4 +1,4 @@
-untrusted comment: privacy-shield list 2026.12.03-3
-RWT40q7ZqmSYWItdKgpmzL24CI1HnanGLNjEBxlaLn9A7uSfQQ+NGdC3QPfgQZ8MBWcuawdEybCDY3wwH6cVNkgson9iHiK3QQM=
-trusted comment: version 2026.12.03-3 domains 52
-LysZmWq7U3IxRCgYB3la0QBZ3Igphmj/ba0E4hBcBswK9YUAB2a0p2fZGXKWlrk3BeqSOYI5jJ3cE7A2qWnDAg==
+untrusted comment: privacy-shield list 2026.12.04-1
+RWT40q7ZqmSYWClW9ZfPoZwzhhxmIRodcMQ6Dp7Lv9TaxAnrNjFSpVljGobj7tvTpiQ9H7Z69No93Ljl+oDXBzk0x+VZ/pAvyAE=
+trusted comment: version 2026.12.04-1 domains 52
+4x2gumGYgQ/GJL5zjvC3a+pWGT8yIkp0hEn8JWf45uFsR/ardVtwodVrvS3zirTUcwwfd1kLrDfvLrDDTU4BDA==

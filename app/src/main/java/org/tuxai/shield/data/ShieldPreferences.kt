@@ -3,6 +3,7 @@ package org.tuxai.shield.data
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -21,6 +22,10 @@ data class ShieldSettings(
     val blocklistUrl: String = Defaults.BLOCKLIST_URL,
     val lastRefresh: Long = 0L,
     val blockedTotal: Long = 0L,
+    val diagnosticsEnabled: Boolean = false,
+    val diagnosticsIncludeModel: Boolean = false,
+    val installId: String = "",
+    val diagnosticsLastSent: Long = 0L,
 )
 
 class ShieldPreferences(context: Context) {
@@ -32,6 +37,10 @@ class ShieldPreferences(context: Context) {
         val blocklistUrl = stringPreferencesKey("blocklist_url")
         val lastRefresh = longPreferencesKey("last_refresh")
         val blockedTotal = longPreferencesKey("blocked_total")
+        val diagnosticsEnabled = booleanPreferencesKey("diagnostics_enabled")
+        val diagnosticsIncludeModel = booleanPreferencesKey("diagnostics_include_model")
+        val installId = stringPreferencesKey("install_id")
+        val diagnosticsLastSent = longPreferencesKey("diagnostics_last_sent")
     }
 
     val settings: Flow<ShieldSettings> = appContext.shieldDataStore.data
@@ -45,6 +54,10 @@ class ShieldPreferences(context: Context) {
                 blocklistUrl = prefs[Keys.blocklistUrl] ?: Defaults.BLOCKLIST_URL,
                 lastRefresh = prefs[Keys.lastRefresh] ?: 0L,
                 blockedTotal = prefs[Keys.blockedTotal] ?: 0L,
+                diagnosticsEnabled = prefs[Keys.diagnosticsEnabled] ?: false,
+                diagnosticsIncludeModel = prefs[Keys.diagnosticsIncludeModel] ?: false,
+                installId = prefs[Keys.installId] ?: "",
+                diagnosticsLastSent = prefs[Keys.diagnosticsLastSent] ?: 0L,
             )
         }
 
@@ -71,5 +84,21 @@ class ShieldPreferences(context: Context) {
         appContext.shieldDataStore.edit { prefs ->
             prefs[Keys.blockedTotal] = (prefs[Keys.blockedTotal] ?: 0L) + count
         }
+    }
+
+    suspend fun setDiagnosticsEnabled(enabled: Boolean) {
+        appContext.shieldDataStore.edit { it[Keys.diagnosticsEnabled] = enabled }
+    }
+
+    suspend fun setDiagnosticsIncludeModel(include: Boolean) {
+        appContext.shieldDataStore.edit { it[Keys.diagnosticsIncludeModel] = include }
+    }
+
+    suspend fun setInstallId(id: String) {
+        appContext.shieldDataStore.edit { it[Keys.installId] = id }
+    }
+
+    suspend fun setDiagnosticsLastSent(millis: Long) {
+        appContext.shieldDataStore.edit { it[Keys.diagnosticsLastSent] = millis }
     }
 }

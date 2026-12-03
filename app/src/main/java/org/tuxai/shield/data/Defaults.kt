@@ -9,4 +9,7 @@ object Defaults {
 
     /** 缓存超过 12 小时就在启动时后台刷新。 */
     const val REFRESH_INTERVAL_MS = 12L * 60 * 60 * 1000
+
+    /** 自愿诊断上报端点（与 DoH 同域同证书）。 */
+    const val REPORT_ENDPOINT = "https://dns.tuxai.org/report/v1"
 }

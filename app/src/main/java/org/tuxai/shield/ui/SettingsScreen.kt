@@ -41,6 +41,7 @@ fun SettingsScreen(
     viewModel: ShieldViewModel,
     onBack: () -> Unit,
     onOpenAdb: () -> Unit,
+    onOpenDiagnostics: () -> Unit,
     onOpenPrivacy: () -> Unit,
 ) {
     val settings = viewModel.settings
@@ -138,6 +139,13 @@ fun SettingsScreen(
             }
 
             item { SectionTitle("其他") }
+            item {
+                SettingsRow(
+                    title = "诊断与上报",
+                    subtitle = "自愿开启、默认关闭；发送前先看内容",
+                    onClick = onOpenDiagnostics,
+                )
+            }
             item {
                 SettingsRow(
                     title = "隐私协议",
