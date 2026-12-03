@@ -21,7 +21,7 @@ import org.tuxai.shield.ShieldViewModel
 import org.tuxai.shield.vpn.ProtectionState
 import org.tuxai.shield.vpn.VpnState
 
-private enum class Route { Home, Settings, Privacy, Adb, Diagnostics }
+private enum class Route { Home, Settings, Privacy, Adb, Diagnostics, Blocklist }
 
 @Composable
 fun ShieldRoot(viewModel: ShieldViewModel, onToggle: () -> Unit) {
@@ -62,12 +62,17 @@ fun ShieldRoot(viewModel: ShieldViewModel, onToggle: () -> Unit) {
                 onBack = { routeName = Route.Home.name },
                 onOpenAdb = { routeName = Route.Adb.name },
                 onOpenDiagnostics = { routeName = Route.Diagnostics.name },
+                onOpenBlocklist = { routeName = Route.Blocklist.name },
                 onOpenPrivacy = { routeName = Route.Privacy.name },
             )
 
             Route.Privacy -> PrivacyScreen(onBack = { routeName = Route.Home.name })
             Route.Adb -> AdbScreen(onBack = { routeName = Route.Settings.name })
             Route.Diagnostics -> DiagnosticsScreen(
+                viewModel = viewModel,
+                onBack = { routeName = Route.Settings.name },
+            )
+            Route.Blocklist -> BlocklistScreen(
                 viewModel = viewModel,
                 onBack = { routeName = Route.Settings.name },
             )

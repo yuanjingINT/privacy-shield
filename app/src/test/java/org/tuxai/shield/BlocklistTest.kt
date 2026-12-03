@@ -6,6 +6,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.tuxai.shield.data.Blocklist
+import org.tuxai.shield.data.BlocklistEntry
 
 class BlocklistTest {
     private val json = """
@@ -150,5 +151,37 @@ class BlocklistTest {
         assertTrue(
             list.entries.first { it.domain.contains("sec.miui.com") }.impact!!.contains("云查杀"),
         )
+    }
+
+    @Test
+    fun baiduMapIsBlockedLikeAnyOtherEntry() {
+        val list = Blocklist(
+            entries = listOf(
+                BlocklistEntry("loc.map.baidu.com", "baidu-telemetry", null, null, null, vendor = "baidu", harm = "后台上报定位"),
+                BlocklistEntry("map.baidu.com", "baidu-map-full", null, null, null, vendor = "baidu", harm = "地图持续上报位置"),
+            ),
+            allowRaw = emptySet(),
+            version = 1,
+            updatedAtMillis = 0L,
+        )
+        assertTrue(list.isBlocked("loc.map.baidu.com"))
+        assertTrue("用户要求直接墙地图", list.isBlocked("map.baidu.com"))
+        assertTrue(list.isBlocked("map.baidu.com",))
+        assertEquals(2, list.size)
+    }
+
+    @Test
+    fun parsesVendorAndHarm() {
+        val list = Blocklist.parse(
+            """{"version":"2026.12.04-2","entries":[
+                {"domain":"map.baidu.com","match":"suffix","action":"block","vendor":"baidu",
+                 "harm":"地图持续上报位置与轨迹","category":"baidu-map-full"}
+            ]}""".trimIndent(),
+            0L,
+        )
+        assertNotNull(list)
+        val map = list!!.entries.first()
+        assertEquals("baidu", map.vendor)
+        assertEquals("地图持续上报位置与轨迹", map.harm)
     }
 }

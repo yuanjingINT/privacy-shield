@@ -13,6 +13,9 @@ data class BlocklistEntry(
     val note: String? = null,
     /** 名单可选的「会伤及什么功能」说明；没有时由 App 内置的 FunctionalImpacts 兜底。 */
     val impact: String? = null,
+    val vendor: String? = null,
+    /** 大白话说明这个域名为什么有害，名单详情里展示。 */
+    val harm: String? = null,
 )
 
 /**
@@ -146,6 +149,8 @@ class Blocklist(
                                 entry.optString("effects", "")
                             }.ifBlank { null }
                         },
+                        vendor = obj?.optString("vendor", "")?.ifBlank { null },
+                        harm = obj?.optString("harm", "")?.ifBlank { null },
                     )
                 }
                 if (parsed.isEmpty()) return null

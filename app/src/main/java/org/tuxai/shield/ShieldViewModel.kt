@@ -11,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.tuxai.shield.data.BlocklistRepository
+import org.tuxai.shield.data.BlocklistEntry
 import org.tuxai.shield.data.FunctionalImpacts
 import org.tuxai.shield.data.ProtectionTier
 import org.tuxai.shield.data.RefreshOutcome
@@ -44,6 +45,9 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
 
     /** 当前名单会伤及的功能，首页展示。 */
     var functionalImpacts by mutableStateOf<List<String>>(emptyList())
+        private set
+
+    var blocklistEntries by mutableStateOf<List<BlocklistEntry>>(emptyList())
         private set
 
     var refreshing by mutableStateOf(false)
@@ -85,6 +89,7 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
             source = repository.source.label,
         )
         functionalImpacts = FunctionalImpacts.collect(repository.current)
+        blocklistEntries = repository.current.entries
     }
 
     fun selectTier(tier: ProtectionTier) {
