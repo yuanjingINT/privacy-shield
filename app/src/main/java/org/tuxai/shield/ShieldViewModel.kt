@@ -19,6 +19,8 @@ import org.tuxai.shield.data.ProtectionTier
 import org.tuxai.shield.data.RefreshOutcome
 import org.tuxai.shield.data.ShieldPreferences
 import org.tuxai.shield.data.ShieldSettings
+import org.tuxai.shield.diagnostics.RateLimit
+import org.tuxai.shield.diagnostics.SendResult
 import org.tuxai.shield.vpn.DnsWire
 import org.tuxai.shield.vpn.DohClient
 import org.tuxai.shield.vpn.ProtectionState
@@ -76,6 +78,9 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
     var diagnosticsSending by mutableStateOf(false)
         private set
     var diagnosticsMessage by mutableStateOf<String?>(null)
+        private set
+    /** 消息是「问题」还是「正常结果」：429 和失败必须用错误色，不能看着像发送成功。 */
+    var diagnosticsMessageIsProblem by mutableStateOf(false)
         private set
     var diagnosticsPreview by mutableStateOf<String?>(null)
         private set
@@ -228,7 +233,7 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
             prefs.setDiagnosticsEnabled(true)
             app.diagnosticsBuffer.enabled = true
             if (sendNow) sendDiagnostics()
-            diagnosticsMessage = "已开启，本地只保留最近 256 KB 技术日志"
+            setDiagnosticsMessage("已开启，本地只保留最近 256 KB 技术日志", problem = false)
         }
     }
 
@@ -237,7 +242,7 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
             prefs.setDiagnosticsEnabled(false)
             app.diagnosticsBuffer.enabled = false
             app.diagnosticsBuffer.clear()
-            diagnosticsMessage = "已关闭，本地缓冲已清空"
+            setDiagnosticsMessage("已关闭，本地缓冲已清空", problem = false)
         }
     }
 
@@ -245,25 +250,35 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch { prefs.setDiagnosticsIncludeModel(include) }
     }
 
+    private fun setDiagnosticsMessage(text: String, problem: Boolean) {
+        diagnosticsMessage = text
+        diagnosticsMessageIsProblem = problem
+    }
+
     fun sendDiagnostics() {
         if (diagnosticsSending) return
         if (!settings.diagnosticsEnabled) {
-            diagnosticsMessage = "请先打开上报开关"
+            setDiagnosticsMessage("请先打开上报开关", problem = true)
             return
         }
         diagnosticsSending = true
         diagnosticsMessage = null
         viewModelScope.launch {
             val payload = app.diagnosticsReporter.buildPayload(settings, repository.current.version.toString())
-            val result = app.diagnosticsReporter.send(payload)
-            diagnosticsMessage = result.fold(
-                onSuccess = {
+            when (val result = app.diagnosticsReporter.send(payload)) {
+                SendResult.Success -> {
                     app.diagnosticsBuffer.clear()
                     diagnosticsPreview = null
-                    "已发送（不含域名与 IP）"
-                },
-                onFailure = { error -> "发送失败：${error.message ?: "网络错误"}" },
-            )
+                    setDiagnosticsMessage("已发送（不含域名与 IP）", problem = false)
+                }
+
+                is SendResult.RateLimited -> {
+                    // 限速不算成功：保留缓冲，也不自动重试，免得继续占用配额
+                    setDiagnosticsMessage("未发送：${RateLimit.message(result.retryAfterSeconds)}", problem = true)
+                }
+
+                is SendResult.Failed -> setDiagnosticsMessage("发送失败：${result.reason}", problem = true)
+            }
             diagnosticsSending = false
         }
     }
@@ -271,7 +286,7 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
     fun resetInstallId() {
         viewModelScope.launch {
             prefs.setInstallId(UUID.randomUUID().toString())
-            diagnosticsMessage = "匿名 ID 已重置"
+            setDiagnosticsMessage("匿名 ID 已重置", problem = false)
         }
     }
 

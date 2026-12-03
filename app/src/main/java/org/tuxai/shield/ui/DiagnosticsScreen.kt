@@ -130,7 +130,11 @@ fun DiagnosticsScreen(viewModel: ShieldViewModel, onBack: () -> Unit) {
                 Text("重置匿名 ID")
             }
             viewModel.diagnosticsMessage?.let { message ->
-                Text(message, style = MaterialTheme.typography.bodySmall, color = colors.primary)
+                Text(
+                    message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (viewModel.diagnosticsMessageIsProblem) colors.error else colors.primary,
+                )
             }
         }
     }
