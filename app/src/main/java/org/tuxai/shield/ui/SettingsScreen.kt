@@ -383,7 +383,7 @@ private fun FeedbackRow(viewModel: ShieldViewModel) {
     fun copyToClipboard(body: String) {
         val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
         clipboard.setPrimaryClip(
-            ClipData.newPlainText("隐私防护反馈", "收件人：${Feedback.EMAIL}\n\n$body"),
+            ClipData.newPlainText("式遏反馈", "收件人：${Feedback.EMAIL}\n\n$body"),
         )
         viewModel.showNotice("没找到邮件客户端，已复制反馈内容 → 粘到任意渠道发给 ${Feedback.EMAIL}")
     }

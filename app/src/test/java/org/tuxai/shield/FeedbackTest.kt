@@ -37,7 +37,7 @@ class FeedbackTest {
 
     @Test
     fun mailtoTargetsConfiguredAddressWithEncodedParams() {
-        val link = Feedback.mailto("隐私防护反馈 v0.1.3", "机型：Xiaomi")
+        val link = Feedback.mailto("式遏反馈 v0.1.3", "机型：Xiaomi")
         assertTrue(link.startsWith("mailto:${Feedback.EMAIL}?subject="))
         assertTrue(link.contains("&body="))
         // 中文和空格必须百分号编码，不能出现裸空格

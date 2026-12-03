@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">隐私防护</string>
+    <string name="app_name">式遏</string>
     <string name="notif_channel_name">防护运行状态</string>
     <string name="notif_channel_desc">显示当前防护档位与运行状态</string>
     <string name="notif_running">防护已开启</string>

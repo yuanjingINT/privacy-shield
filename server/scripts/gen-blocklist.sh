@@ -3,7 +3,11 @@
 set -euo pipefail
 python3 - <<'PY'
 import json, datetime
-d=json.load(open('/opt/privacy-shield/list.json'))
+import os
+SRC='/opt/privacy-shield/live/list/list.json'
+if not os.path.exists(SRC):
+    SRC='/opt/privacy-shield/list.json'
+d=json.load(open(SRC))
 STAGE1={"dm.wo.com.cn","a.fxltsbl.com","zzhc.vnet.cn","typdm.tydevice.com",
         "event-log.cnbj1.mi-fds.com","detection-aigc.engine.miui.com"}
 def gen(path, only=None, title=""):
@@ -20,5 +24,5 @@ def gen(path, only=None, title=""):
     open(path,'w').write('\n'.join(out)+'\n')
     print(f"{path}: {n} families")
 gen('/opt/privacy-shield/blocklist.stage1.conf', STAGE1, "stage1 原始 6 族")
-gen('/opt/privacy-shield/blocklist.stage2.conf', None, "stage2 全部 40 族")
+gen('/opt/privacy-shield/blocklist.stage2.conf', None, 'stage2 全量')
 PY

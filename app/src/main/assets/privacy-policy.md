@@ -1,6 +1,6 @@
 # 隐私政策（草案 v0.1，2026-12-03）
 
-本政策适用于「隐私防护」（`org.tuxai.shield`，下称「本应用」）。本应用是开源软件（MIT），代码在 `personal/privacy-shield`，任何人都可以审计本文所述的每一条行为。
+本政策适用于「式遏」（`org.tuxai.shield`，下称「本应用」）。本应用是开源软件（MIT），代码在 `personal/privacy-shield`，任何人都可以审计本文所述的每一条行为。
 
 ## 1. 一句话版本
 

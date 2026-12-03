@@ -18,7 +18,7 @@ object Feedback {
         "里面没有你的查询域名、没有 IP、没有设备标识。"
 
     fun subject(appVersion: String, model: String): String =
-        "隐私防护反馈 · v$appVersion · $model"
+        "式遏反馈 · v$appVersion · $model"
 
     fun body(
         appVersion: String,
