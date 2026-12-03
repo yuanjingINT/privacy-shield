@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "version": "2026.12.04-6",
- "updated": "2026-12-04T02:15:47+08:00",
+ "version": "2026.12.04-7",
+ "updated": "2026-12-04T02:18:24+08:00",
  "next_review": "2026-12-11",
  "source_license": "CC BY 4.0 (acxun) / GPL-3.0 (smokedzn 列表) / Hagezi 自有许可",
  "notes": [
@@ -1668,7 +1668,7 @@
    "note": "Meta 事件上报与 Graph API（注意：第三方 App 的 Facebook 登录也走这里）",
    "verified": "2026-12-04 policy: Chief 2026-12-04 名单 + dig A -> 174.132.167.252",
    "status": "pending",
-   "impact": "Google/Meta/X 的广告与分析上报中断；搜索、登录、Play 服务、推送、CDN 不受影响；另外第三方 App 的「用 Facebook 登录」会失效。",
+   "impact": "Google/Meta/X 的广告与分析上报中断；搜索、登录、Play 服务、推送、CDN 不受影响。需要 Facebook 登录时，可在设置里把该 App 加入必要 App 白名单。",
    "vendor": "meta",
    "harm": "Meta Graph 接口：Meta 事件上报与 Graph API（注意：第三方 App 的 Facebook 登录也走这里）。"
   },
@@ -1686,7 +1686,7 @@
    "note": "网页/内嵌浏览器里的 FB SDK，用于像素与社交插件",
    "verified": "2026-12-04 policy: Chief 2026-12-04 名单 + dig A -> 57.144.216.128",
    "status": "pending",
-   "impact": "Google/Meta/X 的广告与分析上报中断；搜索、登录、Play 服务、推送、CDN 不受影响",
+   "impact": "Google/Meta/X 的广告与分析上报中断；搜索、登录、Play 服务、推送、CDN 不受影响。需要 Facebook 登录时，可在设置里把该 App 加入必要 App 白名单。",
    "vendor": "meta",
    "harm": "Meta JS SDK：网页/内嵌浏览器里的 FB SDK，用于像素与社交插件。"
   },
