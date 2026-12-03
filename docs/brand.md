@@ -77,3 +77,11 @@ App 在 Android 12+ 会跟随系统取色；宣传片请用下面这套深色绿
 | `docs/brand/logo-monochrome-432.png` / `logo-monochrome.svg` | Android 13+ 主题图标单色层 |
 
 App 侧对应资源：`res/mipmap-anydpi-v26/ic_launcher{,_round}.xml`（背景 `@color/ic_launcher_background`、前景 `@drawable/ic_launcher_foreground`、主题 `@drawable/ic_launcher_monochrome`）+ `res/mipmap-{mdpi..xxxhdpi}/ic_launcher{,_round}.png` 兜底。应用内的 24dp 盾牌 `res/drawable/ic_shield.xml` 保持不变（通知小图标必须单色轮廓）。
+
+## 设计参考素材（不入库）
+
+`docs/brand/ref/qingzhuo-icon-512.png` 是「清浊」（`com.farplace.qingzhuo`）在小米应用商店详情页的缩略图，仅作风格参考，**不进仓库、不适用本项目 MIT 授权**（`.gitignore` 已忽略 `docs/brand/ref/`）。
+
+- 来源：<https://app.mi.com/details?id=com.farplace.qingzhuo>（详情页缩略图，可能不是最新版图标）
+- 大小 / sha256：11,846 B / `e123695d5f66bd018e1ba424c82acf17a0aa20e7fdab1659bed1271ac31ea926`
+- 借用的是构图气质（小图形、大留白、纯平涂、无渐变），配色不用它的白底 + 蓝灰，仍用本项目 `#101512` + `#8CD5B7`。
