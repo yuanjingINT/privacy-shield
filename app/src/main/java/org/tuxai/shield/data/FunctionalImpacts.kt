@@ -22,16 +22,26 @@ object FunctionalImpacts {
         "zzhc.vnet.cn" to "设备注册/查找手机关联功能可能受影响",
     )
 
+    /** 「关掉后体验变差但不影响使用」的判定：以名单文案为准，不按厂商硬编码。 */
+    private val DEGRADATION_HINTS = listOf("变差", "推荐", "广告推荐", "个性化")
+
+    fun isDegradation(text: String): Boolean = DEGRADATION_HINTS.any { text.contains(it) }
+
     fun collect(blocklist: Blocklist): List<Group> {
         val main = LinkedHashSet<String>()
         val ime = LinkedHashSet<String>()
+        val degraded = LinkedHashSet<String>()
         val domainsWithServerImpact = HashSet<String>()
         blocklist.entries.forEach { entry ->
             val text = entry.impact?.trim().orEmpty()
             if (text.isNotEmpty()) {
                 // 输入法云上传单列：代价是「云输入/词库同步/语音输入」没了，本地打字不受影响，
                 // 混进普通功能影响会让人以为输入法坏了。
-                if (entry.category.startsWith("ime-cloud")) ime += text else main += text
+                when {
+                    entry.category.startsWith("ime-cloud") -> ime += text
+                    isDegradation(text) -> degraded += text
+                    else -> main += text
+                }
                 // 后缀条目的 domain 形如 ".mi-fds.com"，比较时去掉前导点
                 domainsWithServerImpact += entry.domain.removePrefix(".")
             }
@@ -43,6 +53,7 @@ object FunctionalImpacts {
         return buildList {
             if (main.isNotEmpty()) add(Group(null, main.toList()))
             if (ime.isNotEmpty()) add(Group("输入法云功能", ime.toList()))
+            if (degraded.isNotEmpty()) add(Group("体验会变差（不影响使用）", degraded.toList()))
         }
     }
 }

@@ -18,6 +18,11 @@ class ImeCheckTest {
         assertEquals("搜狗输入法", ImeCheck.riskyVendorOf("com.sohu.inputmethod.sogou"))
         assertEquals("百度输入法", ImeCheck.riskyVendorOf("com.baidu.input"))
         assertEquals("讯飞输入法", ImeCheck.riskyVendorOf("com.iflytek.inputmethod"))
+        assertEquals("豆包输入法", ImeCheck.riskyVendorOf("com.bytedance.inputmethod.doubao"))
+        assertEquals("豆包输入法", ImeCheck.riskyVendorOf("com.larus.nova"))
+        // 包名变了也要能按关键字认出来
+        assertEquals("豆包输入法", ImeCheck.riskyVendorOf("com.example.doubao.ime"))
+        assertEquals("搜狗输入法", ImeCheck.riskyVendorOf("com.sohu.inputmethod.sogou.newpkg"))
         assertNull(ImeCheck.riskyVendorOf("com.google.android.inputmethod.latin"))
         assertNull(ImeCheck.riskyVendorOf(""))
     }

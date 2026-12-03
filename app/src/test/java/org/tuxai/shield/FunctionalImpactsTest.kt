@@ -108,4 +108,38 @@ class FunctionalImpactsTest {
         assertEquals(1, groups[1].items.size)
         assertTrue(groups[1].items[0].contains("本地打字不受影响"))
     }
+
+    @Test
+    fun degradationImpactsGetTheirOwnGroup() {
+        val list = Blocklist(
+            entries = listOf(
+                BlocklistEntry(
+                    domain = "cm.bilibili.com",
+                    category = "ads",
+                    packageName = null,
+                    source = null,
+                    verified = null,
+                    impact = "B 站广告投放与观看行为上报中断；视频播放与弹幕不受影响，但推荐与观看记录可能变差",
+                    vendor = "bilibili",
+                ),
+                BlocklistEntry(
+                    domain = "detection-aigc.engine.miui.com",
+                    category = "security-report",
+                    packageName = null,
+                    source = null,
+                    verified = null,
+                    impact = "AI 通话反诈检测失效",
+                ),
+            ),
+            allowRaw = emptySet(),
+            version = 1,
+            updatedAtMillis = 0L,
+        )
+        val groups = FunctionalImpacts.collect(list)
+        assertEquals(2, groups.size)
+        assertEquals(null, groups[0].title)
+        assertEquals("体验会变差（不影响使用）", groups[1].title)
+        assertTrue(groups[1].items.single().contains("变差"))
+        assertTrue(FunctionalImpacts.isDegradation("推荐与观看记录可能变差"))
+    }
 }

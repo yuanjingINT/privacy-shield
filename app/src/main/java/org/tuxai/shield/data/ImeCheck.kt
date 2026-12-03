@@ -19,6 +19,20 @@ object ImeCheck {
         "com.baidu.input_mi" to "百度输入法（小米版）",
         "com.iflytek.inputmethod" to "讯飞输入法",
         "com.iflytek.inputmethod.miui" to "讯飞输入法（小米版）",
+        "com.bytedance.inputmethod.doubao" to "豆包输入法",
+        "com.larus.nova" to "豆包输入法",
+    )
+
+    /**
+     * 包名不完全确定时按关键字兜底（豆包这类新产品包名会变），只用于提示，不用于拦截。
+     * 命中即提示「会联网」——宁可多提醒一次，也不假装安全。
+     */
+    private val KEYWORDS: List<Pair<String, String>> = listOf(
+        "sogou" to "搜狗输入法",
+        "baidu.input" to "百度输入法",
+        "iflytek" to "讯飞输入法",
+        "doubao" to "豆包输入法",
+        "larus" to "豆包输入法",
     )
 
     data class Current(val imeId: String, val packageName: String, val riskyVendor: String?)
@@ -39,5 +53,10 @@ object ImeCheck {
     fun packageOf(imeId: String): String = imeId.substringBefore('/').trim()
 
     /** 命中已知会联网的输入法时返回厂商名，否则 null。 */
-    fun riskyVendorOf(packageName: String): String? = KNOWN[packageName.trim()]
+    fun riskyVendorOf(packageName: String): String? {
+        val pkg = packageName.trim().lowercase()
+        if (pkg.isEmpty()) return null
+        KNOWN[pkg]?.let { return it }
+        return KEYWORDS.firstOrNull { pkg.contains(it.first) }?.second
+    }
 }
