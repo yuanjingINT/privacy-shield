@@ -9,7 +9,11 @@
   "torrent_url": "https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.11.torrent",
   "infohash": "6457072dcfd277e9b7241c7097c54a8c8791bec2",
   "notes_url": "https://git.tuxai.org/personal/privacy-shield/-/releases",
-  "published_at": "2026-12-03T19:08:41Z",
+  "published_at": "2026-12-03T19:11:52Z",
+  "mirrors": [
+    "https://dns.tuxai.org/shield",
+    "https://74-50-65-177.sslip.io/shield"
+  ],
   "changes": [
     "自定义屏蔽（本机、不上传、500 条上限、内置放行优先）"
   ]

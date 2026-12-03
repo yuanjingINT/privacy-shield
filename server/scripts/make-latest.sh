@@ -14,7 +14,7 @@
 # 输出: <out-dir>/latest.json、latest.json.minisig、latest.json.sig（同一签名两份命名）
 set -euo pipefail
 
-APK="" TORRENT="" NOTES_URL="" BASE_URL="" MIN_COMPAT=1 OUT_DIR="dist" UPLOAD_ROOT=""
+APK="" TORRENT="" NOTES_URL="" BASE_URL="" MIN_COMPAT=1 OUT_DIR="dist" UPLOAD_ROOT="" MIRRORS=""
 CHANGES=()
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -26,6 +26,7 @@ while [ $# -gt 0 ]; do
     --min-compatible) MIN_COMPAT="$2"; shift 2;;
     --out-dir) OUT_DIR="$2"; shift 2;;
     --upload-root) UPLOAD_ROOT="$2"; shift 2;;
+    --mirrors) MIRRORS="$2"; shift 2;;
     -h|--help) sed -n '2,20p' "$0"; exit 0;;
     *) echo "未知参数: $1" >&2; exit 2;;
   esac
@@ -93,10 +94,11 @@ mkdir -p "$OUT_DIR"
 OUT="$OUT_DIR/latest.json"
 
 python3 - "$OUT" "$VNAME" "$VCODE" "$MIN_COMPAT" "$APK_URL" "$SHA" "$SIZE" \
-         "$TORRENT_URL" "$INFOHASH" "$NOTES_URL" "$PUBLISHED" "${CHANGES[@]:-}" <<'PY'
+         "$TORRENT_URL" "$INFOHASH" "$NOTES_URL" "$PUBLISHED" "$MIRRORS" "${CHANGES[@]:-}" <<'PY'
 import json, sys
-out, vname, vcode, mincompat, apk_url, sha, size, turl, ih, notes, pub = sys.argv[1:12]
-changes = [c for c in sys.argv[12:] if c]
+out, vname, vcode, mincompat, apk_url, sha, size, turl, ih, notes, pub, mir = sys.argv[1:13]
+changes = [c for c in sys.argv[13:] if c]
+mirrors = [m for m in mir.split(",") if m]
 doc = {
     "schema": 1,
     "versionName": vname,
@@ -109,6 +111,7 @@ doc = {
     "infohash": ih,
     "notes_url": notes,
     "published_at": pub,
+    "mirrors": mirrors,
     "changes": changes,
 }
 with open(out, "w", encoding="utf-8") as f:
