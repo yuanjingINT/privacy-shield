@@ -52,5 +52,27 @@ RWT40q7ZqmSYWLswgEEMEBezadaXMZLb//DZuzZBCrahkdsL1mE1pos+
 
 ## 轮换
 
-- 换密钥 = 换 key id，旧 App 会验签失败并保留旧名单，必须发新版 App 内置新公钥。
-- 因此轮换要提前一个版本把新公钥作为可接受集合之一，再切换签名密钥。
+换密钥 = 换 key id，旧 App 会验签失败并保留旧名单。**只换服务端是错的**：所有已装客户端会停止更新（安全但冻结）。
+
+正确顺序：
+
+1. App 先支持"可接受公钥集合"（不只一把），发一个版本，把新公钥作为第二把内置。
+2. 等旧版本用户升级得差不多，服务端切到新 key 签名。
+3. 旧 key 至少保留一个版本周期，用于重签旧版名单。
+4. 新 key 重新做离线备份，更新本文档的 key id 与备份位置。
+
+## 私钥备份（2026-12-04）
+
+| 项 | 值 |
+|---|---|
+| key id | `f8d2aed9aa649858` |
+| 归档 | `privacy-shield-signing-key-20261204.tar.gz.gpg`（GPG AES-256） |
+| 归档 sha256 | `4020ba3e328d2cf2d42793653d8c54481709fc6fe36453fcd4fd91fc1ce0ceee` |
+| 异地副本 | GitHub 私有仓库 `yuanjingINT/privacy-shield-key-backup` |
+| 本机副本 | `~/backups/privacy-shield/`（600） |
+
+- 口令单独保管在管理员的密码管理器里，**不在任何仓库、不在 kr22、不写进本文档**。
+- 恢复：`gpg -d privacy-shield-signing-key-20261204.tar.gz.gpg | tar xz`，
+  把 `list.key` 放回 `~/.config/privacy-shield/`（600），再用
+  `minisign -V -l -p list.pub -m server/list/list.json` 验证。
+- 恢复后务必先验签一份现有名单，确认能用再发布新名单。
