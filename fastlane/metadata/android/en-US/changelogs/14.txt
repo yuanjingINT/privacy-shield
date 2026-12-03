@@ -1,0 +1,1 @@
+Renamed to GruadE (式遏); user-facing text now says "server" instead of the machine name. No functional changes.

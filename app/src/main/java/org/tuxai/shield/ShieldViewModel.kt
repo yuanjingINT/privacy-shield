@@ -200,6 +200,11 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
                 }
 
                 is UpdateCheck.UpToDate -> if (force) notice = "已是最新版本（v${result.versionName}）"
+                UpdateCheck.SignatureMismatch -> {
+                    // F-Droid 版/第三方重签：装不上我们的包，就别弹窗打扰，只在手动检查时说明原因
+                    if (force) notice = "当前安装包的签名不是发布签名（可能是 F-Droid 版），已关闭自动更新"
+                    app.diagnosticsBuffer.append("update", "signature mismatch, auto-update disabled")
+                }
                 is UpdateCheck.Failed -> {
                     // fail-closed：验签失败就当没有更新，不退回直接下载
                     if (force) {

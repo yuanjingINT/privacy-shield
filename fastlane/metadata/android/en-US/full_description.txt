@@ -1,0 +1,14 @@
+GruadE (Chinese name: Shi'e, 式遏) blocks preinstalled telemetry, ad and remote-management components at the DNS layer. No root, no unlocked bootloader, no traffic beyond DNS is redirected.
+
+How it works: a minimal VPN service that answers blacklisted domains with 0.0.0.0 and lets everything else use your normal network. In the mid/full tiers DNS can be encrypted to a DoH server (default dns.tuxai.org, configurable to your own).
+
+What you get:
+- One big button, three protection tiers: local blocking / encrypted DNS / encrypted DNS plus disabling preinstalled components.
+- A signed, hot-updatable blocklist (Ed25519). If verification fails the old list stays; the update channel is never handed to someone else.
+- Block log, custom blocks (kept on-device, never uploaded), multi-mirror updates with a torrent fallback.
+
+Honest costs: Baidu Maps, cloud input methods, cloud antivirus, some cloud-control features, AI anti-fraud and carrier remote management stop working. Boot, app installs, logins, push, wallet and system updates keep working.
+
+Privacy: no analytics SDK, no ad SDK, no account. Diagnostics reporting is opt-in and off by default; crowd reporting is off by default and only sends domains you added yourself.
+
+Open source, MIT. Application ID: org.tuxai.shield.

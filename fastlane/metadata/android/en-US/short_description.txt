@@ -1,0 +1,1 @@
+Block preinstalled telemetry on Xiaomi/Redmi/POCO. No root. Open source.

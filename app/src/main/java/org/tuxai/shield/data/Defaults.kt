@@ -11,6 +11,9 @@ object Defaults {
     const val REFRESH_INTERVAL_MS = 12L * 60 * 60 * 1000
 
     /** 更新清单（运维发布，ed25519 签名覆盖整个清单）。 */
+    /** 发布证书的 SHA-256；签名对不上（例如 F-Droid 版）就关掉更新提示。 */
+    const val EXPECTED_APK_CERT_SHA256 = "474f32c94639ff866ba35588a4bc0e549173aadcdcef363d296e6a5847f6520c"
+
     const val UPDATE_MANIFEST_URL = "https://dns.tuxai.org/shield/latest.json"
 
     /** 代码内置的备用镜像（清单里也会带 mirrors；这里用于「第一次安装、清单还没拿到」时兜底）。 */

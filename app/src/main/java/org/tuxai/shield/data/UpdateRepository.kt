@@ -13,6 +13,8 @@ sealed interface UpdateCheck {
     data class Available(val manifest: UpdateManifest, val belowCompatibility: Boolean) : UpdateCheck
     data class UpToDate(val versionName: String) : UpdateCheck
     data class Failed(val reason: String) : UpdateCheck
+    /** 本机 APK 的签名不是发布签名（例如 F-Droid 版）：不弹更新，避免装不上还反复提示。 */
+    data object SignatureMismatch : UpdateCheck
     data object Skipped : UpdateCheck
 }
 
@@ -102,6 +104,9 @@ class UpdateRepository(
                     ?: throw IOException("清单字段不合法")
                 prefs.setUpdateLastGoodSource(source.url)
                 prefs.setUpdateCachedManifest(text)
+                if (!signerMatchesRelease()) {
+                    return UpdateCheck.SignatureMismatch
+                }
                 val local = localVersionCode()
                 return if (!manifest.isNewerThan(local)) {
                     UpdateCheck.UpToDate(manifest.versionName)
@@ -244,6 +249,27 @@ class UpdateRepository(
         } finally {
             connection.disconnect()
         }
+    }
+
+    /**
+     * 本机是否用我们的发布证书签名。F-Droid 版用 F-Droid 的密钥签名，装不上我们的 APK，
+     * 所以在这种构建上直接关掉更新提示，而不是让用户点「更新」再失败。
+     * debug 构建本来就不是发布证书，跳过检查，免得本地联调被挡。
+     */
+    private fun signerMatchesRelease(): Boolean {
+        val debuggable = (appContext.applicationInfo.flags and
+            android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        if (debuggable) return true
+        return runCatching {
+            val info = appContext.packageManager.getPackageInfo(
+                appContext.packageName,
+                android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES,
+            )
+            val signer = info.signingInfo?.apkContentsSigners?.firstOrNull() ?: return true
+            val digest = MessageDigest.getInstance("SHA-256").digest(signer.toByteArray())
+                .joinToString("") { "%02x".format(it) }
+            digest.equals(Defaults.EXPECTED_APK_CERT_SHA256, ignoreCase = true)
+        }.getOrDefault(true)
     }
 
     fun localVersionCode(): Long = runCatching {
