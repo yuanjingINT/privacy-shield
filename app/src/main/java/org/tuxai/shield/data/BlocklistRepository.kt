@@ -72,11 +72,22 @@ class BlocklistRepository(
         if (!url.startsWith("https://", ignoreCase = true)) {
             return@withContext RefreshOutcome.Failed("只接受 https 名单地址")
         }
-        val body = try {
-            fetch(url)
+        val publicKey = BlocklistSignature.loadPublicKey(appContext)
+            ?: return@withContext RefreshOutcome.Failed("未内置名单签名公钥，暂用内置/缓存名单")
+        val bodyBytes = try {
+            fetchBytes(url)
         } catch (error: Exception) {
             return@withContext RefreshOutcome.Failed(error.message ?: "网络请求失败")
         }
+        val signature = try {
+            fetchSignature(url)
+        } catch (error: Exception) {
+            return@withContext RefreshOutcome.Failed("签名文件不可用：${error.message ?: "请求失败"}")
+        }
+        if (!BlocklistSignature.verify(bodyBytes, signature, publicKey)) {
+            return@withContext RefreshOutcome.Failed("名单签名校验失败，已保留旧名单")
+        }
+        val body = bodyBytes.toString(Charsets.UTF_8)
         val blocklist = Blocklist.parse(body, fallbackUpdatedAt = System.currentTimeMillis())
             ?: return@withContext RefreshOutcome.Failed("名单格式不合法或为空")
         try {
@@ -90,7 +101,20 @@ class BlocklistRepository(
         RefreshOutcome.Updated(blocklist)
     }
 
-    private fun fetch(url: String): String {
+    private fun fetchSignature(listUrl: String): String {
+        val candidates = listOf("$listUrl.sig", "$listUrl.minisig")
+        var lastError: Exception? = null
+        for (candidate in candidates) {
+            try {
+                return fetchBytes(candidate).toString(Charsets.UTF_8)
+            } catch (error: Exception) {
+                lastError = error
+            }
+        }
+        throw lastError ?: IOException("签名文件不存在")
+    }
+
+    private fun fetchBytes(url: String): ByteArray {
         val connection = URL(url).openConnection() as? HttpsURLConnection
             ?: throw IOException("不是 HTTPS 连接")
         connection.connectTimeout = TIMEOUT_MS
@@ -100,9 +124,9 @@ class BlocklistRepository(
         try {
             val code = connection.responseCode
             if (code != HttpsURLConnection.HTTP_OK) throw IOException("HTTP $code")
-            val text = connection.inputStream.bufferedReader().use { it.readText() }
-            if (text.length > MAX_BYTES) throw IOException("名单超出大小上限")
-            return text
+            val bytes = connection.inputStream.use { it.readBytes() }
+            if (bytes.size > MAX_BYTES) throw IOException("文件超出大小上限")
+            return bytes
         } finally {
             connection.disconnect()
         }

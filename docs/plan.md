@@ -222,6 +222,7 @@ App 不做：不写 `/system`、不 `pm disable`（系统应用可能引起开�
 - 匹配：精确 `HashSet` O(1)；后缀改为「逐级去掉最左标签、用 HashSet 查父域」，复杂度 O(标签数)，不再线性扫条目。实测（JVM）：2000 条名单 × 2 万次查询 5–6ms，解析 1001 条 8–10ms。
 - `allow` 优先于 block。
 - 热更新地址默认 `https://dns.tuxai.org/shield/list.json`，设置页可改。
+- **签名**：名单用 ed25519 签名，App 内置公钥；`list.json.sig`（base64 64 字节，或 minisign 74 字节取末 64）。校验失败拒用并保留旧名单，防止服务器被拿下后推送放行隐私域名的假名单。详见 `docs/development.md`。
 - **当前状态（2026-12-03）**：`dns.tuxai.org` 仍是 NXDOMAIN、证书自签，拉取会失败并回退内置名单——这是联调前的预期状态，不是代码问题。样例见 `docs/kr22-list-example.json`。
 
 ## 9. 隐私与数据流

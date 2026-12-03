@@ -1,0 +1,94 @@
+# 开发与构建
+
+## 环境
+
+- JDK 17、Android SDK Platform 35、Build-Tools 35.0.0
+- Gradle Wrapper 8.7（仓库自带，无需另装）
+
+```bash
+git clone https://git.tuxai.org/personal/privacy-shield.git
+cd privacy-shield
+echo "sdk.dir=$HOME/Android/Sdk" > local.properties
+./gradlew assembleDebug        # app/build/outputs/apk/debug/app-debug.apk
+./gradlew assembleRelease      # 未签名；配置 keystore.properties 后自签名
+```
+
+首次构建会下载依赖。`settings.gradle.kts` 把华为云 / 阿里云 Maven 镜像放在官方源前面（`dl.google.com` 在部分网络不可达）；能直连 Google 时删掉镜像行即可。
+
+## 签名
+
+`keystore.properties`（已 gitignore）：
+
+```properties
+storeFile=/absolute/path/preview.jks
+storePassword=...
+keyAlias=shield
+keyPassword=...
+```
+
+没有该文件时 release 产出 unsigned APK。预览版 APK 的证书指纹见发布说明。
+
+## 目录
+
+```
+app/src/main/java/org/tuxai/shield/
+  data/      档位、DataStore、名单解析/热更新/签名校验
+  vpn/       VpnService、DNS 报文、DoH、明文上游、上游健康度
+  ui/        MD3 界面（首页/设置/隐私/ADB）
+  adb/       停用清单（按机型/版本分组）与设备画像
+app/src/main/assets/  内置名单、停用清单、隐私协议
+docs/                 方案、协议、发布说明、本文件
+tools/                名单同步脚本
+server/               服务端（运维维护）
+dist/                 预览版 APK 与 torrent
+```
+
+## 名单格式
+
+```json
+{
+  "version": "2026.12.03-3",
+  "updated_at": "2026-12-03T22:10:00+08:00",
+  "entries": [
+    {"domain": "dm.wo.com.cn", "match": "suffix", "action": "block",
+     "category": "carrier-dm", "component": "com.mobiletools.systemhelper",
+     "impact": "联通远程管理通道断掉", "source": "acxun/hyperos-dm-report"}
+  ]
+}
+```
+
+- 只接受 `https://`，上限 1 MiB；`match` 支持 `exact` / `suffix`（含子域）；`action` 支持 `block` / `allow`，`allow` 优先。
+- 解析失败、条目为空、网络错误、**签名校验失败** → 保留旧名单，不会把失败当成功。
+- 内置种子用 `tools/sync-blocklist.sh` 从线上同步，发布前重跑。
+
+## 名单签名（信任模型）
+
+App 内置 ed25519 公钥（`assets/blocklist-public.key`，base64 32 字节）。服务端用私钥对 `list.json` 的**原始字节**签名，发布 `list.json.sig`（base64 编码的 64 字节签名）。App 拉名单时同时取签名，校验通过才替换；失败则拒用并保留旧名单。
+
+- 目的：kr22 被拿下后，攻击者没有私钥就无法让 App 接受被篡改的名单（例如把隐私域名放行）。
+- 私钥只存在于发布机，不进仓库、不进 App。
+- 也兼容 minisign 的 74 字节格式（取末尾 64 字节），方便运维用现成工具。
+- 公钥轮换：需要发布新版 App 内置新公钥，旧版会继续拒用新签名（符合预期）。
+
+当前状态：公钥尚未内置时，App 对远程名单一律拒用（fail-closed），只用内置/缓存名单；拿到运维公钥后写入 `assets/blocklist-public.key` 即可启用更新。
+
+## 测试
+
+```bash
+./gradlew testDebugUnitTest                        # 单元测试
+./gradlew testDebugUnitTest -Dshield.live=true     # 额外跑真实 DoH 端点（联网）
+```
+
+覆盖：DNS 报文解析/合成、IPv4/UDP、名单解析与 allow 优先、后缀匹配性能、上游健康度、签名校验、机型门控。性能基线：2000 条 × 2 万次查询 5–6ms；1001 条解析 8–11ms。
+
+## 发布
+
+1. 更新 `app/build.gradle.kts` 版本号。
+2. `./gradlew clean assembleRelease`，记录 sha256 与证书指纹。
+3. 更新 `docs/release-notes-<version>.md`，提交并打 tag。
+4. APK 放 `dist/`（GitLab uploads 匿名下载会跳登录，所以随仓库分发），打 tag 后 release 附件指向 tag 直链。
+5. 可选：生成 torrent（webseed 指向 tag 直链），infohash 与 sha256 写进发布说明。
+
+## 已知限制
+
+见 [docs/plan.md](plan.md) 第 5 节：只接管系统 resolver 的 DNS；自带 DoH/DoT、直连 `8.8.8.8:53`、系统「私人 DNS」会绕过；已建立连接与缓存不受影响；ADB 配对协议尚未实现。
