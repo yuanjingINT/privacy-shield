@@ -4,11 +4,11 @@
 
 ## 装哪个
 
-- 首选：<https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.10.apk>（kr22 直链，与更新清单同一个文件）
+- 首选：<https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.10.apk>（服务器 直链，与更新清单同一个文件）
 - 备用：本页 Release 附件 / GitHub Release
 - 种子：<https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.10.torrent>（infohash `1f2008bb47264e017fe2ad57b6ba9542b68af60b`）
   - `magnet:?xt=urn:btih:1f2008bb47264e017fe2ad57b6ba9542b68af60b&dn=privacy-shield-v0.1.10.apk`
-  - 种子内 `length=2961203`、12 个分片，webseed 指向 kr22 直链；用 BT 下载会暴露你的 IP，介意就只走 HTTPS
+  - 种子内 `length=2961203`、12 个分片，webseed 指向 服务器 直链；用 BT 下载会暴露你的 IP，介意就只走 HTTPS
 
 | 文件 | 大小 | sha256 |
 | --- | --- | --- |

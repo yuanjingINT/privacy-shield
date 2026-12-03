@@ -58,7 +58,7 @@ magnet:?xt=urn:btih:a4ef78ded265b0c682fe1a343832fa5e6de3e412&dn=privacy-shield-v
 ## 隐私
 
 - 不采集设备标识、不上报使用行为、无第三方 SDK；本机只存档位、端点、名单时间与累计拦截次数（不存域名）。
-- 中级/最终档的 DNS 查询会发往 kr22 的 DoH 服务：接入层不记录域名，解析层需要域名才能执行黑洞，两表均保留 14 天，不记录 IP 与域名的直接对应（但时间戳可人工比对）。
+- 中级/最终档的 DNS 查询会发往服务器的 DoH 服务：接入层不记录域名，解析层需要域名才能执行黑洞，两表均保留 14 天，不记录 IP 与域名的直接对应（但时间戳可人工比对）。
 - 完整说明：[docs/privacy-policy.md](https://git.tuxai.org/personal/privacy-shield/-/blob/main/docs/privacy-policy.md)
 
 ## 已知限制

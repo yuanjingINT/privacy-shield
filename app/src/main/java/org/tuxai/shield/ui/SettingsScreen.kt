@@ -244,7 +244,7 @@ fun SettingsScreen(
             item {
                 SettingsRow(
                     title = "隐私协议",
-                    subtitle = "采集什么、kr22 看到什么、保留多久",
+                    subtitle = "采集什么、服务器看到什么、保留多久",
                     onClick = onOpenPrivacy,
                 )
             }

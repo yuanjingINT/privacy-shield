@@ -1,20 +1,21 @@
 # v0.1.13-preview · 式遏 GruadE
 
-这一版只做一件事：**改名**。功能与 0.1.12 完全一致。
+这一版只做两件文字工作：**改名**与**称呼统一**，功能与 0.1.12 完全一致。
 
 - 中文名：**式遏**（出自《诗经》「式遏寇虐」，就是「拦」）
 - 英文名：**GruadE**（G-R-U-A-D，品牌写法，不是 Guard 拼错）
+- 界面文案里 `kr22` 统一改称「服务器」（README、隐私协议、发布说明、docs 同步；技术文档首次出现保留一次「服务器（kr22，210.126.235.233）」注释；域名、IP、路径、代码标识不动）
 - **`applicationId` 仍是 `org.tuxai.shield`**，包名、签名证书、命名空间都没动——所以已安装的 0.1.12 可以直接覆盖升级，设置、自定义屏蔽、白名单、拦截日志的开关都保留。
 
 ## 装哪个
 
-- 首选：<https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.13.apk>（kr22 直链，发布后生效）
+- 首选：<https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.13.apk>（服务器 直链，发布后生效）
 - 种子：发布后填 infohash（exit-us 做种）
 - 备用：本页 Release 附件
 
 | 文件 | 大小 | sha256 |
 | --- | --- | --- |
-| `privacy-shield-v0.1.13.apk` | 3,028,159 B | `0b962176f5ad1cfeacdc74ad02e2ad6b3d915b3012a85b9bfbfb2efbcc6a1faa` |
+| `privacy-shield-v0.1.13.apk` | 3,028,179 B | `d31dc4bbd6551598486c4a13f802cbe2070788045716044562f4d4349d5fa5db` |
 
 - versionCode 14，minSdk 30（Android 11+）。
 

@@ -6,14 +6,14 @@
 
 不用装本 App 也能用：把系统 DNS 指到 `https://dns.tuxai.org/dns-query`（DNS-over-HTTPS，Android 11+ 在「设置 → 网络 → 私人 DNS」里填主机名 `dns.tuxai.org` 即可走 DoT），或者用任意支持 DoH 的客户端填这个地址。种子文件的 `comment` 里也写了同一句，BT 客户端打开种子就能看到。
 
-说清它的边界：**加密的是你到服务器这一段链路**，运营商和 Wi-Fi 看不到你查了什么；但查询最终在 kr22 上落地，**服务器能看到你的 IP、查询的域名和时间**（两层日志分别保留 14 天，不做用户画像、不出售），所以它叫「加密」，不叫「匿名」。介意这一点就别用，或者自建一个 DoH 服务器（App 设置里端点可改）。
+说清它的边界：**加密的是你到服务器这一段链路**，运营商和 Wi-Fi 看不到你查了什么；但查询最终在服务器（kr22，210.126.235.233）上落地，**服务器能看到你的 IP、查询的域名和时间**（两层日志分别保留 14 天，不做用户画像、不出售），所以它叫「加密」，不叫「匿名」。介意这一点就别用，或者自建一个 DoH 服务器（App 设置里端点可改）。
 
 ## 怎么装（三步）
 
 1. **下载（主通道是种子）**：
    - **磁力**：`magnet:?xt=urn:btih:6aac30337b349b92468db9288dfac398bf8b9992&dn=privacy-shield-v0.1.12.apk`
-     用任意 BT 客户端打开即可；做种机在境外，kr22 的域名被墙也不影响下载。种子文件里还写了建议搭配的 DoH。**用 BT 会把你的 IP 暴露给 peer，介意就改用下面的直链。**
-   - **直链（备用）**：[kr22](https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.12.apk)（2.9 MB，最快最稳，但域名被墙时打不开）；海外可用 [GitHub Release](https://github.com/yuanjingINT/privacy-shield/releases/tag/v0.1.12-preview)（资产下载在部分网络会中途断开，失败就换回直链或种子）。
+     用任意 BT 客户端打开即可；做种机在境外，服务器的域名被墙也不影响下载。种子文件里还写了建议搭配的 DoH。**用 BT 会把你的 IP 暴露给 peer，介意就改用下面的直链。**
+   - **直链（备用）**：[服务器](https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.12.apk)（2.9 MB，最快最稳，但域名被墙时打不开）；海外可用 [GitHub Release](https://github.com/yuanjingINT/privacy-shield/releases/tag/v0.1.12-preview)（资产下载在部分网络会中途断开，失败就换回直链或种子）。
 2. **安装**：点开 APK，允许「安装未知来源应用」。
 3. **打开**：点中间的大按钮 → 选 **中级防护** → 系统弹 VPN 授权时点允许。
 

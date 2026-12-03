@@ -34,7 +34,7 @@ GitLab 直链首选；种子备用（无 tracker，DHT 冷启动 60–90 秒）�
 
 ## 隐私
 
-不采集设备标识、无第三方 SDK；中级档 DNS 查询发往 kr22，接入层不记录域名、解析层需域名执行黑洞、两表均保留 14 天。
+不采集设备标识、无第三方 SDK；中级档 DNS 查询发往 服务器，接入层不记录域名、解析层需域名执行黑洞、两表均保留 14 天。
 完整协议：https://git.tuxai.org/personal/privacy-shield/-/blob/main/docs/privacy-policy.md
 
 ## 已知限制

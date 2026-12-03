@@ -4,7 +4,7 @@
 
 ## 装哪个
 
-- 首选：<https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.12.apk>（kr22 直链，发布后生效）
+- 首选：<https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.12.apk>（服务器 直链，发布后生效）
 - 种子（主通道）：`magnet:?xt=urn:btih:6aac30337b349b92468db9288dfac398bf8b9992&dn=privacy-shield-v0.1.12.apk`（infohash `6aac3033…`，exit-us 做种）
 - 备用镜像：<https://74-50-65-177.sslip.io/shield/apk/privacy-shield-v0.1.12.apk>（海外只读镜像）
 - 备用：本页 Release 附件
@@ -33,13 +33,13 @@
 
 ## 实测
 
-- 在模拟器上用 `iptables` 把 kr22 的 IP 全部丢弃：检查更新照常成功，`lastGood` 自动落到 `https://74-50-65-177.sslip.io/shield/latest.json`。
-- 镜像返回的清单与 kr22 逐字节一致，`.minisig` 返回 200，APK 的 sha256 与清单一致。
+- 在模拟器上用 `iptables` 把服务器的 IP 全部丢弃：检查更新照常成功，`lastGood` 自动落到 `https://74-50-65-177.sslip.io/shield/latest.json`。
+- 镜像返回的清单与 服务器 逐字节一致，`.minisig` 返回 200，APK 的 sha256 与清单一致。
 - 再把 DNS（UDP/TCP 53）也全丢弃并切飞行模式清空解析缓存，sslip 域名解析不出来（`ping` 报 unknown host），检查更新仍然成功——`lastGood` 变成 `https://74.50.65.177/shield/latest.json`，证明「硬编码 IP + SNI」这条兜底真的能走通（证书按 `74-50-65-177.sslip.io` 校验）。
 
 ## 建议搭配的 DNS
 
-种子文件的 `comment` 与 README 都写了 `https://dns.tuxai.org/dns-query`。加密传输，但**不是匿名**：查询在 kr22 落地，服务器能看到 IP、域名与时间（14 天日志），介意就别用或自建。
+种子文件的 `comment` 与 README 都写了 `https://dns.tuxai.org/dns-query`。加密传输，但**不是匿名**：查询在 服务器 落地，服务器能看到 IP、域名与时间（14 天日志），介意就别用或自建。
 
 ## 众包上报自定义域名（默认关）
 

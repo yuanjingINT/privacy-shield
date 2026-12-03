@@ -4,7 +4,7 @@
 
 ## 下载
 
-- 首选：<https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.8.apk>（kr22 直链，与更新清单同一个文件）
+- 首选：<https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.8.apk>（服务器 直链，与更新清单同一个文件）
 - 备用：GitHub Release 附件
 
 | 文件 | 大小 | SHA-256 |
@@ -31,7 +31,7 @@ infohash `28091fb5f47a64256c1b6cd5a654f1aa23b32ef1`（`dist/privacy-shield-v0.1.
 
 ## 验证
 
-- 装到模拟器：首页实时显示「名单共 105 条（拦 81 · 放行 24）」，`/proc/net/tcp` 里能看到 3 条到 kr22 443 的长连接（SSE + 复用连接）。
+- 装到模拟器：首页实时显示「名单共 105 条（拦 81 · 放行 24）」，`/proc/net/tcp` 里能看到 3 条到 服务器 443 的长连接（SSE + 复用连接）。
 - 中级档建立隧道后，设置页出现「最近测速：134 ms（12-04 02:22）」；手动测试返回「端点可用，往返 613 ms」。
 - 修掉一个真问题：接口耗时原来只量到「写请求」那一小段，首次记录成 1 ms；把计时起点移到建立连接前、终点移到读完响应后，复核为 134 ms。
 - R8 打包因 slf4j 可选绑定缺类失败，已加 `-dontwarn` 与 eventsource 的 keep 规则，release 可正常产出。

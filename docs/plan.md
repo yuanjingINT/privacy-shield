@@ -13,7 +13,7 @@
 | 档位 | 做什么 | 能挡住什么 |
 | --- | --- | --- |
 | 低级 | 本机 DNS 拦截（VpnService） | 靠域名解析上报的 DM / 遥测 / 反诈 SDK |
-| 中级 | 低级 + DNS 走 kr22 的 DoH（`https://dns.tuxai.org/dns-query`） | 同上，且解析内容对运营商 / Wi-Fi 不可见 |
+| 中级 | 低级 + DNS 走服务器（kr22，210.126.235.233）的 DoH（`https://dns.tuxai.org/dns-query`） | 同上，且解析内容对运营商 / Wi-Fi 不可见 |
 | 最终 | 中级 + 无线 ADB 用户级停用预装组件 | 连域名之外的直连 IP、SDK 内嵌解析、进程本身 |
 
 第三条是唯一真正"停掉组件"的手段，其余两条只是让组件解析不到目标、发不出数据。
@@ -129,7 +129,7 @@ addDisallowedApplication(自己)      // 自己的 DoH 请求不进入 tun
 3. 命中名单：合成应答写回 tun。`A` 返回 `0.0.0.0`（TTL 300），`AAAA` 返回空 NOERROR，其它类型（HTTPS/SVCB 等）返回空 NOERROR，阻止客户端拿地址或走 SVCB 绕过。保留原 query 的 EDNS0 OPT，避免部分 resolver 拒收。
 4. 未命中：
    - 低级：明文 UDP 转发到 `223.5.5.5`、`119.29.29.29`（`protect()` 过的 socket）。
-   - 中级/最终：RFC 8484 DoH `POST application/dns-message` 到 kr22 端点；响应校验 ID 一致、长度合法才写回。DoH 失败返回 SERVFAIL，**不静默降级到明文**（降级会让中级档名不副实）。
+   - 中级/最终：RFC 8484 DoH `POST application/dns-message` 到 服务器 端点；响应校验 ID 一致、长度合法才写回。DoH 失败返回 SERVFAIL，**不静默降级到明文**（降级会让中级档名不副实）。
    - 失败可见性：连续 3 次上游失败（`UpstreamHealthTracker`）→ `VpnState.upstreamProblem`，主页顶部显示红色警告条并引导到设置页「测试 DoH 端点」；恢复一次即清除。这样「显示运行中但实际断网」不会静默发生（2026-12-03 验收发现的缺陷，已修复）。
 5. 写回：交换 IP/端口，重算 IPv4 头校验，UDP 校验置 0（IPv4 合法），单线程写 tun 并加锁。
 
@@ -149,7 +149,7 @@ addDisallowedApplication(自己)      // 自己的 DoH 请求不进入 tun
 
 ### 5.2 严格模式（可选，默认关闭，v0.1.10 起）
 
-有一类流量本来就绕开我们：App 自带的 **HTTPDNS**——App 先请求自家端点拿到 CDN IP，再直连，完全不经过系统 resolver，本面名单和 kr22 的 DoH 都看不到。
+有一类流量本来就绕开我们：App 自带的 **HTTPDNS**——App 先请求自家端点拿到 CDN IP，再直连，完全不经过系统 resolver，本面名单和服务器的 DoH 都看不到。
 
 严格模式的做法是反着用这件事：**把 HTTPDNS 端点本身拦掉**，逼这些 App 回落到系统 DNS，我们的名单才有机会生效。
 
@@ -292,7 +292,7 @@ App 不做：不写 `/system`、不 `pm disable`（系统应用可能引起开�
 - `allow` 优先于 block。
 - 热更新地址默认 `https://dns.tuxai.org/shield/list.json`，设置页可改。
 - **签名**：名单用 ed25519 签名，App 内置公钥；`list.json.sig`（base64 64 字节，或 minisign 74 字节取末 64）。校验失败拒用并保留旧名单，防止服务器被拿下后推送放行隐私域名的假名单。详见 `docs/development.md`。
-- **当前状态（2026-12-03）**：`dns.tuxai.org` 仍是 NXDOMAIN、证书自签，拉取会失败并回退内置名单——这是联调前的预期状态，不是代码问题。样例见 `docs/kr22-list-example.json`。
+- **当前状态（2026-12-03）**：`dns.tuxai.org` 仍是 NXDOMAIN、证书自签，拉取会失败并回退内置名单——这是联调前的预期状态，不是代码问题。样例见 `docs/服务器-list-example.json`。
 
 ## 9. 隐私与数据流
 
@@ -302,7 +302,7 @@ App 端：
 - 只在本机 DataStore 保存：档位、DoH 端点、名单地址、名单更新时间、累计拦截计数（**不保存被拦域名**）。
 - 名单请求与 DoH 请求只带 DNS 报文本身；DoH 不带 Cookie / UA / 设备信息。
 
-kr22 端（由运维负责，文档需与实现一致）：
+服务器 端（由运维负责，文档需与实现一致）：
 
 - 接入层（nginx）：真实公网 IP、HTTP 方法、状态码、时间；**不记录查询域名**（已实测），daily × 14 天轮转。
 - 解析层（dnsmasq）：查询域名、时间、类型、响应码；DoH 查询的源地址记为 `127.0.0.1`（nginx 本机转发），不是用户公网 IP。daily × 14 天轮转。
@@ -352,9 +352,9 @@ kr22 端（由运维负责，文档需与实现一致）：
 
 ### 13.1 多源更新（v0.1.12 起）
 
-要解决的是「kr22 被墙时还能拿到更新」，方案是**清单多镜像 + 种子兜底**，不内置 BT 引擎（评估见 [`p2p-evaluation.md`](p2p-evaluation.md)：libtorrent4j 每 ABI 约 4.3 MB，而它只能解决「下包」一步）。
+要解决的是「服务器 被墙时还能拿到更新」，方案是**清单多镜像 + 种子兜底**，不内置 BT 引擎（评估见 [`p2p-evaluation.md`](p2p-evaluation.md)：libtorrent4j 每 ABI 约 4.3 MB，而它只能解决「下包」一步）。
 
-- **镜像契约**：镜像根 = kr22 `/shield` 那一层的镜像，布局一致（`latest.json`、`apk/<包名>`、`list.json`），签名文件原样同步。客户端只把文件名搬到镜像根下，不需要知道主源路径前缀。镜像单向同步、只拉不改——镜像能决定「给不给」，不能决定「给什么」。
+- **镜像契约**：镜像根 = 服务器 `/shield` 那一层的镜像，布局一致（`latest.json`、`apk/<包名>`、`list.json`），签名文件原样同步。客户端只把文件名搬到镜像根下，不需要知道主源路径前缀。镜像单向同步、只拉不改——镜像能决定「给不给」，不能决定「给什么」。
 - **候选顺序**：上次验签成功的源 → 主源 `dns.tuxai.org/shield/latest.json` → 清单里的 `mirrors[]` → 代码内置镜像（`Defaults.UPDATE_MIRROR_BASES`，供「第一次就撞上被墙」兜底）。
 - **每个源 3 秒超时**（清单只有 1 KB），谁先「取到 + 验签通过 + 字段合法」就用谁；成功的源记进 `update_last_good_source`，下次先试它，避免每次都在被墙的主源上等 3 秒。
 - **APK 也走多源**：主源 `apk_url` 失败后依次试 `<镜像>/apk/<同名文件>`；每个源下完都验大小与 sha256，不符就删文件换下一个源。全失败才报错。

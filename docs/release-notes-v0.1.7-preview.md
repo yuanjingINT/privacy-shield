@@ -4,7 +4,7 @@
 
 ## 下载
 
-- 首选：<https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.7.apk>（kr22 直链，与更新清单里的 `apk_url` 同一个文件）
+- 首选：<https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.7.apk>（服务器 直链，与更新清单里的 `apk_url` 同一个文件）
 - 备用：GitHub Release 附件
 
 | 文件 | 大小 | SHA-256 |
