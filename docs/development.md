@@ -82,6 +82,8 @@ App 内置 ed25519 公钥集合（`assets/blocklist-public.keys`，每行 base64
 
 覆盖：DNS 报文解析/合成、IPv4/UDP、名单解析与 allow 优先、后缀匹配性能、上游健康度、签名校验、机型门控。性能基线：2000 条 × 2 万次查询 5–6ms；1001 条解析 8–11ms。
 
+单元测试覆盖不到 VpnService 的真实网络行为（tun 路由、per-app 排除、关闭后的清理），那部分按 [docs/device-verification.md](device-verification.md) 在真机上跑：`tools/verify-device.sh {pre|on|excluded|off}`，每个阶段一行 `FAIL=0` 才算过。
+
 ## 发布
 
 1. 更新 `app/build.gradle.kts` 版本号。
