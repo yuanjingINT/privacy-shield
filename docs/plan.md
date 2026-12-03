@@ -157,6 +157,7 @@ addDisallowedApplication(自己)      // 自己的 DoH 请求不进入 tun
 | `ACCESS_NETWORK_STATE` | 网络切换时重建上游 socket | 切 Wi-Fi/流量后可能暂时解析失败 | 普通权限 |
 | `<queries>`：`MAIN` + `LAUNCHER` intent | 「必要 App 白名单」页列出桌面应用供勾选 | 该页为空（防护本身不受影响） | 只查询带启动图标的桌面应用，不是 `QUERY_ALL_PACKAGES` |
 | `<queries>`：`SENDTO` + `mailto` | 「反馈」判断有没有邮件客户端 | 有邮箱也被误判成没装，只能走复制兜底 | Android 11+ 包可见性要求；不申请 `QUERY_ALL_PACKAGES` |
+| `REQUEST_INSTALL_PACKAGES` | 自动更新把校验过的 APK 交给系统安装器 | 只能手动去 release 页下载安装 | 仍由系统弹确认框，App 不能静默安装 |
 
 **不申请**：`QUERY_ALL_PACKAGES`（ADB 档靠 `pm list packages` 拿列表，不需要）、位置、通讯录、存储、`READ_LOGS`、`READ_PHONE_STATE`、无障碍、设备管理员。App 不读剪贴板。
 
@@ -283,3 +284,12 @@ kr22 端（由运维负责，文档需与实现一致）：
 3. 名单 JSON 的最终 URL 与字段（等运维）。
 4. DoH 端点最终地址、证书与日志保留策略（等运维）。
 5. 「最终」档默认停用哪些包（建议先 3 个：两个 DM + misight，guardprovider 影响反诈通话，单独勾选）。
+
+## 13. 更新通道（v0.1.6 起）
+
+- **清单**：`https://dns.tuxai.org/shield/latest.json` + `.minisig`，与名单同一套 ed25519 公钥；签名覆盖整个清单。
+- **客户端顺序**：验清单签名 → 比对 `versionCode`（大于本地才提示）→ 用户点「下载并安装」→ HTTPS 下载到缓存 → 校验大小与 sha256 → `PackageInstaller` 会话写入 → 系统确认框。
+- **fail-closed**：签名缺失/不合法、字段不合法（`apk_url` 必须 https、sha256 必须 64 位 hex、size>0）、sha256 不符，任一情况都不提示更新或拒绝安装，不回退到「直接装最新包」。
+- **节流**：最多 24 小时查一次（`update_last_check`）；用户点「稍后」记 `update_skipped_version`，同一版本不再弹；设置页可手动强制检查。
+- **种子定位**：只做手动兜底。卡片复制 magnet（含 webseed 指向 release 直链），App 不内置 DHT/分片/做种；真要 P2P 需单独评估移植成本与体积。
+- **状态诚实**：429/失败不冒充成功；安装结果由 `UpdateInstallReceiver` 落 `update_install_status`，下次打开展示「已安装/已取消/失败原因」。

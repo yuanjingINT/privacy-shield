@@ -175,33 +175,38 @@ def store(rec):
 
 def health():
     now = time.time()
-    if _health_cache["data"] and now - _health_cache["t"] < 30:
-        return _health_cache["data"]
-    count = size = 0
-    oldest = None
-    for root, _, files in os.walk(BASE):
-        for fn in files:
-            if not fn.endswith(".json"):
-                continue
-            p = os.path.join(root, fn)
-            try:
-                st = os.stat(p)
-            except OSError:
-                continue
-            count += 1
-            size += st.st_size
-            if oldest is None or st.st_mtime < oldest:
-                oldest = st.st_mtime
+    # 只有文件扫描走 30 秒缓存；build / rate_keys 必须实时，否则排障时看到的是过期值
+    if not (_health_cache["data"] and now - _health_cache["t"] < 30):
+        count = size = 0
+        oldest = None
+        for root, _, files in os.walk(BASE):
+            for fn in files:
+                if not fn.endswith(".json"):
+                    continue
+                p = os.path.join(root, fn)
+                try:
+                    st = os.stat(p)
+                except OSError:
+                    continue
+                count += 1
+                size += st.st_size
+                if oldest is None or st.st_mtime < oldest:
+                    oldest = st.st_mtime
+        _health_cache.update(t=now, data={"reports": count, "bytes": size,
+                                          "oldest": int(oldest) if oldest else None})
+    cached = _health_cache["data"]
     with _lock:
         keys = len(_rate)
-    data = {"ok": True, "reports": count, "bytes": size,
-            "oldest": int(oldest) if oldest else None,
+        live = sum(1 for k in _rate if k.startswith("ip:"))
+    data = {"ok": True, "reports": cached["reports"], "bytes": cached["bytes"],
+            "oldest": cached["oldest"],
             "build": build_id(),
             "rate_keys": keys,
+            "rate_keys_ip": live,
+            "rate_keys_id": keys - live,
             "limit_per_hour": ID_LIMIT,
             "limit_per_ip_per_hour": IP_LIMIT,
             "rate_log": RATE_LOG}
-    _health_cache.update(t=now, data=data)
     return data
 
 

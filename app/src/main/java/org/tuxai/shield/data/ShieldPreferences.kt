@@ -31,6 +31,12 @@ data class ShieldSettings(
     val lastDohMs: Long? = null,
     /** 「必要 App 白名单」：这些包名走系统原始 DNS，完全绕过本防护。默认空。 */
     val excludedPackages: Set<String> = emptySet(),
+    /** 上次检查更新的时间（毫秒），用于 24 小时节流。 */
+    val updateLastCheck: Long = 0L,
+    /** 上次安装结果（PackageInstaller 回调写入，下次打开展示）。 */
+    val updateInstallStatus: String = "",
+    /** 用户点过「稍后」的版本号，避免同一个版本反复弹。 */
+    val updateSkippedVersionCode: Long = 0L,
 )
 
 class ShieldPreferences(context: Context) {
@@ -49,6 +55,9 @@ class ShieldPreferences(context: Context) {
         val lastDohOk = androidx.datastore.preferences.core.intPreferencesKey("last_doh_ok")
         val lastDohMs = longPreferencesKey("last_doh_ms")
         val excludedPackages = stringSetPreferencesKey("excluded_packages")
+        val updateLastCheck = longPreferencesKey("update_last_check")
+        val updateInstallStatus = stringPreferencesKey("update_install_status")
+        val updateSkipped = longPreferencesKey("update_skipped_version")
     }
 
     val settings: Flow<ShieldSettings> = appContext.shieldDataStore.data
@@ -69,6 +78,9 @@ class ShieldPreferences(context: Context) {
                 lastDohOk = prefs[Keys.lastDohOk]?.let { it == 1 },
                 lastDohMs = prefs[Keys.lastDohMs]?.takeIf { it >= 0 },
                 excludedPackages = prefs[Keys.excludedPackages] ?: emptySet(),
+                updateLastCheck = prefs[Keys.updateLastCheck] ?: 0L,
+                updateInstallStatus = prefs[Keys.updateInstallStatus] ?: "",
+                updateSkippedVersionCode = prefs[Keys.updateSkipped] ?: 0L,
             )
         }
 
@@ -122,5 +134,17 @@ class ShieldPreferences(context: Context) {
 
     suspend fun setExcludedPackages(packages: Set<String>) {
         appContext.shieldDataStore.edit { it[Keys.excludedPackages] = packages }
+    }
+
+    suspend fun setUpdateLastCheck(millis: Long) {
+        appContext.shieldDataStore.edit { it[Keys.updateLastCheck] = millis }
+    }
+
+    suspend fun setUpdateInstallStatus(status: String) {
+        appContext.shieldDataStore.edit { it[Keys.updateInstallStatus] = status }
+    }
+
+    suspend fun setUpdateSkippedVersion(versionCode: Long) {
+        appContext.shieldDataStore.edit { it[Keys.updateSkipped] = versionCode }
     }
 }

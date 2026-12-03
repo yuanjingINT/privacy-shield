@@ -165,6 +165,14 @@ fun SettingsScreen(
                 )
             }
 
+            item { SectionTitle("版本与更新") }
+            item {
+                SettingsRow(
+                    title = "检查更新（当前 v${appVersion()}）",
+                    subtitle = if (viewModel.checkingUpdate) "检查中…" else "最多 24 小时自动查一次；安装由系统确认",
+                    onClick = { viewModel.checkForUpdate(force = true) },
+                )
+            }
             item { SectionTitle("反馈") }
             item { FeedbackRow(viewModel) }
 

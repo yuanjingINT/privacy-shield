@@ -4,9 +4,9 @@
 
 ## 怎么装（三步）
 
-1. **下载**：首选 [GitLab 直链](https://git.tuxai.org/personal/privacy-shield/-/raw/v0.1.5-preview/dist/app-release.apk)（2.6 MB，最快最稳）。
-   海外用户可用 [GitHub Release](https://github.com/yuanjingINT/privacy-shield/releases/tag/v0.1.5-preview)；GitHub 资产下载在部分网络会中途断开（约 600 KB 处），失败就换回 GitLab 直链。
-   种子（可选，慢且会暴露你的 IP）：`magnet:?xt=urn:btih:becfb56a19d55da82cc328203fc1af0d74b45f39&dn=privacy-shield-v0.1.5-preview.apk`
+1. **下载**：首选 [GitLab 直链](https://git.tuxai.org/personal/privacy-shield/-/raw/v0.1.6-preview/dist/app-release.apk)（2.6 MB，最快最稳）。
+   海外用户可用 [GitHub Release](https://github.com/yuanjingINT/privacy-shield/releases/tag/v0.1.6-preview)；GitHub 资产下载在部分网络会中途断开（约 600 KB 处），失败就换回 GitLab 直链。
+   种子（可选，慢且会暴露你的 IP）：`magnet:?xt=urn:btih:46452a956ff37399dc92e18d5289681862cbc83a&dn=privacy-shield-v0.1.6-preview.apk`
 2. **安装**：点开 APK，允许「安装未知来源应用」。
 3. **打开**：点中间的大按钮 → 选 **中级防护** → 系统弹 VPN 授权时点允许。
 
@@ -23,6 +23,10 @@
 ## 会关掉什么
 
 换隐私是有代价的，App 首页会如实列出来：百度地图（含定位与导航）、**输入法云功能**（云输入、词库同步、语音输入；本地打字不受影响）、云查杀、部分云控、信息流、AI 反诈检测、运营商 DM 注册。**这些是代价，不是 App 坏了。** 开机、装应用、登录、推送、钱包、系统更新都不受影响。
+
+## 怎么更新
+
+App 启动时最多 24 小时查一次更新：清单带 ed25519 签名，下载后校验 sha256，**安装一定由系统弹确认框**，App 不能静默装。签名或校验不过就当没有更新，绝不退回「直接装最新包」。下载不动或网络不好时，更新卡片上有「用种子下载」，复制 magnet 到自己装的 BT 客户端下（BT 会暴露你的 IP）。
 
 ## 名单从哪来、怎么更新
 

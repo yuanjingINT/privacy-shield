@@ -2,6 +2,7 @@ package org.tuxai.shield.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,7 +12,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -92,6 +95,10 @@ fun HomeScreen(
                     }
                 }
             }
+            if (viewModel.availableUpdate != null || viewModel.updateError != null) {
+                Spacer(Modifier.height(12.dp))
+                UpdateCard(viewModel)
+            }
             Spacer(Modifier.height(16.dp))
             BigShieldButton(active = running, busy = busy, onClick = onToggle)
             Spacer(Modifier.height(8.dp))
@@ -132,6 +139,70 @@ fun HomeScreen(
                 Text("隐私协议：采集什么、kr22 看到什么")
             }
             Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+private fun UpdateCard(viewModel: ShieldViewModel) {
+    val colors = MaterialTheme.colorScheme
+    val manifest = viewModel.availableUpdate
+    val error = viewModel.updateError
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = colors.surfaceVariant.copy(alpha = 0.45f),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (error != null) {
+                Text("更新检查失败", style = MaterialTheme.typography.titleSmall, color = colors.error)
+                Text(error, style = MaterialTheme.typography.bodySmall)
+                TextButton(onClick = viewModel::dismissUpdateError) { Text("知道了") }
+            }
+            if (manifest != null) {
+                Text(
+                    "发现新版本 v${manifest.versionName}",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = colors.primary,
+                )
+                Text(
+                    "大小 ${"%.1f".format(manifest.apkSize / 1048576f)} MB · sha256 ${manifest.apkSha256.take(12)}…",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                )
+                if (viewModel.updateBelowCompatibility) {
+                    Text(
+                        "当前版本低于兼容下限，建议尽快更新",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.error,
+                    )
+                }
+                manifest.summary?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall)
+                }
+                if (viewModel.downloadingUpdate) {
+                    LinearProgressIndicator(
+                        progress = { viewModel.updateProgress },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Text(
+                        "下载中 ${(viewModel.updateProgress * 100).toInt()}%（校验完成前不会安装）",
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                } else {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = viewModel::downloadAndInstallUpdate) { Text("下载并安装") }
+                        TextButton(onClick = viewModel::copyUpdateMagnet) { Text("用种子下载") }
+                        TextButton(onClick = viewModel::skipUpdate) { Text("稍后") }
+                    }
+                }
+                Text(
+                    "下载后先校验清单签名与 APK 的 sha256，任一失败就拒绝安装；" +
+                        "安装会交给系统确认，App 不能静默安装。种子是手动兜底：复制 magnet 到 BT 客户端自己下。",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.onSurfaceVariant,
+                )
+            }
         }
     }
 }
