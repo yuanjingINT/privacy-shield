@@ -103,4 +103,19 @@ class BlocklistTest {
         assertEquals(2, list!!.size)
         assertTrue(list.isBlocked("a.fxltsbl.com"))
     }
+
+    @Test
+    fun parsesShippedKr22Sample() {
+        val json = javaClass.classLoader!!.getResource("kr22-list-example.json")!!.readText()
+        val list = Blocklist.parse(json, 0L)
+        assertNotNull(list)
+        assertEquals(6, list!!.size)
+        assertTrue(list.isBlocked("dm.wo.com.cn"))
+        assertTrue(list.isBlocked("a.fxltsbl.com"))
+        assertTrue(list.isBlocked("zzhc.vnet.cn"))
+        assertTrue(list.isBlocked("typdm.tydevice.com"))
+        assertTrue(list.isBlocked("event-log.cnbj1.mi-fds.com"))
+        assertTrue(list.isBlocked("detection-aigc.engine.miui.com"))
+        assertFalse(list.isBlocked("api.installer.xiaomi.com"))
+    }
 }
