@@ -27,6 +27,8 @@ import org.tuxai.shield.MainActivity
 import org.tuxai.shield.R
 import org.tuxai.shield.ShieldApp
 import org.tuxai.shield.data.Defaults
+import org.tuxai.shield.data.BlockEvent
+import org.tuxai.shield.data.BlockLog
 import org.tuxai.shield.data.ProtectionTier
 
 /**
@@ -130,7 +132,10 @@ class ShieldVpnService : VpnService() {
         prefsJob?.cancel()
         prefsJob = prefsScope.launch {
             try {
-                app.prefs.settings.collect { customDomains = it.customDomains }
+                app.prefs.settings.collect {
+                    customDomains = it.customDomains
+                    BlockLog.setEnabled(it.blockLogEnabled)
+                }
             } catch (_: Exception) {
                 // 偏好读取失败就继续用当前快照，不影响 DNS 循环
             }
@@ -140,7 +145,18 @@ class ShieldVpnService : VpnService() {
             dohEndpoint = doh,
             blocklistProvider = { repository.current },
             protect = { socket -> protect(socket) },
-            onBlocked = { VpnState.onBlocked() },
+            // 计数与日志走同一条路径：一个 onBlocked 回调同时加计数、记日志，避免两个计数器对不上
+            onBlocked = { blocked ->
+                VpnState.onBlocked()
+                BlockLog.record(
+                    BlockEvent(
+                        timeMillis = System.currentTimeMillis(),
+                        domain = blocked.domain,
+                        source = blocked.source,
+                        category = blocked.category,
+                    ),
+                )
+            },
             onUpstreamProblem = {
                 val upstream = if (tier == ProtectionTier.LOW) "明文 DNS 上游" else "DoH 端点"
                 app.diagnosticsBuffer.append("dns", "upstream failures >= 3 ($upstream)")

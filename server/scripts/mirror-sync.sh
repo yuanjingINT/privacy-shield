@@ -20,17 +20,19 @@ for f in latest.json latest.json.minisig latest.json.sig list.json list.json.min
   fi
 done
 
-# 2) 清单引用的 APK/种子文件名
-mapfile -t ARTIFACTS < <(python3 - "$TMP/latest.json" <<'PY'
-import json, os, sys
-d = json.load(open(sys.argv[1]))
-for k in ("apk_url", "torrent_url"):
-    u = d.get(k) or ""
-    if u:
-        print(os.path.basename(u))
-PY
+# 2) 要保留哪些包：优先用 kr22 的 retain.txt（当前版 + 上一版，留给回滚）；
+#    取不到就退回只同步清单引用的当前版。
+CUR_APK=$(python3 -c 'import json,sys,os;print(os.path.basename(json.load(open(sys.argv[1]))["apk_url"]))' "$TMP/latest.json" 2>/dev/null)
+mapfile -t ARTIFACTS < <(
+  if curl -fsS --max-time 20 "$SRC/apk/retain.txt" -o "$TMP/retain.txt" 2>/dev/null; then
+    grep -E '^privacy-shield-v[0-9]+(\.[0-9]+)+\.(apk|torrent)$' "$TMP/retain.txt"
+  fi
 )
-[ ${#ARTIFACTS[@]} -gt 0 ] || { log "FAIL 清单里没有 apk_url"; exit 2; }
+[ ${#ARTIFACTS[@]} -gt 0 ] || {
+  [ -n "$CUR_APK" ] || { log "FAIL 清单里没有 apk_url"; exit 2; }
+  ARTIFACTS=("$CUR_APK" "${CUR_APK%.apk}.torrent")
+  log "WARN 取不到 retain.txt，本次只同步当前版"
+}
 
 for a in "${ARTIFACTS[@]}"; do
   if ! curl -fsS --max-time 120 "$SRC/apk/$a" -o "$TMP/$a"; then
@@ -58,6 +60,15 @@ install_one() { install -m 644 "$2" "$DEST/$1.new" && mv -f "$DEST/$1.new" "$DES
 for a in "${ARTIFACTS[@]}"; do install_one "apk/$a" "$TMP/$a"; done
 for f in list.json list.json.minisig list.json.sig; do install_one "$f" "$TMP/$f"; done
 for f in latest.json.minisig latest.json.sig latest.json; do install_one "$f" "$TMP/$f"; done
+
+# 4.5) 清理不在保留清单里的旧文件（镜像只留最近两版，避免越堆越大）
+if [ -f "$TMP/retain.txt" ]; then
+  for f in "$DEST"/apk/*.apk "$DEST"/apk/*.torrent; do
+    [ -e "$f" ] || continue
+    b=$(basename "$f")
+    grep -qx "$b" "$TMP/retain.txt" || { rm -f "$f"; log "清理旧文件 $b"; }
+  done
+fi
 
 # 5) 记录
 ver=$(python3 -c 'import json,sys;d=json.load(open(sys.argv[1]));print(d.get("versionName"),d.get("versionCode"))' "$DEST/latest.json" 2>/dev/null)

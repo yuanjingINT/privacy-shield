@@ -64,6 +64,7 @@ fun SettingsScreen(
     onOpenPrivacy: () -> Unit,
     onOpenAppWhitelist: () -> Unit,
     onOpenCustomBlocklist: () -> Unit,
+    onOpenBlockLog: () -> Unit,
 ) {
     val settings = viewModel.settings
     val info = viewModel.blocklistInfo
@@ -138,6 +139,13 @@ fun SettingsScreen(
                     title = "自定义屏蔽（${settings.customDomains.size} 条）",
                     subtitle = "只在本机生效、不上传；内置放行优先，最多 500 条",
                     onClick = onOpenCustomBlocklist,
+                )
+            }
+            item {
+                SettingsRow(
+                    title = "拦截日志（最近 ${viewModel.blockEvents.size} 条）",
+                    subtitle = "只记被拦的域名；内存 200 条，重启清空，不上传、不导出",
+                    onClick = onOpenBlockLog,
                 )
             }
             item {

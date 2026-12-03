@@ -2,6 +2,7 @@ package org.tuxai.shield.vpn
 
 import java.net.DatagramSocket
 import org.tuxai.shield.data.Blocklist
+import org.tuxai.shield.data.BlockSource
 import org.tuxai.shield.data.CustomBlocklist
 import org.tuxai.shield.data.ProtectionTier
 import org.tuxai.shield.data.StrictMode
@@ -14,7 +15,7 @@ class DnsEngine(
     private val dohEndpoint: String,
     private val blocklistProvider: () -> Blocklist,
     private val protect: (DatagramSocket) -> Unit,
-    private val onBlocked: () -> Unit,
+    private val onBlocked: (BlockedQuery) -> Unit,
     private val onUpstreamProblem: () -> Unit = {},
     private val onUpstreamRecovered: () -> Unit = {},
     /** 严格模式：只有在用户于设置页打开后才为 true；默认关闭。 */
@@ -28,16 +29,16 @@ class DnsEngine(
         val query = DnsWire.parseQuery(packet) ?: return null
         val domain = Blocklist.normalize(query.name)
         if (strictMode() && StrictMode.matches(domain)) {
-            onBlocked()
+            onBlocked(BlockedQuery(domain, BlockSource.STRICT, "App 自带 HTTPDNS 端点"))
             return DnsWire.buildBlockedResponse(query)
         }
-        if (blocklistProvider().isBlocked(domain)) {
-            onBlocked()
+        blocklistProvider().matchBlocked(domain)?.let { entry ->
+            onBlocked(BlockedQuery(domain, BlockSource.BUILTIN, entry.category))
             return DnsWire.buildBlockedResponse(query)
         }
         customDomains().let { custom ->
             if (custom.isNotEmpty() && !blocklistProvider().isAllowed(domain) && CustomBlocklist.matches(domain, custom)) {
-                onBlocked()
+                onBlocked(BlockedQuery(domain, BlockSource.CUSTOM, "自定义屏蔽"))
                 return DnsWire.buildBlockedResponse(query)
             }
         }
@@ -55,3 +56,10 @@ class DnsEngine(
         return upstream
     }
 }
+
+/** 一次拦截事件：域名、来源（内置/自定义/严格模式）、分类。计数与日志都走这一条。 */
+data class BlockedQuery(
+    val domain: String,
+    val source: BlockSource,
+    val category: String,
+)

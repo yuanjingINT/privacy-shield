@@ -22,6 +22,11 @@ data class UpdateManifest(
     val summary: String? = null,
     /** 清单里的 changes[]，弹窗最多展示三条。 */
     val changes: List<String> = emptyList(),
+    /**
+     * 备用镜像根地址（数组，每项形如 `https://mirror.example/shield`）。
+     * 老客户端忽略未知字段；新客户端用它做清单/APK 的多源兜底。
+     */
+    val mirrors: List<String> = emptyList(),
 ) {
     /** 只有 versionCode 更大才算有更新；同版本不提示。 */
     fun isNewerThan(localVersionCode: Long): Boolean = versionCode > localVersionCode
@@ -71,6 +76,11 @@ data class UpdateManifest(
                         ?: root.optLong("min_compatible_versioncode", 0L).takeIf { it > 0L },
                     summary = root.optString("summary").trim().ifBlank { null },
                     changes = root.optJSONArray("changes")?.let { array ->
+                        (0 until array.length()).mapNotNull { index ->
+                            array.optString(index).trim().ifBlank { null }
+                        }
+                    } ?: emptyList(),
+                    mirrors = root.optJSONArray("mirrors")?.let { array ->
                         (0 until array.length()).mapNotNull { index ->
                             array.optString(index).trim().ifBlank { null }
                         }

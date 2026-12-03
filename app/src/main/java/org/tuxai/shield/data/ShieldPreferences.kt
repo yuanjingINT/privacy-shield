@@ -44,6 +44,12 @@ data class ShieldSettings(
     val strictMode: Boolean = false,
     /** 用户自定义屏蔽（只在本机生效，不上传）；上限见 CustomBlocklist.MAX_ENTRIES。 */
     val customDomains: Set<String> = emptySet(),
+    /** 上次验签通过的更新源；下次先试它，避免每次都在被墙的主源上等 3 秒。 */
+    val updateLastGoodSource: String = "",
+    /** 上次成功解析的清单原文；全源失败时用它给种子兜底（磁力链接）。 */
+    val updateCachedManifest: String = "",
+    /** 拦截日志开关：只记被拦的域名，内存 200 条；关闭即清空。 */
+    val blockLogEnabled: Boolean = true,
 )
 
 class ShieldPreferences(context: Context) {
@@ -69,6 +75,9 @@ class ShieldPreferences(context: Context) {
         val dohError = stringPreferencesKey("doh_error")
         val strictMode = booleanPreferencesKey("strict_mode")
         val customDomains = stringSetPreferencesKey("custom_domains")
+        val updateLastGoodSource = stringPreferencesKey("update_last_good_source")
+        val updateCachedManifest = stringPreferencesKey("update_cached_manifest")
+        val blockLogEnabled = booleanPreferencesKey("block_log_enabled")
     }
 
     val settings: Flow<ShieldSettings> = appContext.shieldDataStore.data
@@ -96,6 +105,9 @@ class ShieldPreferences(context: Context) {
                 dohError = prefs[Keys.dohError] ?: "",
                 strictMode = prefs[Keys.strictMode] ?: false,
                 customDomains = prefs[Keys.customDomains] ?: emptySet(),
+                updateLastGoodSource = prefs[Keys.updateLastGoodSource] ?: "",
+                updateCachedManifest = prefs[Keys.updateCachedManifest] ?: "",
+                blockLogEnabled = prefs[Keys.blockLogEnabled] ?: true,
             )
         }
 
@@ -171,5 +183,17 @@ class ShieldPreferences(context: Context) {
 
     suspend fun setCustomDomains(domains: Set<String>) {
         appContext.shieldDataStore.edit { it[Keys.customDomains] = domains }
+    }
+
+    suspend fun setUpdateLastGoodSource(url: String) {
+        appContext.shieldDataStore.edit { it[Keys.updateLastGoodSource] = url }
+    }
+
+    suspend fun setUpdateCachedManifest(json: String) {
+        appContext.shieldDataStore.edit { it[Keys.updateCachedManifest] = json }
+    }
+
+    suspend fun setBlockLogEnabled(enabled: Boolean) {
+        appContext.shieldDataStore.edit { it[Keys.blockLogEnabled] = enabled }
     }
 }

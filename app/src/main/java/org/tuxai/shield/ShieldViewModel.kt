@@ -12,6 +12,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.tuxai.shield.data.BlocklistRepository
 import org.tuxai.shield.data.BlocklistEntry
+import org.tuxai.shield.data.BlockEvent
+import org.tuxai.shield.data.BlockLog
 import org.tuxai.shield.data.CustomBlocklist
 import org.tuxai.shield.data.FunctionalImpacts
 import org.tuxai.shield.data.AppWhitelist
@@ -96,6 +98,14 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
         private set
     private var dialogDismissedThisSession = false
 
+    /** 所有更新源都连不上时的兜底提示（可能被墙），带上次记住的磁力链接。 */
+    var updateOfflineVisible by mutableStateOf(false)
+        private set
+    var updateOfflineMagnet by mutableStateOf<String?>(null)
+        private set
+    var updateOfflineReason by mutableStateOf("")
+        private set
+
     var notice by mutableStateOf<String?>(null)
         private set
 
@@ -115,9 +125,19 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
     var diagnosticsPreview by mutableStateOf<String?>(null)
         private set
 
+    /** 「拦截日志」：内存里的最近 200 条，只在 App 打开时存在。 */
+    var blockEvents by mutableStateOf<List<BlockEvent>>(emptyList())
+        private set
+
     init {
         viewModelScope.launch {
-            prefs.settings.collect { settings = it }
+            prefs.settings.collect {
+                settings = it
+                BlockLog.setEnabled(it.blockLogEnabled)
+            }
+        }
+        viewModelScope.launch {
+            BlockLog.events.collect { blockEvents = it }
         }
         publishBlocklistInfo()
         viewModelScope.launch { checkForUpdate(minimal = true) }
@@ -170,7 +190,12 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
                 is UpdateCheck.UpToDate -> if (force) notice = "已是最新版本（v${result.versionName}）"
                 is UpdateCheck.Failed -> {
                     // fail-closed：验签失败就当没有更新，不退回直接下载
-                    if (force) updateError = "检查失败：${result.reason}"
+                    if (force) {
+                        updateError = "检查失败：${result.reason}"
+                        updateOfflineReason = result.reason
+                        updateOfflineMagnet = updateRepository.cachedMagnet()
+                        updateOfflineVisible = true
+                    }
                     app.diagnosticsBuffer.append("update", "check failed: ${result.reason}")
                 }
 
@@ -222,12 +247,35 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
         updateError = null
     }
 
+    fun dismissUpdateOffline() {
+        updateOfflineVisible = false
+    }
+
+    fun setBlockLogEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            prefs.setBlockLogEnabled(enabled)
+            BlockLog.setEnabled(enabled)
+            notice = if (enabled) "拦截日志已开启（只在内存，最多 200 条）" else "拦截日志已关闭，已有记录已清空"
+        }
+    }
+
+    fun clearBlockLog() {
+        BlockLog.clear()
+        notice = "拦截日志已清空"
+    }
+
+    fun copyOfflineMagnet() {
+        copyMagnet(updateOfflineMagnet, "本机还没记下种子信息：先成功检查一次更新，之后被墙时才有磁力可用")
+    }
+
     /** 种子兜底：复制 magnet，顺带尝试唤起已装的 BT 客户端。 */
     fun copyUpdateMagnet() {
-        val manifest = availableUpdate ?: return
-        val magnet = manifest.magnet()
+        copyMagnet(availableUpdate?.magnet(), "清单里没有 infohash，无法生成种子链接")
+    }
+
+    private fun copyMagnet(magnet: String?, emptyHint: String) {
         if (magnet == null) {
-            notice = "清单里没有 infohash，无法生成种子链接"
+            notice = emptyHint
             return
         }
         val clipboard = getApplication<Application>().getSystemService(android.content.ClipboardManager::class.java)

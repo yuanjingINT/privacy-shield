@@ -13,6 +13,26 @@ object Defaults {
     /** 更新清单（运维发布，ed25519 签名覆盖整个清单）。 */
     const val UPDATE_MANIFEST_URL = "https://dns.tuxai.org/shield/latest.json"
 
+    /** 代码内置的备用镜像（清单里也会带 mirrors；这里用于「第一次安装、清单还没拿到」时兜底）。 */
+    val UPDATE_MIRROR_BASES: List<String> = listOf("https://74-50-65-177.sslip.io/shield")
+
+    /**
+     * 硬编码 IP + SNI 的最后兜底（exit-us）：域名全被墙、但机器 IP 还通时用。
+     * 由运维给出后填这里：IP 与证书上的主机名（sslip.io 形式）。
+     */
+    const val UPDATE_PINNED_IP: String = "74.50.65.177"
+    const val UPDATE_PINNED_TLS_HOST: String = "74-50-65-177.sslip.io"
+    val UPDATE_PINNED_SOURCE: UpdateSources.Source? =
+        if (UPDATE_PINNED_IP.isNotBlank() && UPDATE_PINNED_TLS_HOST.isNotBlank()) {
+            UpdateSources.Source(
+                url = "https://$UPDATE_PINNED_IP/shield/latest.json",
+                pinnedIp = UPDATE_PINNED_IP,
+                tlsHost = UPDATE_PINNED_TLS_HOST,
+            )
+        } else {
+            null
+        }
+
     /** 最多 24 小时查一次更新，避免每次启动都打服务器。 */
     const val UPDATE_CHECK_INTERVAL_MS = 24L * 60 * 60 * 1000
 

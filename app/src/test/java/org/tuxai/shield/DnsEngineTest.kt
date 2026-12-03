@@ -44,7 +44,7 @@ class DnsEngineTest {
             dohEndpoint = "https://dns.tuxai.org/dns-query",
             blocklistProvider = ::blocklist,
             protect = { _ -> },
-            onBlocked = { blocked += 1 },
+            onBlocked = { _ -> blocked += 1 },
         )
         val response = engine.resolve(query("dm.wo.com.cn", DnsWire.TYPE_A))
         assertNotNull(response)
@@ -62,7 +62,7 @@ class DnsEngineTest {
             dohEndpoint = "https://dns.tuxai.org/dns-query",
             blocklistProvider = ::blocklist,
             protect = { _ -> },
-            onBlocked = {},
+            onBlocked = { _ -> },
         )
         val response = engine.resolve(query("dm.wo.com.cn", DnsWire.TYPE_AAAA))!!
         assertEquals(0, ((response[6].toInt() and 0xFF) shl 8) or (response[7].toInt() and 0xFF))
@@ -80,7 +80,7 @@ class DnsEngineTest {
             dohEndpoint = "http://127.0.0.1:9/dns-query",
             blocklistProvider = { Blocklist.empty() },
             protect = { _ -> },
-            onBlocked = { blocked += 1 },
+            onBlocked = { _ -> blocked += 1 },
             strictMode = { true },
         )
         val response = engine.resolve(query("httpdns.meituan.com", DnsWire.TYPE_A))!!
@@ -100,7 +100,7 @@ class DnsEngineTest {
             dohEndpoint = "http://127.0.0.1:9/dns-query",
             blocklistProvider = { Blocklist.empty() },
             protect = { _ -> },
-            onBlocked = { blocked += 1 },
+            onBlocked = { _ -> blocked += 1 },
         )
         val response = engine.resolve(query("httpdns.meituan.com", DnsWire.TYPE_A))!!
         assertEquals(0, blocked)
@@ -116,7 +116,7 @@ class DnsEngineTest {
             dohEndpoint = "http://127.0.0.1:9/dns-query",
             blocklistProvider = { Blocklist.empty() },
             protect = { _ -> },
-            onBlocked = { blocked += 1 },
+            onBlocked = { _ -> blocked += 1 },
             customDomains = { setOf("ads.example.com") },
         )
         val response = engine.resolve(query("x.ads.example.com", DnsWire.TYPE_A))!!
@@ -133,12 +133,42 @@ class DnsEngineTest {
             dohEndpoint = "http://127.0.0.1:9/dns-query",
             blocklistProvider = ::blocklist,
             protect = { _ -> },
-            onBlocked = { blocked += 1 },
+            onBlocked = { _ -> blocked += 1 },
             customDomains = { setOf("api.installer.xiaomi.com") },
         )
         val response = engine.resolve(query("api.installer.xiaomi.com", DnsWire.TYPE_A))!!
         assertEquals(0, blocked)
         // 走上了游（不可用 → SERVFAIL），没有被本地拦成 0.0.0.0
         assertEquals(2, response[3].toInt() and 0x0F)
+    }
+
+    @Test
+    fun blockedEventCarriesSourceAndCategory() {
+        val events = mutableListOf<org.tuxai.shield.vpn.BlockedQuery>()
+        val engine = DnsEngine(
+            tier = ProtectionTier.MID,
+            dohEndpoint = "http://127.0.0.1:9/dns-query",
+            blocklistProvider = {
+                Blocklist(
+                    entries = listOf(BlocklistEntry("dm.wo.com.cn", "carrier-dm", null, null, null)),
+                    allowRaw = emptySet(),
+                    version = 1,
+                    updatedAtMillis = 0L,
+                )
+            },
+            protect = { _ -> },
+            onBlocked = { events += it },
+            customDomains = { setOf("ads.example.com") },
+            strictMode = { true },
+        )
+        engine.resolve(query("dm.wo.com.cn", DnsWire.TYPE_A))
+        engine.resolve(query("ads.example.com", DnsWire.TYPE_A))
+        engine.resolve(query("httpdns.meituan.com", DnsWire.TYPE_A))
+        assertEquals(3, events.size)
+        assertEquals(org.tuxai.shield.data.BlockSource.BUILTIN, events[0].source)
+        assertEquals("carrier-dm", events[0].category)
+        assertEquals(org.tuxai.shield.data.BlockSource.CUSTOM, events[1].source)
+        assertEquals(org.tuxai.shield.data.BlockSource.STRICT, events[2].source)
+        assertEquals("httpdns.meituan.com", events[2].domain)
     }
 }

@@ -30,7 +30,7 @@ import org.tuxai.shield.ShieldViewModel
 import org.tuxai.shield.vpn.ProtectionState
 import org.tuxai.shield.vpn.VpnState
 
-private enum class Route { Home, Settings, Privacy, Adb, Diagnostics, Blocklist, AppWhitelist, CustomBlocklist }
+private enum class Route { Home, Settings, Privacy, Adb, Diagnostics, Blocklist, AppWhitelist, CustomBlocklist, BlockLog }
 
 @Composable
 fun ShieldRoot(viewModel: ShieldViewModel, onToggle: () -> Unit) {
@@ -74,6 +74,7 @@ fun ShieldRoot(viewModel: ShieldViewModel, onToggle: () -> Unit) {
                 onOpenBlocklist = { routeName = Route.Blocklist.name },
                 onOpenAppWhitelist = { routeName = Route.AppWhitelist.name },
                 onOpenCustomBlocklist = { routeName = Route.CustomBlocklist.name },
+                onOpenBlockLog = { routeName = Route.BlockLog.name },
                 onOpenPrivacy = { routeName = Route.Privacy.name },
             )
 
@@ -95,8 +96,13 @@ fun ShieldRoot(viewModel: ShieldViewModel, onToggle: () -> Unit) {
                 viewModel = viewModel,
                 onBack = { routeName = Route.Settings.name },
             )
+            Route.BlockLog -> BlockLogScreen(
+                viewModel = viewModel,
+                onBack = { routeName = Route.Settings.name },
+            )
         }
         UpdateDialog(viewModel)
+        UpdateOfflineDialog(viewModel)
         SnackbarHost(
             hostState = snackbar,
             modifier = Modifier
@@ -104,6 +110,54 @@ fun ShieldRoot(viewModel: ShieldViewModel, onToggle: () -> Unit) {
                 .padding(16.dp),
         )
     }
+}
+
+/** 清单全源都失败：给磁力兜底，而不是只留一行红字。 */
+@Composable
+private fun UpdateOfflineDialog(viewModel: ShieldViewModel) {
+    if (!viewModel.updateOfflineVisible) return
+    val magnet = viewModel.updateOfflineMagnet
+    AlertDialog(
+        onDismissRequest = viewModel::dismissUpdateOffline,
+        title = { Text("更新源都连不上") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    "原因：${viewModel.updateOfflineReason}。主源和镜像都试过了，可能被墙或断网。",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                if (magnet != null) {
+                    Text(
+                        "本机记着上次清单里的种子链接，可以复制到已装的 BT 客户端下载，下完手动安装（sha256 校验照旧）。",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    Text(
+                        magnet.take(90) + "…",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    Text(
+                        "本机还没有可用种子信息：得先成功检查一次更新，之后被墙时才有磁力兜底。可以稍后重试，或去 GitHub 发布页手动下载。",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            if (magnet != null) {
+                TextButton(onClick = viewModel::copyOfflineMagnet) { Text("复制磁力链接") }
+            } else {
+                TextButton(onClick = viewModel::dismissUpdateOffline) { Text("知道了") }
+            }
+        },
+        dismissButton = {
+            if (magnet != null) {
+                TextButton(onClick = viewModel::dismissUpdateOffline) { Text("关闭") }
+            }
+        },
+    )
 }
 
 @Composable

@@ -37,6 +37,8 @@ class Blocklist(
 ) {
     private val exact = HashSet<String>(entries.size.coerceAtLeast(4) * 2)
     private val suffixDomains = HashSet<String>()
+    private val exactEntries = HashMap<String, BlocklistEntry>(entries.size.coerceAtLeast(4) * 2)
+    private val suffixEntries = HashMap<String, BlocklistEntry>()
     private val allowExact = HashSet<String>()
     private val allowSuffixDomains = HashSet<String>()
 
@@ -44,8 +46,10 @@ class Blocklist(
         entries.forEach { entry ->
             if (entry.domain.startsWith(".")) {
                 suffixDomains += entry.domain.removePrefix(".")
+                suffixEntries[entry.domain.removePrefix(".")] = entry
             } else {
                 exact += entry.domain
+                exactEntries[entry.domain] = entry
             }
         }
         allowRaw.forEach { raw ->
@@ -71,10 +75,23 @@ class Blocklist(
     val allowCount: Int get() = allowEntries.size
 
     fun isBlocked(rawDomain: String): Boolean {
+        return matchBlocked(rawDomain) != null
+    }
+
+    /** 命中的拦截条目（含分类），日志要用；放行优先。 */
+    fun matchBlocked(rawDomain: String): BlocklistEntry? {
         val domain = normalize(rawDomain)
-        if (domain.isEmpty()) return false
-        if (matches(domain, allowExact, allowSuffixDomains)) return false
-        return matches(domain, exact, suffixDomains)
+        if (domain.isEmpty()) return null
+        if (matches(domain, allowExact, allowSuffixDomains)) return null
+        exactEntries[domain]?.let { return it }
+        if (suffixEntries.isEmpty()) return null
+        suffixEntries[domain]?.let { return it }
+        var dot = domain.indexOf('.')
+        while (dot >= 0) {
+            suffixEntries[domain.substring(dot + 1)]?.let { return it }
+            dot = domain.indexOf('.', dot + 1)
+        }
+        return null
     }
 
     /** 内置官方放行是否覆盖这个域名（自定义屏蔽要用它做优先级判断）。 */

@@ -53,30 +53,72 @@ class UpdateRepository(
         if (!force && now - snapshot.updateLastCheck < Defaults.UPDATE_CHECK_INTERVAL_MS) {
             return@withContext UpdateCheck.Skipped
         }
+        val cached = runCatching { UpdateManifest.parse(snapshot.updateCachedManifest) }.getOrNull()
+        val candidates = UpdateSources.manifestUrls(
+            primary = Defaults.UPDATE_MANIFEST_URL,
+            lastGood = snapshot.updateLastGoodSource.ifBlank { null },
+            cachedMirrors = cached?.mirrors ?: emptyList(),
+            builtInMirrors = Defaults.UPDATE_MIRROR_BASES,
+            pinned = Defaults.UPDATE_PINNED_SOURCE,
+        )
+        val keys = BlocklistSignature.loadPublicKeys(appContext)
         val result = try {
-            val body = httpGet(Defaults.UPDATE_MANIFEST_URL)
-            val signature = fetchSignature(Defaults.UPDATE_MANIFEST_URL)
-                ?: return@withContext UpdateCheck.Failed("取不到清单签名")
-            val keys = BlocklistSignature.loadPublicKeys(appContext)
-            if (keys.isEmpty()) return@withContext UpdateCheck.Failed("本机没有可用公钥")
-            if (!BlocklistSignature.verify(body, signature, keys)) {
-                return@withContext UpdateCheck.Failed("清单签名校验失败")
-            }
-            val manifest = UpdateManifest.parse(body.toString(Charsets.UTF_8))
-                ?: return@withContext UpdateCheck.Failed("清单字段不合法")
-            val local = localVersionCode()
-            if (!manifest.isNewerThan(local)) {
-                UpdateCheck.UpToDate(manifest.versionName)
+            if (keys.isEmpty()) {
+                UpdateCheck.Failed("本机没有可用公钥")
             } else {
-                UpdateCheck.Available(manifest, manifest.isBelowCompatibility(local))
+                fetchFirstValidManifest(candidates, keys) ?: UpdateCheck.Failed(
+                    if (candidates.size <= 1) {
+                        "更新源连不上（${candidates.size} 个源都试过了）"
+                    } else {
+                        "所有更新源都连不上（${candidates.size} 个源都试过了），可能被墙"
+                    },
+                )
             }
-        } catch (error: Exception) {
-            UpdateCheck.Failed(error.message ?: "网络错误")
         } finally {
             // 无论成功失败都记时间：查更新最多 24 小时一次，失败也不反复打服务器
             prefs.setUpdateLastCheck(now)
         }
         result
+    }
+
+    /**
+     * 依次尝试候选清单，谁先「取到 + 验签通过 + 字段合法」就用谁。
+     * 镜像被篡改也过不了签名，所以多源只是提高可达性，不降低安全性。
+     */
+    private suspend fun fetchFirstValidManifest(
+        candidates: List<UpdateSources.Source>,
+        keys: List<ByteArray>,
+    ): UpdateCheck? {
+        for (source in candidates) {
+            try {
+                val body = httpGet(source, timeoutMs = SOURCE_TIMEOUT_MS)
+                val signature = fetchSignature(source)
+                    ?: throw IOException("取不到签名")
+                if (!BlocklistSignature.verify(body, signature, keys)) {
+                    throw IOException("签名校验失败")
+                }
+                val text = body.toString(Charsets.UTF_8)
+                val manifest = UpdateManifest.parse(text)
+                    ?: throw IOException("清单字段不合法")
+                prefs.setUpdateLastGoodSource(source.url)
+                prefs.setUpdateCachedManifest(text)
+                val local = localVersionCode()
+                return if (!manifest.isNewerThan(local)) {
+                    UpdateCheck.UpToDate(manifest.versionName)
+                } else {
+                    UpdateCheck.Available(manifest, manifest.isBelowCompatibility(local))
+                }
+            } catch (error: Exception) {
+                // 换下一个源；全部失败时由调用方给出「所有源都连不上」的结论
+            }
+        }
+        return null
+    }
+
+    /** 全源失败时给 UI 用：上次成功记下的清单里的磁力链接。 */
+    suspend fun cachedMagnet(): String? {
+        val cached = prefs.snapshot().updateCachedManifest
+        return runCatching { UpdateManifest.parse(cached)?.magnet() }.getOrNull()
     }
 
     /** 下载到缓存并校验；校验失败会删除文件并抛异常，调用方不得安装。 */
@@ -93,10 +135,52 @@ class UpdateRepository(
             return@withContext target
         }
         if (target.exists()) target.delete()
-        val connection = (URL(manifest.apkUrl).openConnection() as HttpsURLConnection).apply {
+        val mirrors = manifest.mirrors + Defaults.UPDATE_MIRROR_BASES
+        val candidates = UpdateSources.apkUrls(manifest.apkUrl, mirrors, Defaults.UPDATE_PINNED_SOURCE)
+        var lastError: Exception? = null
+        for (source in candidates) {
+            try {
+                downloadOne(source, target, manifest, onProgress)
+                onProgress(1f)
+                return@withContext target
+            } catch (error: Exception) {
+                lastError = error
+                if (target.exists()) target.delete()
+            }
+        }
+        throw IOException(
+            "所有下载源都失败（${candidates.size} 个）：${lastError?.message ?: "未知错误"}",
+        )
+    }
+
+    /** 从单个 URL 下到 target 并校验大小 + sha256；任何不符都删文件抛异常，让外层换源。 */
+    private fun downloadOne(
+        source: UpdateSources.Source,
+        target: File,
+        manifest: UpdateManifest,
+        onProgress: (Float) -> Unit,
+    ) {
+        val connection = (URL(source.url).openConnection() as HttpsURLConnection).apply {
             connectTimeout = 15_000
             readTimeout = 30_000
             instanceFollowRedirects = true
+        }
+        // 直连 IP 的兜底源：证书按 tlsHost 校验，Host/SNI 也用它（见 PinnedHttps）
+        val pinnedIp = source.pinnedIp
+        if (pinnedIp != null) {
+            val body = PinnedHttps.get(
+                url = source.url,
+                ip = pinnedIp,
+                tlsHost = source.tlsHost ?: URL(source.url).host,
+                timeoutMs = 30_000,
+            )
+            target.writeBytes(body)
+            if (body.size.toLong() != manifest.apkSize) {
+                throw IOException("大小不符（期望 ${manifest.apkSize}，实际 ${body.size}）")
+            }
+            val actual = UpdateHashing.sha256Hex(body)
+            if (!actual.equals(manifest.apkSha256, ignoreCase = true)) throw IOException("sha256 不符")
+            return
         }
         try {
             val digest = MessageDigest.getInstance("SHA-256")
@@ -111,39 +195,47 @@ class UpdateRepository(
                         output.write(buffer, 0, read)
                         written += read
                         if (manifest.apkSize > 0) {
-                            onProgress((written.toFloat() / manifest.apkSize).coerceIn(0f, 1f))
+                            onProgress((written.toFloat() / manifest.apkSize).coerceIn(0f, 0.99f))
                         }
                     }
                 }
             }
             val actual = digest.digest().joinToString("") { "%02x".format(it) }
             if (written != manifest.apkSize) {
-                target.delete()
                 throw IOException("大小不符（期望 ${manifest.apkSize}，实际 $written）")
             }
             if (!actual.equals(manifest.apkSha256, ignoreCase = true)) {
-                target.delete()
                 throw IOException("sha256 不符")
             }
-            onProgress(1f)
-            target
         } finally {
             connection.disconnect()
         }
     }
 
-    private fun fetchSignature(manifestUrl: String): String? {
-        for (candidate in listOf("$manifestUrl.sig", "$manifestUrl.minisig")) {
-            val text = runCatching { httpGet(candidate).toString(Charsets.UTF_8) }.getOrNull()
+    private fun fetchSignature(source: UpdateSources.Source): String? {
+        for (suffix in listOf(".sig", ".minisig")) {
+            val candidate = source.copy(url = source.url + suffix)
+            val text = runCatching {
+                httpGet(candidate, timeoutMs = SOURCE_TIMEOUT_MS).toString(Charsets.UTF_8)
+            }.getOrNull()
             if (!text.isNullOrBlank()) return text
         }
         return null
     }
 
-    private fun httpGet(url: String): ByteArray {
-        val connection = (URL(url).openConnection() as HttpsURLConnection).apply {
-            connectTimeout = 10_000
-            readTimeout = 10_000
+    private fun httpGet(source: UpdateSources.Source, timeoutMs: Int): ByteArray {
+        val pinnedIp = source.pinnedIp
+        if (pinnedIp != null) {
+            return PinnedHttps.get(
+                url = source.url,
+                ip = pinnedIp,
+                tlsHost = source.tlsHost ?: URL(source.url).host,
+                timeoutMs = timeoutMs,
+            )
+        }
+        val connection = (URL(source.url).openConnection() as HttpsURLConnection).apply {
+            connectTimeout = timeoutMs
+            readTimeout = timeoutMs
             instanceFollowRedirects = true
         }
         return try {
@@ -167,4 +259,9 @@ class UpdateRepository(
     fun localVersionName(): String = runCatching {
         appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName
     }.getOrNull() ?: "unknown"
+
+    private companion object {
+        /** 每个源 3 秒：够拿一份 1 KB 的清单，又不至于把用户晾在那。 */
+        const val SOURCE_TIMEOUT_MS = 3_000
+    }
 }
