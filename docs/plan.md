@@ -169,6 +169,12 @@ Android 11+ 的「无线调试」分两个端口：配对端口（随机）与�
 4. 确认要停用的组件清单（逐条显示包名 + 作用 + 影响）。
 5. 执行停用；App 记录执行结果，提供「一键恢复」。
 
+清单不再写死通用命令，而是 `assets/adb-targets.json` 按机型/版本分组：
+
+- 只有 `status=verified` 且 `safe_for_unknown=true` 的条目会生成命令，当前只有系统遥测 `com.miui.misightservice`。
+- 运营商 DM、设备注册、AI 反诈等分组标 `needs-review` / `unsafe-default-off`，只展示包名与风险，**不生成停用命令**，直到按机型/版本核对完。
+- 未知机型只展示「通用安全子集」，避免给用户一套可能让系统异常的操作。
+
 ### 7.3 不可逆 / 可逆
 
 | 操作 | 可逆性 | 说明 |
@@ -200,10 +206,12 @@ App 不做：不写 `/system`、不 `pm disable`（系统应用可能引起开�
 ```
 
 - 内置 `assets/blocklist.json` 作种子（同样字段），断网可用；缓存在 `filesDir/blocklist.cache.json`。
+- 种子与线上同源：`tools/sync-blocklist.sh` 从 `https://dns.tuxai.org/shield/list.json` 拉取并规范化写入内置名单，避免两套数据漂移。
 - 解析器兼容：根节点数组、`entries/items/domains/rules` 任一数组键、`action` 缺省视为 block、`match` 含 suffix/wildcard 或域名以 `.`/`*.` 开头视为后缀。
 - 更新：启动时若缓存超过 12 小时则在后台拉取；设置页提供「立即更新」。仅接受 `https://`，限制 1 MiB，逐条校验域名（不含 `..`、长度 ≤253）。
 - 解析失败 / 条目为空 / 网络错误 → 保留旧名单，UI 显示来源与时间；不会把失败当成功。
-- 匹配：精确 + 后缀；`allow` 优先于 block。
+- 匹配：精确 `HashSet` O(1)；后缀改为「逐级去掉最左标签、用 HashSet 查父域」，复杂度 O(标签数)，不再线性扫条目。实测（JVM）：2000 条名单 × 2 万次查询 5–6ms，解析 1001 条 8–10ms。
+- `allow` 优先于 block。
 - 热更新地址默认 `https://dns.tuxai.org/shield/list.json`，设置页可改。
 - **当前状态（2026-12-03）**：`dns.tuxai.org` 仍是 NXDOMAIN、证书自签，拉取会失败并回退内置名单——这是联调前的预期状态，不是代码问题。样例见 `docs/kr22-list-example.json`。
 

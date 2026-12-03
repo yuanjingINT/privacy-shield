@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "updated": "2026-12-03",
+  "note": "只停用上报类组件；不提供一键全停；未知机型只显示 safe_for_unknown=true 的条目。",
+  "groups": [
+    {
+      "id": "universal-safe",
+      "label": "通用安全子集（未知机型也只显示这些）",
+      "applies_to": "MIUI 12 – HyperOS 3，Android 11 及以上",
+      "status": "verified",
+      "entries": [
+        {
+          "package": "com.miui.misightservice",
+          "label": "系统遥测",
+          "risk": "日志与统计上报，停用后系统功能影响最小",
+          "safe_for_unknown": true,
+          "verified": "2026-11",
+          "source": "acxun/hyperos-dm-report"
+        }
+      ]
+    },
+    {
+      "id": "carrier-dm",
+      "label": "运营商 DM 远程管理",
+      "applies_to": "国内版 MIUI / HyperOS（联通、移动）",
+      "status": "needs-review",
+      "entries": [
+        {
+          "package": "com.mobiletools.systemhelper",
+          "label": "联通 DM",
+          "risk": "停用后可能影响联通卡 DM 注册，机型差异未核",
+          "safe_for_unknown": false,
+          "verified": "待核",
+          "source": "acxun/hyperos-dm-report"
+        },
+        {
+          "package": "com.miui.dmregservice",
+          "label": "移动 DM",
+          "risk": "停用后可能影响移动卡 DM 注册，机型差异未核",
+          "safe_for_unknown": false,
+          "verified": "待核",
+          "source": "acxun/hyperos-dm-report"
+        }
+      ]
+    },
+    {
+      "id": "xiaomi-registration",
+      "label": "设备注册",
+      "applies_to": "国内版 MIUI / HyperOS（电信注册）",
+      "status": "needs-review",
+      "entries": [
+        {
+          "package": "com.xiaomi.registration",
+          "label": "电信注册 / 设备登记",
+          "risk": "可能影响查找手机、激活与账号相关功能，机型差异未核",
+          "safe_for_unknown": false,
+          "verified": "待核",
+          "source": "acxun/hyperos-dm-report"
+        }
+      ]
+    },
+    {
+      "id": "aigc-guard",
+      "label": "AI 通话反诈",
+      "applies_to": "HyperOS 1–3（国内版）",
+      "status": "unsafe-default-off",
+      "entries": [
+        {
+          "package": "com.miui.guardprovider",
+          "label": "AI 通话反诈",
+          "risk": "停用后失去 AI 反诈提醒，默认不勾选",
+          "safe_for_unknown": false,
+          "verified": "2026-11",
+          "source": "acxun/hyperos-dm-report"
+        }
+      ]
+    }
+  ]
+}

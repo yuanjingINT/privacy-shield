@@ -64,7 +64,8 @@ app/src/main/assets/      内置名单种子、隐私协议
 - `match` 支持 `exact` / `suffix`（`wildcard`、`*.` 前缀等价）；`action` 支持 `block` / `allow`，`allow` 优先。
 - 输入兼容根节点数组与 `entries/items/domains/rules` 键，也兼容 `{"allow":[...]}` 旧格式。
 - 默认地址 `https://dns.tuxai.org/shield/list.json`（kr22 接口），设置页可改。
-- 联调前 `dns.tuxai.org` 仍是 NXDOMAIN + 自签证书，拉取会失败并回退内置名单；样例见 `docs/kr22-list-example.json`。
+- `dns.tuxai.org` 已解析到 kr22 并启用 Let's Encrypt 证书，App 可直接拉取；样例见 `docs/kr22-list-example.json`。
+- 内置兜底名单用 `tools/sync-blocklist.sh` 从线上同步，发布前重跑一次，避免两套数据不一致。
 
 ## 已知限制
 
@@ -72,6 +73,7 @@ app/src/main/assets/      内置名单种子、隐私协议
 - 已建立的连接与 DNS 缓存不受影响。
 - DoH 连续 3 次失败时主页会弹红色警告条（不会假装仍在防护），设置页可「测试 DoH 端点」自检。
 - 最终档（ADB）Phase 3 未实现，目前 App 内给出步骤与命令；`pm uninstall --user 0` 可恢复，系统 OTA 会恢复被停用的组件。
+- ADB 停用清单按机型/版本分组（`assets/adb-targets.json`）：未知机型只显示通用安全子集（系统遥测），其余分组标「待核」且不生成命令。
 - 运营方 kr22 能看到源 IP、查询域名与时间，保留策略见 `docs/privacy-policy.md`。
 
 ## 隐私

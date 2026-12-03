@@ -24,21 +24,25 @@ class Blocklist(
     val updatedAtMillis: Long,
 ) {
     private val exact = HashSet<String>(entries.size.coerceAtLeast(4) * 2)
-    private val suffixes = ArrayList<String>()
+    private val suffixDomains = HashSet<String>()
     private val allowExact = HashSet<String>()
-    private val allowSuffixes = ArrayList<String>()
+    private val allowSuffixDomains = HashSet<String>()
 
     init {
         entries.forEach { entry ->
             if (entry.domain.startsWith(".")) {
-                suffixes += entry.domain.removePrefix(".")
+                suffixDomains += entry.domain.removePrefix(".")
             } else {
                 exact += entry.domain
             }
         }
         allowRaw.forEach { raw ->
             val normalized = normalize(raw)
-            if (normalized.startsWith(".")) allowSuffixes += normalized.removePrefix(".") else allowExact += normalized
+            if (normalized.startsWith(".")) {
+                allowSuffixDomains += normalized.removePrefix(".")
+            } else {
+                allowExact += normalized
+            }
         }
     }
 
@@ -47,10 +51,25 @@ class Blocklist(
     fun isBlocked(rawDomain: String): Boolean {
         val domain = normalize(rawDomain)
         if (domain.isEmpty()) return false
-        if (domain in allowExact) return false
-        if (allowSuffixes.any { domain == it || domain.endsWith(".$it") }) return false
-        if (domain in exact) return true
-        return suffixes.any { domain == it || domain.endsWith(".$it") }
+        if (matches(domain, allowExact, allowSuffixDomains)) return false
+        return matches(domain, exact, suffixDomains)
+    }
+
+    /**
+     * 逐级去掉最左标签，用 HashSet 查每一级后缀：O(标签数) 次哈希而非 O(条目数) 次 endsWith。
+     * 后缀条目同时覆盖自身（".mi-fds.com" 命中 "mi-fds.com" 与 "a.mi-fds.com"）。
+     */
+    private fun matches(domain: String, exactSet: Set<String>, suffixSet: Set<String>): Boolean {
+        if (domain in exactSet) return true
+        if (suffixSet.isEmpty()) return false
+        if (domain in suffixSet) return true
+        var dot = domain.indexOf('.')
+        while (dot >= 0) {
+            val parent = domain.substring(dot + 1)
+            if (parent in suffixSet) return true
+            dot = domain.indexOf('.', dot + 1)
+        }
+        return false
     }
 
     companion object {

@@ -70,3 +70,12 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
 }
+
+tasks.withType<Test>().configureEach {
+    // 需要通过 -Dshield.live=true 显式开启的联网测试，默认跳过
+    systemProperty("shield.live", System.getProperty("shield.live") ?: "false")
+    systemProperty("shield.live.endpoint", System.getProperty("shield.live.endpoint") ?: "https://dns.tuxai.org/dns-query")
+    testLogging {
+        showStandardStreams = true
+    }
+}
