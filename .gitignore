@@ -14,3 +14,6 @@ keystore.properties
 
 # Kotlin 编译器日志
 .kotlin/
+
+# 预览版 APK 直接下载（GitLab uploads 需登录，故随仓库分发）
+!dist/*.apk
