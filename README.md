@@ -4,9 +4,9 @@
 
 ## 怎么装（三步）
 
-1. **下载**：首选 [GitLab 直链](https://git.tuxai.org/personal/privacy-shield/-/raw/v0.1.2-preview/dist/app-release.apk)（2.4 MB，最快最稳）。
-   海外用户可用 [GitHub Release](https://github.com/yuanjingINT/privacy-shield/releases/tag/v0.1.2-preview)；GitHub 资产下载在部分网络会中途断开（约 600 KB 处），失败就换回 GitLab 直链。
-   种子（可选，慢且会暴露你的 IP）：`magnet:?xt=urn:btih:9a97caf952976b9206d5b97f69f9307dbf71c0a0&dn=privacy-shield-v0.1.2-preview.apk`
+1. **下载**：首选 [GitLab 直链](https://git.tuxai.org/personal/privacy-shield/-/raw/v0.1.3-preview/dist/app-release.apk)（2.6 MB，最快最稳）。
+   海外用户可用 [GitHub Release](https://github.com/yuanjingINT/privacy-shield/releases/tag/v0.1.3-preview)；GitHub 资产下载在部分网络会中途断开（约 600 KB 处），失败就换回 GitLab 直链。
+   种子（可选，慢且会暴露你的 IP）：`magnet:?xt=urn:btih:b56f302f530a2705ee15a4fb28a115e5985e94eb&dn=privacy-shield-v0.1.3-preview.apk`
 2. **安装**：点开 APK，允许「安装未知来源应用」。
 3. **打开**：点中间的大按钮 → 选 **中级防护** → 系统弹 VPN 授权时点允许。
 
@@ -18,9 +18,11 @@
 - **中级**：**推荐**。在低级基础上，把 DNS 查询加密发到 `dns.tuxai.org`，运营商和 Wi-Fi 看不到你查了什么。
 - **最终**：再加「用无线 ADB 停用预装组件」。还没做完，先别选。
 
+设置里还有两件事：**必要 App 白名单**（默认空；把个别 App 排除出防护，代价是它不再受保护）和**反馈问题**（用系统邮件发到 `yuanjingint@tuxai.org`，正文你能看到、能删改）。
+
 ## 会关掉什么
 
-换隐私是有代价的，App 首页会如实列出来：云查杀、部分云控、信息流、AI 反诈检测、运营商 DM 注册、百度地图（含定位与导航）。**这些是代价，不是 App 坏了。** 开机、装应用、登录、推送、钱包都不受影响。
+换隐私是有代价的，App 首页会如实列出来：百度地图（含定位与导航）、**输入法云功能**（云输入、词库同步、语音输入；本地打字不受影响）、云查杀、部分云控、信息流、AI 反诈检测、运营商 DM 注册。**这些是代价，不是 App 坏了。** 开机、装应用、登录、推送、钱包、系统更新都不受影响。
 
 ## 名单从哪来、怎么更新
 
@@ -28,7 +30,7 @@
 - App 每 12 小时自动更新一次，拉不到就继续用内置那份。
 - **名单有 ed25519 签名**：App 内置一组公钥（可轮换，任何一把验过即接受），服务器被黑、名单被偷改时校验会失败，App 拒绝使用并保留旧名单。
 - v0.1.2 起 App 支持多把公钥（轮换用），名单更新会验签；验不过就继续用旧名单。安装前请核对发布页里的 sha256。
-- 系统更新、账号登录、主题商店、应用安装、钱包、推送、云服务都显式放行——拦了手机会残废。
+- 系统更新、账号登录、主题商店、应用安装、钱包、推送、云服务、互传、小爱共 16 条显式放行——拦了手机会残废。App 名单详情里单列「官方放行」，每条写明为什么必须放过。
 
 ## 想自己搭一套
 

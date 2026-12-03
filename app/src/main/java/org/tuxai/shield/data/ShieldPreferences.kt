@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import java.io.IOException
@@ -28,6 +29,8 @@ data class ShieldSettings(
     val diagnosticsLastSent: Long = 0L,
     val lastDohOk: Boolean? = null,
     val lastDohMs: Long? = null,
+    /** 「必要 App 白名单」：这些包名走系统原始 DNS，完全绕过本防护。默认空。 */
+    val excludedPackages: Set<String> = emptySet(),
 )
 
 class ShieldPreferences(context: Context) {
@@ -45,6 +48,7 @@ class ShieldPreferences(context: Context) {
         val diagnosticsLastSent = longPreferencesKey("diagnostics_last_sent")
         val lastDohOk = androidx.datastore.preferences.core.intPreferencesKey("last_doh_ok")
         val lastDohMs = longPreferencesKey("last_doh_ms")
+        val excludedPackages = stringSetPreferencesKey("excluded_packages")
     }
 
     val settings: Flow<ShieldSettings> = appContext.shieldDataStore.data
@@ -64,6 +68,7 @@ class ShieldPreferences(context: Context) {
                 diagnosticsLastSent = prefs[Keys.diagnosticsLastSent] ?: 0L,
                 lastDohOk = prefs[Keys.lastDohOk]?.let { it == 1 },
                 lastDohMs = prefs[Keys.lastDohMs]?.takeIf { it >= 0 },
+                excludedPackages = prefs[Keys.excludedPackages] ?: emptySet(),
             )
         }
 
@@ -113,5 +118,9 @@ class ShieldPreferences(context: Context) {
             it[Keys.lastDohOk] = if (ok) 1 else 0
             it[Keys.lastDohMs] = latencyMs ?: -1L
         }
+    }
+
+    suspend fun setExcludedPackages(packages: Set<String>) {
+        appContext.shieldDataStore.edit { it[Keys.excludedPackages] = packages }
     }
 }

@@ -35,8 +35,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.os.Build
 import androidx.compose.ui.unit.dp
 import org.tuxai.shield.ShieldViewModel
+import org.tuxai.shield.data.Feedback
 import org.tuxai.shield.data.ProtectionTier
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -48,6 +53,7 @@ fun SettingsScreen(
     onOpenDiagnostics: () -> Unit,
     onOpenBlocklist: () -> Unit,
     onOpenPrivacy: () -> Unit,
+    onOpenAppWhitelist: () -> Unit,
 ) {
     val settings = viewModel.settings
     val info = viewModel.blocklistInfo
@@ -141,6 +147,15 @@ fun SettingsScreen(
                 }
             }
 
+            item { SectionTitle("必要 App 白名单") }
+            item {
+                SettingsRow(
+                    title = "被排除的 App（${settings.excludedPackages.size} 个）",
+                    subtitle = "默认空。被排除的 App 不受本防护保护，仍可上报",
+                    onClick = onOpenAppWhitelist,
+                )
+            }
+
             item { SectionTitle("无线 ADB") }
             item {
                 SettingsRow(
@@ -149,6 +164,9 @@ fun SettingsScreen(
                     onClick = onOpenAdb,
                 )
             }
+
+            item { SectionTitle("反馈") }
+            item { FeedbackRow(viewModel) }
 
             item { SectionTitle("其他") }
             item {
@@ -176,6 +194,48 @@ fun SettingsScreen(
         }
     }
 
+}
+
+@Composable
+private fun FeedbackRow(viewModel: ShieldViewModel) {
+    val context = LocalContext.current
+    val settings = viewModel.settings
+    val info = viewModel.blocklistInfo
+    val tierName = stringResource(settings.tier.titleRes)
+    val model = "${Build.MANUFACTURER} ${Build.MODEL}".trim().ifBlank { "未知机型" }
+    val version = appVersion()
+    val android = "Android ${Build.VERSION.RELEASE}（API ${Build.VERSION.SDK_INT}）"
+    val listVersion = info.versionLabel.ifBlank { "内置" }
+
+    fun compose(): Pair<String, String> =
+        Feedback.subject(version, model) to
+            Feedback.body(version, model, android, tierName, listVersion)
+
+    fun copyToClipboard(body: String) {
+        val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
+        clipboard.setPrimaryClip(
+            ClipData.newPlainText("隐私防护反馈", "收件人：${Feedback.EMAIL}\n\n$body"),
+        )
+        viewModel.showNotice("没找到邮件客户端，已复制反馈内容 → 粘到任意渠道发给 ${Feedback.EMAIL}")
+    }
+
+    Column(Modifier.fillMaxWidth()) {
+        SettingsRow(
+            title = "反馈问题",
+            subtitle = "用系统邮件发到 ${Feedback.EMAIL}；正文可删改，不含查询域名与 IP",
+            onClick = {
+                val (subject, body) = compose()
+                val intent = Feedback.intentOrNull(context.packageManager, subject, body)
+                val opened = intent != null && runCatching { context.startActivity(intent) }.isSuccess
+                if (!opened) copyToClipboard(body)
+            },
+        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            TextButton(onClick = { copyToClipboard(compose().second) }) {
+                Text("复制反馈内容")
+            }
+        }
+    }
 }
 
 @Composable

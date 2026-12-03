@@ -28,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.tuxai.shield.ShieldViewModel
+import org.tuxai.shield.data.FunctionalImpacts
 import org.tuxai.shield.data.ProtectionTier
 import org.tuxai.shield.vpn.ProtectionState
 
@@ -136,7 +137,7 @@ fun HomeScreen(
 }
 
 @Composable
-private fun ImpactCard(impacts: List<String>) {
+private fun ImpactCard(impacts: List<FunctionalImpacts.Group>) {
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = RoundedCornerShape(16.dp),
@@ -146,8 +147,13 @@ private fun ImpactCard(impacts: List<String>) {
     ) {
         Column(Modifier.padding(16.dp)) {
             Text("这档会关掉什么", style = MaterialTheme.typography.titleSmall)
-            impacts.forEach { impact ->
-                Text("· $impact", style = MaterialTheme.typography.bodySmall)
+            impacts.forEach { group ->
+                if (group.title != null) {
+                    Text(group.title, style = MaterialTheme.typography.labelLarge)
+                }
+                group.items.forEach { impact ->
+                    Text("· $impact", style = MaterialTheme.typography.bodySmall)
+                }
             }
             Text(
                 "这些是换取拦截的代价，不是故障。只影响对应功能，开机、安装应用、登录和推送不受影响。",

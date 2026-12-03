@@ -16,6 +16,7 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.util.concurrent.Executors
 import kotlin.concurrent.thread
+import kotlinx.coroutines.runBlocking
 import org.tuxai.shield.MainActivity
 import org.tuxai.shield.R
 import org.tuxai.shield.ShieldApp
@@ -79,6 +80,7 @@ class ShieldVpnService : VpnService() {
 
     private fun establish(tier: ProtectionTier, doh: String): Boolean {
         teardownTun()
+        val app = application as ShieldApp
         val builder = Builder()
             .setSession(getString(R.string.app_name))
             .setMtu(1500)
@@ -91,14 +93,26 @@ class ShieldVpnService : VpnService() {
         } catch (_: Exception) {
             // 拿不到自己的包名时忽略；没有默认路由，本应用流量本来也不会进 tun
         }
+        // 必要 App 白名单：被排除的 App 完全绕过 tun，走系统原始 resolver，不受本防护拦截。
+        val excluded = runCatching { runBlocking { app.prefs.snapshot().excludedPackages } }
+            .getOrDefault(emptySet())
+        var excludedApplied = 0
+        excluded.forEach { pkg ->
+            try {
+                builder.addDisallowedApplication(pkg)
+                excludedApplied++
+            } catch (_: Exception) {
+                // 已卸载或改名：跳过，不让一个失效包名拖垮整条隧道
+            }
+        }
         val descriptor = try {
             builder.establish()
         } catch (error: Exception) {
-            (application as ShieldApp).diagnosticsBuffer.append("vpn", "establish exception: ${error.javaClass.simpleName}")
+            app.diagnosticsBuffer.append("vpn", "establish exception: ${error.javaClass.simpleName}")
             null
         } ?: return false
 
-        val repository = (application as ShieldApp).repository
+        val repository = app.repository
         engine = DnsEngine(
             tier = tier,
             dohEndpoint = doh,
@@ -107,18 +121,21 @@ class ShieldVpnService : VpnService() {
             onBlocked = { VpnState.onBlocked() },
             onUpstreamProblem = {
                 val upstream = if (tier == ProtectionTier.LOW) "明文 DNS 上游" else "DoH 端点"
-                (application as ShieldApp).diagnosticsBuffer.append("dns", "upstream failures >= 3 ($upstream)")
+                app.diagnosticsBuffer.append("dns", "upstream failures >= 3 ($upstream)")
                 VpnState.reportUpstreamProblem("$upstream 连续 3 次无响应，域名解析可能已失效")
             },
             onUpstreamRecovered = {
-                (application as ShieldApp).diagnosticsBuffer.append("dns", "upstream recovered")
+                app.diagnosticsBuffer.append("dns", "upstream recovered")
                 VpnState.clearUpstreamProblem()
             },
         )
         tun = descriptor
         running = true
         VpnState.set(ProtectionState.Running(tier))
-        (application as ShieldApp).diagnosticsBuffer.append("vpn", "established tier=${tier.id}")
+        app.diagnosticsBuffer.append(
+            "vpn",
+            "established tier=${tier.id} excluded_apps=$excludedApplied/${excluded.size}",
+        )
         worker = thread(name = "shield-dns-loop", isDaemon = true) {
             readLoop(descriptor)
         }

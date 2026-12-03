@@ -32,7 +32,9 @@ import org.tuxai.shield.data.BlocklistEntry
 @Composable
 fun BlocklistScreen(viewModel: ShieldViewModel, onBack: () -> Unit) {
     val entries = viewModel.blocklistEntries
-    val baseGroups = remember(entries) { entries.groupBy { vendorLabel(it.vendor) } }
+    val allowEntries = viewModel.allowlistEntries
+    // 输入法云上传单列一组：它和普通遥测的代价不一样（只剩本地打字），混在厂商组里会被忽略。
+    val baseGroups = remember(entries) { entries.groupBy { groupLabel(it) } }
 
     Scaffold(
         topBar = {
@@ -60,6 +62,18 @@ fun BlocklistScreen(viewModel: ShieldViewModel, onBack: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            if (allowEntries.isNotEmpty()) {
+                item { SectionTitle("官方放行 · ${allowEntries.size} 条") }
+                item {
+                    Text(
+                        "放行优先于拦截：这些域名一定不会被答成 0.0.0.0，因为拦了会坏掉系统更新、账号、推送、支付或装应用。" +
+                            "每条都写明为什么必须放过，绝不写宽泛父域（放过 xiaomi.com 等于放过所有上报）。",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                items(allowEntries, key = { "allow:" + it.domain }) { entry -> AllowRow(entry) }
+            }
             baseGroups.forEach { (vendor, list) ->
                 item { SectionTitle("$vendor · ${list.size} 条") }
                 items(list, key = { it.domain }) { entry -> EntryRow(entry) }
@@ -78,7 +92,7 @@ private fun EntryRow(entry: BlocklistEntry) {
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(entry.domain, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyMedium)
+                Text(displayDomain(entry), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyMedium)
                 Text(entry.category, style = MaterialTheme.typography.labelSmall, color = colors.primary)
             }
             val why = entry.harm ?: entry.impact ?: entry.note
@@ -101,10 +115,66 @@ private fun EntryRow(entry: BlocklistEntry) {
     }
 }
 
+@Composable
+private fun AllowRow(entry: BlocklistEntry) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = colors.secondaryContainer.copy(alpha = 0.45f),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(
+                    entry.label ?: entry.domain,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSecondaryContainer,
+                )
+                Text("放行", style = MaterialTheme.typography.labelSmall, color = colors.primary)
+            }
+            Text(
+                displayDomain(entry),
+                fontFamily = FontFamily.Monospace,
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.onSurfaceVariant,
+            )
+            val why = entry.note ?: entry.harm
+            if (!why.isNullOrBlank()) {
+                Text("为什么必须放行：$why", style = MaterialTheme.typography.bodySmall)
+            }
+            val meta = buildString {
+                if (!entry.source.isNullOrBlank()) append("来源：").append(entry.source)
+                if (!entry.verified.isNullOrBlank()) {
+                    if (isNotEmpty()) append(" · ")
+                    append(if (entry.verified == "待核") "待核" else "已核对 ${entry.verified}")
+                }
+            }
+            if (meta.isNotEmpty()) {
+                Text(meta, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+/** 名单里后缀条目以「.」开头，展示时去掉点，补一句「含子域」讲清匹配范围。 */
+private fun displayDomain(entry: BlocklistEntry): String {
+    val suffix = entry.domain.startsWith(".")
+    val domain = entry.domain.removePrefix(".")
+    return if (suffix) "$domain（含子域）" else domain
+}
+
+private fun groupLabel(entry: BlocklistEntry): String {
+    val category = entry.category.lowercase()
+    return if (category.startsWith("ime-cloud")) "输入法云上传" else vendorLabel(entry.vendor)
+}
+
 private fun vendorLabel(vendor: String?): String = when (vendor?.lowercase()) {
     "xiaomi", "miui", "hyperos" -> "小米"
     "carrier" -> "运营商"
     "baidu" -> "百度"
+    "sogou" -> "搜狗"
+    "iflytek" -> "讯飞"
+    "gboard", "google" -> "Google"
     null, "" -> "其他"
     else -> vendor
 }

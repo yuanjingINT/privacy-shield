@@ -16,6 +16,8 @@ data class BlocklistEntry(
     val vendor: String? = null,
     /** 大白话说明这个域名为什么有害，名单详情里展示。 */
     val harm: String? = null,
+    /** 名单里的人话名称，例如「系统更新（国内）」；放行项主要用于展示。 */
+    val label: String? = null,
 )
 
 /**
@@ -28,6 +30,10 @@ class Blocklist(
     allowRaw: Set<String>,
     val version: Int,
     val updatedAtMillis: Long,
+    /** 显式放行的条目（含理由），只用于展示；匹配仍走下面的 HashSet。 */
+    val allowEntries: List<BlocklistEntry> = emptyList(),
+    /** 名单原始版本号（形如 `2026.12.04-4`），展示与反馈模板用；纯数字版本时为空。 */
+    val versionLabel: String = "",
 ) {
     private val exact = HashSet<String>(entries.size.coerceAtLeast(4) * 2)
     private val suffixDomains = HashSet<String>()
@@ -50,9 +56,19 @@ class Blocklist(
                 allowExact += normalized
             }
         }
+        allowEntries.forEach { entry ->
+            val normalized = normalize(entry.domain)
+            if (normalized.startsWith(".")) {
+                allowSuffixDomains += normalized.removePrefix(".")
+            } else {
+                allowExact += normalized
+            }
+        }
     }
 
     val size: Int get() = entries.size
+
+    val allowCount: Int get() = allowEntries.size
 
     fun isBlocked(rawDomain: String): Boolean {
         val domain = normalize(rawDomain)
@@ -110,6 +126,7 @@ class Blocklist(
 
                 val parsed = ArrayList<BlocklistEntry>(array.length())
                 val allow = mutableSetOf<String>()
+                val allowed = LinkedHashMap<String, BlocklistEntry>()
                 for (index in 0 until array.length()) {
                     val item = array.opt(index)
                     val obj = item as? JSONObject
@@ -129,6 +146,18 @@ class Blocklist(
 
                     if (action == "allow") {
                         allow += normalized
+                        allowed[normalized] = BlocklistEntry(
+                            domain = normalized,
+                            category = obj?.optString("category", "allow")?.ifBlank { "allow" } ?: "allow",
+                            packageName = null,
+                            source = obj?.optString("source", "")?.ifBlank { null },
+                            verified = obj?.optString("verified", "")?.ifBlank { null },
+                            note = obj?.optString("note", "")?.ifBlank { null },
+                            impact = obj?.optString("impact", "")?.ifBlank { null },
+                            vendor = obj?.optString("vendor", "")?.ifBlank { null },
+                            harm = obj?.optString("harm", "")?.ifBlank { null },
+                            label = obj?.optString("label", "")?.ifBlank { null },
+                        )
                         continue
                     }
                     if (action.isNotEmpty() && action != "block" && action != "deny" && action != "reject") continue
@@ -151,6 +180,7 @@ class Blocklist(
                         },
                         vendor = obj?.optString("vendor", "")?.ifBlank { null },
                         harm = obj?.optString("harm", "")?.ifBlank { null },
+                        label = obj?.optString("label", "")?.ifBlank { null },
                     )
                 }
                 if (parsed.isEmpty()) return null
@@ -158,7 +188,18 @@ class Blocklist(
                 root?.optJSONArray("allow")?.let { allowArray ->
                     for (index in 0 until allowArray.length()) {
                         val domain = normalize(allowArray.optString(index, ""))
-                        if (isValidDomain(domain)) allow += domain
+                        if (isValidDomain(domain)) {
+                            allow += domain
+                            allowed.getOrPut(domain) {
+                                BlocklistEntry(
+                                    domain = domain,
+                                    category = "allow",
+                                    packageName = null,
+                                    source = null,
+                                    verified = null,
+                                )
+                            }
+                        }
                     }
                 }
 
@@ -177,6 +218,8 @@ class Blocklist(
                     allowRaw = allow,
                     version = parseVersion(root?.opt("version")),
                     updatedAtMillis = updated ?: fallbackUpdatedAt,
+                    allowEntries = allowed.values.toList(),
+                    versionLabel = root?.optString("version").orEmpty().trim(),
                 )
             } catch (_: Exception) {
                 null

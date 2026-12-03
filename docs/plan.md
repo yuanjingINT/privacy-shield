@@ -106,6 +106,7 @@ app/src/main/java/org/tuxai/shield/
 - 运行中时，主界面在拦截计数下方显示「这档会关掉什么」卡片，逐条列出会伤及功能的族，例如：云查杀不可用（本地扫描保留）、部分云控特性失效（不影响开机与更新）、信息流可能加载失败、AI 通话反诈检测失效、运营商 DM 注册可能受影响。
 - 数据来源优先用名单条目的 `impact` 字段；同一域名线上已给 impact 时内置兜底让位（避免两套文案），未给时才用 `FunctionalImpacts`，且只对「当前确实在拦截列表里」的域名展示。
 - 只登记功能影响，不把纯上报/广告目标列为代价。
+- 输入法云上传（`category` 为 `ime-cloud`）单列成「输入法云功能」分组展示，代价写「云输入/词库同步/语音输入不可用，本地打字不受影响」——不能混进笼统的「功能受限」，否则用户会以为输入法坏了。
 
 ## 5. VpnService 如何只接管 DNS
 
@@ -154,8 +155,19 @@ addDisallowedApplication(自己)      // 自己的 DoH 请求不进入 tun
 | `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_SPECIAL_USE`（`specialUse`，子类型 `vpn-dns-filter`） | Android 14+ 前台服务要求 | 服务被系统杀、拦截时断时续 | targetSdk 35 必须声明 |
 | `POST_NOTIFICATIONS` | 常驻通知（VPN 必须有可见通知） | 拦截仍工作，但用户看不到状态 | Android 13+ 运行时申请 |
 | `ACCESS_NETWORK_STATE` | 网络切换时重建上游 socket | 切 Wi-Fi/流量后可能暂时解析失败 | 普通权限 |
+| `<queries>`：`MAIN` + `LAUNCHER` intent | 「必要 App 白名单」页列出桌面应用供勾选 | 该页为空（防护本身不受影响） | 只查询带启动图标的桌面应用，不是 `QUERY_ALL_PACKAGES` |
+| `<queries>`：`SENDTO` + `mailto` | 「反馈」判断有没有邮件客户端 | 有邮箱也被误判成没装，只能走复制兜底 | Android 11+ 包可见性要求；不申请 `QUERY_ALL_PACKAGES` |
 
-**不申请**：`QUERY_ALL_PACKAGES`（ADB 档靠 `pm list packages` 拿列表，不需要）、位置、通讯录、存储、`READ_LOGS`、`READ_PHONE_STATE`、无障碍、设备管理员。App 不读剪贴板、不读已安装应用列表（ADB 档的包名由用户配对后通过 shell 查询，且只在内存里比对名单）。
+**不申请**：`QUERY_ALL_PACKAGES`（ADB 档靠 `pm list packages` 拿列表，不需要）、位置、通讯录、存储、`READ_LOGS`、`READ_PHONE_STATE`、无障碍、设备管理员。App 不读剪贴板。
+
+**已安装应用列表的读取边界**：只有用户打开「必要 App 白名单」页时才按上面的 `<queries>` 查询桌面应用，仅用于该页展示，只留在内存；落盘的只有用户勾选的包名（本机 DataStore）。ADB 档的包名由用户配对后通过 shell 查询，同样只在内存里比对名单。
+
+## 6.1 必要 App 白名单（per-app 排除）
+
+- **为什么不是域名表**：DNS 层无法区分查询由哪个 App 发出，只有两种选择——按域名放行（对所有 App 生效）或按 App 排除（整包不受保护）。后者才是用户说的「必要软件白名单」。
+- **实现**：`Builder.addDisallowedApplication(pkg)`，在 `establish()` 之前逐个加入；每个包名单独 try/catch，已卸载的包名跳过，不让一个失效包名拖垮隧道。默认空；本应用自身始终排除。
+- **生效方式**：排除列表属于隧道参数，改动必须重建隧道（重新 `establish()`，网络闪断一下）。设置页把「改动会重建隧道」写出来。
+- **代价必须写在页面上**：被排除的 App 完全不走 tun，改用系统原始 resolver，**不受本防护保护**、仍可上报。这是「不误伤」的取舍，不是隐私增强。最多 64 个，防止把整机 App 全勾上。
 
 ## 7. 无线 ADB（Shizuku 式）——Phase 3
 

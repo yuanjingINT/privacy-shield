@@ -13,6 +13,8 @@ import kotlinx.coroutines.withContext
 import org.tuxai.shield.data.BlocklistRepository
 import org.tuxai.shield.data.BlocklistEntry
 import org.tuxai.shield.data.FunctionalImpacts
+import org.tuxai.shield.data.AppWhitelist
+import org.tuxai.shield.data.InstalledApp
 import org.tuxai.shield.data.ProtectionTier
 import org.tuxai.shield.data.RefreshOutcome
 import org.tuxai.shield.data.ShieldPreferences
@@ -26,6 +28,7 @@ import org.tuxai.shield.vpn.VpnState
 data class BlocklistInfo(
     val count: Int = 0,
     val version: Int = 0,
+    val versionLabel: String = "",
     val updatedAtMillis: Long = 0L,
     val source: String = "",
 )
@@ -44,10 +47,18 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
         private set
 
     /** 当前名单会伤及的功能，首页展示。 */
-    var functionalImpacts by mutableStateOf<List<String>>(emptyList())
+    var functionalImpacts by mutableStateOf<List<FunctionalImpacts.Group>>(emptyList())
         private set
 
     var blocklistEntries by mutableStateOf<List<BlocklistEntry>>(emptyList())
+        private set
+
+    /** 名单里显式放行的条目（含理由），名单详情页单列一栏。 */
+    var allowlistEntries by mutableStateOf<List<BlocklistEntry>>(emptyList())
+        private set
+
+    /** null = 还没加载；只在打开「必要 App 白名单」页时读一次。 */
+    var installedApps by mutableStateOf<List<InstalledApp>?>(null)
         private set
 
     var refreshing by mutableStateOf(false)
@@ -85,11 +96,59 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
         blocklistInfo = BlocklistInfo(
             count = list.size,
             version = list.version,
+            versionLabel = list.versionLabel,
             updatedAtMillis = list.updatedAtMillis,
             source = repository.source.label,
         )
         functionalImpacts = FunctionalImpacts.collect(repository.current)
         blocklistEntries = repository.current.entries
+        allowlistEntries = repository.current.allowEntries
+    }
+
+    /** 打开白名单页时调用：只列桌面可见应用，读到的列表留在内存，不落盘、不上传。 */
+    fun loadInstalledApps(force: Boolean = false) {
+        if (!force && installedApps != null) return
+        viewModelScope.launch {
+            installedApps = withContext(Dispatchers.IO) { AppWhitelist.load(getApplication()) }
+        }
+    }
+
+    fun setAppExcluded(packageName: String, excluded: Boolean) {
+        if (packageName.isBlank()) return
+        viewModelScope.launch {
+            val current = settings.excludedPackages
+            val next = AppWhitelist.toggle(current, packageName, excluded)
+            if (excluded && packageName !in current && next.size >= AppWhitelist.MAX_EXCLUDED) {
+                notice = "最多排除 ${AppWhitelist.MAX_EXCLUDED} 个 App"
+                return@launch
+            }
+            prefs.setExcludedPackages(next)
+            val rebuilt = restartIfRunning()
+            notice = when {
+                excluded && rebuilt -> "已排除：该 App 不再受保护（隧道已重建，网络闪断一下）"
+                excluded -> "已排除：该 App 不再受保护，开启防护后生效"
+                rebuilt -> "已恢复防护（隧道已重建，网络闪断一下）"
+                else -> "已恢复防护，开启防护后生效"
+            }
+        }
+    }
+
+    fun clearExcludedApps() {
+        if (settings.excludedPackages.isEmpty()) return
+        viewModelScope.launch {
+            prefs.setExcludedPackages(emptySet())
+            restartIfRunning()
+            notice = "已清空白名单，全部 App 重新受防护"
+        }
+    }
+
+    /** 隧道参数（档位、排除列表）改了就必须重建，否则 addDisallowedApplication 不生效。 */
+    private fun restartIfRunning(): Boolean {
+        if (VpnState.state.value is ProtectionState.Running) {
+            VpnController.start(getApplication(), settings.tier, settings.dohEndpoint)
+            return true
+        }
+        return false
     }
 
     fun selectTier(tier: ProtectionTier) {
@@ -152,6 +211,10 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
 
     fun clearNotice() {
         notice = null
+    }
+
+    fun showNotice(text: String) {
+        notice = text
     }
 
     fun previewDiagnostics(): String {

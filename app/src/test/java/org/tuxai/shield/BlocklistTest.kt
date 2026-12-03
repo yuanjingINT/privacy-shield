@@ -127,8 +127,9 @@ class BlocklistTest {
         val json = javaClass.classLoader!!.getResource("kr22-live-list.json")!!.readText()
         val list = Blocklist.parse(json, 0L)
         assertNotNull(list)
-        // v2 共 52 条：40 条 block + 12 条 allow，allow 不进 block 列表
-        assertEquals(40, list!!.size)
+        // v7 共 75 条：59 条 block + 16 条 allow，allow 不进 block 列表
+        assertEquals(59, list!!.size)
+        assertEquals(16, list.allowEntries.size)
         assertTrue(list.updatedAtMillis > 0)
         assertTrue(list.isBlocked("dm.wo.com.cn"))
         assertTrue(list.isBlocked("x.dm.wo.com.cn"))
@@ -145,9 +146,9 @@ class BlocklistTest {
         assertFalse(list.isBlocked("zhuti.xiaomi.com"))
         assertFalse(list.isBlocked("pay.xiaomi.com"))
         assertFalse(list.isBlocked("i.mi.com"))
-        // v3 起名单自带 impact 文案，App 不再依赖内置兜底
-        val withImpact = list.entries.count { !it.impact.isNullOrBlank() }
-        assertEquals(13, withImpact)
+        // v5 起每条 block 都带 harm（大白话危害），impact（代价）只给会伤及功能的族
+        assertEquals(59, list.entries.count { !it.harm.isNullOrBlank() })
+        assertTrue(list.entries.count { !it.impact.isNullOrBlank() } >= 20)
         assertTrue(
             list.entries.first { it.domain.contains("sec.miui.com") }.impact!!.contains("云查杀"),
         )
@@ -183,5 +184,20 @@ class BlocklistTest {
         val map = list!!.entries.first()
         assertEquals("baidu", map.vendor)
         assertEquals("地图持续上报位置与轨迹", map.harm)
+    }
+
+    @Test
+    fun parsesAllowEntriesWithReasonsFromLiveList() {
+        val json = javaClass.classLoader!!.getResource("kr22-live-list.json")!!.readText()
+        val list = Blocklist.parse(json, 0L)!!
+        assertTrue("线上名单应带显式放行条目", list.allowEntries.isNotEmpty())
+        // 放行条目 domain 带前导点表示后缀匹配（match: suffix）
+        val update = list.allowEntries.firstOrNull { it.domain.removePrefix(".") == "update.miui.com" }
+        assertNotNull("放行条目要保留理由", update)
+        assertFalse(update!!.note.isNullOrBlank())
+        assertEquals("系统更新（国内）", update.label)
+        assertEquals("xiaomi", update.vendor)
+        assertFalse(list.isBlocked("update.miui.com"))
+        assertTrue(list.isBlocked("sub.update.miui.com").not())
     }
 }
