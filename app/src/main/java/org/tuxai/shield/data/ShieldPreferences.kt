@@ -50,6 +50,8 @@ data class ShieldSettings(
     val updateCachedManifest: String = "",
     /** 拦截日志开关：只记被拦的域名，内存 200 条；关闭即清空。 */
     val blockLogEnabled: Boolean = true,
+    /** 众包上报：默认关闭；只上报自定义屏蔽的域名本身。 */
+    val crowdReportEnabled: Boolean = false,
 )
 
 class ShieldPreferences(context: Context) {
@@ -78,6 +80,7 @@ class ShieldPreferences(context: Context) {
         val updateLastGoodSource = stringPreferencesKey("update_last_good_source")
         val updateCachedManifest = stringPreferencesKey("update_cached_manifest")
         val blockLogEnabled = booleanPreferencesKey("block_log_enabled")
+        val crowdReportEnabled = booleanPreferencesKey("crowd_report_enabled")
     }
 
     val settings: Flow<ShieldSettings> = appContext.shieldDataStore.data
@@ -108,6 +111,7 @@ class ShieldPreferences(context: Context) {
                 updateLastGoodSource = prefs[Keys.updateLastGoodSource] ?: "",
                 updateCachedManifest = prefs[Keys.updateCachedManifest] ?: "",
                 blockLogEnabled = prefs[Keys.blockLogEnabled] ?: true,
+                crowdReportEnabled = prefs[Keys.crowdReportEnabled] ?: false,
             )
         }
 
@@ -195,5 +199,9 @@ class ShieldPreferences(context: Context) {
 
     suspend fun setBlockLogEnabled(enabled: Boolean) {
         appContext.shieldDataStore.edit { it[Keys.blockLogEnabled] = enabled }
+    }
+
+    suspend fun setCrowdReportEnabled(enabled: Boolean) {
+        appContext.shieldDataStore.edit { it[Keys.crowdReportEnabled] = enabled }
     }
 }

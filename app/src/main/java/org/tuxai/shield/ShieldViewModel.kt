@@ -129,6 +129,18 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
     var blockEvents by mutableStateOf<List<BlockEvent>>(emptyList())
         private set
 
+    /** 众包上报预览：列出将要发送的自定义域名，可逐条取消。 */
+    var crowdPreviewVisible by mutableStateOf(false)
+        private set
+    var crowdPreviewDomains by mutableStateOf<List<String>>(emptyList())
+        private set
+    var crowdSelected by mutableStateOf<Set<String>>(emptySet())
+        private set
+    var crowdSending by mutableStateOf(false)
+        private set
+    var crowdMessage by mutableStateOf<String?>(null)
+        private set
+
     init {
         viewModelScope.launch {
             prefs.settings.collect {
@@ -262,6 +274,74 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
     fun clearBlockLog() {
         BlockLog.clear()
         notice = "拦截日志已清空"
+    }
+
+    /**
+     * 众包上报（默认关）。只取自定义屏蔽列表，每次最多 100 条；发送前先给预览，可逐条取消。
+     * 绝不上报查询记录、时间、次数。
+     */
+    fun setCrowdReportEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            prefs.setCrowdReportEnabled(enabled)
+            if (enabled) {
+                notice = "众包上报已开启：只发你自己添加的屏蔽域名"
+                openCrowdPreview()
+            } else {
+                notice = "众包上报已关闭，不会再发送"
+            }
+        }
+    }
+
+    fun openCrowdPreview() {
+        val domains = settings.customDomains
+            .mapNotNull { org.tuxai.shield.data.CustomBlocklist.normalizeEntry(it) }
+            .distinct()
+            .sorted()
+            .take(org.tuxai.shield.diagnostics.ReportPayload.MAX_CROWD_DOMAINS)
+        if (domains.isEmpty()) {
+            notice = "自定义屏蔽列表是空的，先加几条再上报"
+            return
+        }
+        crowdPreviewDomains = domains
+        crowdSelected = domains.toSet()
+        crowdMessage = null
+        crowdPreviewVisible = true
+    }
+
+    fun toggleCrowdDomain(domain: String) {
+        crowdSelected = if (domain in crowdSelected) crowdSelected - domain else crowdSelected + domain
+    }
+
+    fun setAllCrowdSelected(selected: Boolean) {
+        crowdSelected = if (selected) crowdPreviewDomains.toSet() else emptySet()
+    }
+
+    fun dismissCrowdPreview() {
+        if (crowdSending) return
+        crowdPreviewVisible = false
+    }
+
+    fun sendCrowdReport() {
+        if (crowdSending) return
+        val domains = crowdPreviewDomains.filter { it in crowdSelected }
+        if (domains.isEmpty()) {
+            crowdMessage = "一条都没选，没有发送"
+            return
+        }
+        crowdSending = true
+        crowdMessage = null
+        viewModelScope.launch {
+            val installId = settings.installId.ifBlank { "unknown-install" }
+            when (val result = app.diagnosticsReporter.sendCrowdReport(domains, installId)) {
+                is SendResult.Success ->
+                    crowdMessage = "已发送 ${domains.size} 条域名（只有域名本身，没有时间、次数或查询记录）"
+                is SendResult.RateLimited ->
+                    crowdMessage = RateLimit.message(result.retryAfterSeconds)
+                is SendResult.Failed ->
+                    crowdMessage = "发送失败：${result.reason}"
+            }
+            crowdSending = false
+        }
     }
 
     fun copyOfflineMagnet() {

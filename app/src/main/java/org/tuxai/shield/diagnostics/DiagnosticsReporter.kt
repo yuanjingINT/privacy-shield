@@ -102,7 +102,20 @@ class DiagnosticsReporter(
      * 发一次上报。429 单独成一种结果：不重试、不清缓冲、不写「已发送」时间。
      */
     suspend fun send(payload: String): SendResult = withContext(Dispatchers.IO) {
-        try {
+        post(payload, markDiagnostics = true)
+    }
+
+    /**
+     * 众包上报：只发自定义域名列表。成功后不写「诊断已发送」时间，两套上报互不影响。
+     */
+    suspend fun sendCrowdReport(domains: Collection<String>, installId: String): SendResult =
+        withContext(Dispatchers.IO) {
+            val payload = ReportPayload.buildCrowd(installId, domains)
+            post(payload, markDiagnostics = false)
+        }
+
+    private suspend fun post(payload: String, markDiagnostics: Boolean): SendResult {
+        return try {
             require(payload.toByteArray().size <= ReportPayload.MAX_BODY_BYTES) { "上报体超过 64 KB" }
             val connection = URL(Defaults.REPORT_ENDPOINT).openConnection() as HttpsURLConnection
             connection.requestMethod = "POST"
@@ -115,7 +128,7 @@ class DiagnosticsReporter(
             when {
                 code in 200..299 -> {
                     connection.disconnect()
-                    prefs.setDiagnosticsLastSent(System.currentTimeMillis())
+                    if (markDiagnostics) prefs.setDiagnosticsLastSent(System.currentTimeMillis())
                     SendResult.Success
                 }
 

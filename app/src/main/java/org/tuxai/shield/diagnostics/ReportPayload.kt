@@ -55,4 +55,24 @@ object ReportPayload {
         if (lastNewline > maxBytes / 2) prefix = prefix.substring(0, lastNewline + 1)
         return prefix.trimEnd() + "\n…（已截断）"
     }
+
+    /** 众包上报：只发自定义屏蔽的域名本身，不发时间、次数、查询记录或任何其它字段。 */
+    const val MAX_CROWD_DOMAINS = 100
+
+    /**
+     * 构造众包上报体：`schema` + `install_id` + `custom_domains[]`。
+     * 域名先去重、限 100 条、逐条做语法校验；一个都不会附带时间戳或计数。
+     */
+    fun buildCrowd(installId: String, domains: Collection<String>): String {
+        val cleaned = domains.asSequence()
+            .mapNotNull { org.tuxai.shield.data.CustomBlocklist.normalizeEntry(it) }
+            .distinct()
+            .take(MAX_CROWD_DOMAINS)
+            .toList()
+        val json = JSONObject()
+        json.put("schema", 1)
+        json.put("install_id", installId.ifBlank { "unknown-install" })
+        json.put("custom_domains", org.json.JSONArray(cleaned))
+        return json.toString()
+    }
 }

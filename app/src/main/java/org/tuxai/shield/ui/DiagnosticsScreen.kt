@@ -9,10 +9,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -136,7 +139,108 @@ fun DiagnosticsScreen(viewModel: ShieldViewModel, onBack: () -> Unit) {
                     color = if (viewModel.diagnosticsMessageIsProblem) colors.error else colors.primary,
                 )
             }
+
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = colors.surfaceVariant.copy(alpha = 0.4f),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("众包上报自定义域名（默认关）", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "只上报你自己添加的自定义屏蔽域名，每次最多 100 条、去重。" +
+                            "不发时间、不发次数、不发任何没被拦的查询，也不发你的浏览记录。",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                    )
+                    Text(
+                        "每次发送前都会给你看清单，可以逐条取消。服务器按域名聚合，人工核验后才可能进官方名单；" +
+                            "关掉开关就停止上报。",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.onSurfaceVariant,
+                    )
+                }
+            }
+
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("允许众包上报", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        if (settings.crowdReportEnabled) "已开启，发送前仍会给你看清单" else "关闭中，不会发送任何域名",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = settings.crowdReportEnabled,
+                    onCheckedChange = viewModel::setCrowdReportEnabled,
+                )
+            }
+
+            Button(
+                onClick = viewModel::openCrowdPreview,
+                enabled = settings.crowdReportEnabled && !viewModel.crowdSending,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(if (viewModel.crowdSending) "发送中…" else "立即上报自定义域名")
+            }
+            viewModel.crowdMessage?.let { message ->
+                Text(
+                    message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                )
+            }
         }
+    }
+
+    if (viewModel.crowdPreviewVisible) {
+        AlertDialog(
+            onDismissRequest = viewModel::dismissCrowdPreview,
+            title = { Text("这次会上报这些域名") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        "已选 ${viewModel.crowdSelected.size} / ${viewModel.crowdPreviewDomains.size} 条。" +
+                            "只发送勾选的域名本身，不附带时间、次数或查询记录。",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    Row {
+                        TextButton(onClick = { viewModel.setAllCrowdSelected(true) }) { Text("全选") }
+                        TextButton(onClick = { viewModel.setAllCrowdSelected(false) }) { Text("全不选") }
+                    }
+                    LazyColumn(Modifier.heightIn(max = 320.dp)) {
+                        items(viewModel.crowdPreviewDomains) { domain ->
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(
+                                    checked = domain in viewModel.crowdSelected,
+                                    onCheckedChange = { viewModel.toggleCrowdDomain(domain) },
+                                )
+                                Text(
+                                    domain,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontFamily = FontFamily.Monospace,
+                                )
+                            }
+                        }
+                    }
+                    viewModel.crowdMessage?.let { message ->
+                        Text(message, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = viewModel::sendCrowdReport,
+                    enabled = !viewModel.crowdSending && viewModel.crowdSelected.isNotEmpty(),
+                ) { Text(if (viewModel.crowdSending) "发送中…" else "发送这 ${viewModel.crowdSelected.size} 条") }
+            },
+            dismissButton = {
+                TextButton(onClick = viewModel::dismissCrowdPreview, enabled = !viewModel.crowdSending) {
+                    Text("关闭")
+                }
+            },
+        )
     }
 
     if (showPreview) {
