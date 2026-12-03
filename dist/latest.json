@@ -1,16 +1,16 @@
 {
   "schema": 1,
-  "versionName": "0.1.8",
-  "versionCode": 9,
+  "versionName": "0.1.9",
+  "versionCode": 10,
   "min_compatible_versionCode": 1,
-  "apk_url": "https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.8.apk",
-  "apk_sha256": "2d71a2293b21e044ea6325abac840a84f9f686b656c82ae143c80763c02a385c",
-  "apk_size": 2944475,
-  "torrent_url": "https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.8.torrent",
-  "infohash": "28091fb5f47a64256c1b6cd5a654f1aa23b32ef1",
+  "apk_url": "https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.9.apk",
+  "apk_sha256": "945b49fc95a9e72495704151e16eea2e06bf2dd55a3f72c02a2db36fe376d46e",
+  "apk_size": 2961203,
+  "torrent_url": "https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.9.torrent",
+  "infohash": "5c224dae721db2b499785448fb421c8ba01c2ade",
   "notes_url": "https://git.tuxai.org/personal/privacy-shield/-/releases",
-  "published_at": "2026-12-03T18:25:33Z",
+  "published_at": "2026-12-03T18:36:09Z",
   "changes": [
-    "SSE 实时名单、测速计时修正、更新弹窗"
+    "输入法检查（含豆包）、体验变差单独分组、安装引导、下载缓存复用"
   ]
 }
