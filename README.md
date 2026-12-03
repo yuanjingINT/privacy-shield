@@ -10,7 +10,7 @@
 magnet:?xt=urn:btih:a4ef78ded265b0c682fe1a343832fa5e6de3e412&dn=privacy-shield-v0.1.0-preview.apk&ws=https%3A%2F%2Fgit.tuxai.org%2Fpersonal%2Fprivacy-shield%2F-%2Fraw%2Fv0.1.0-preview%2Fdist%2Fapp-release.apk
 ```
 
-目前没有做种者，只有 BEP19 webseed 指向 GitLab 直链；等发布机开始做种才是纯 P2P。**BT 会把下载者 IP 暴露给 peer 与做种者**，与本项目的隐私立场有冲突：介意就用 HTTPS 直链。无论哪种方式，安装前必须核对 sha256（见发布说明）。
+三条分发路径都已实测：GitLab 直链（GB 级带宽，首选）、torrent 里的 BEP19 webseed、以及做种机的 **DHT 做种**（无 tracker，冷启动约 60–90 秒发现节点，实测约 13 KiB/s，2.4 MB 约 3 分钟）。**BT 会把下载者 IP 暴露给 peer 与做种者**，与本项目的隐私立场有冲突：介意就走 HTTPS 直链。无论哪种方式，安装前必须核对 sha256。
 
 
 目标机型：红米 K60 至尊版（HyperOS 3 / Android 16）；最低兼容 Android 11（API 30）。

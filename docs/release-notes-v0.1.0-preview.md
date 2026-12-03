@@ -17,6 +17,16 @@ sha256sum app-release.apk
 apksigner verify --print-certs app-release.apk
 ```
 
+## 种子
+
+`dist/privacy-shield-v0.1.0-preview.torrent`（564 B），infohash `a4ef78ded265b0c682fe1a343832fa5e6de3e412`。
+
+```
+magnet:?xt=urn:btih:a4ef78ded265b0c682fe1a343832fa5e6de3e412&dn=privacy-shield-v0.1.0-preview.apk&ws=https%3A%2F%2Fgit.tuxai.org%2Fpersonal%2Fprivacy-shield%2F-%2Fraw%2Fv0.1.0-preview%2Fdist%2Fapp-release.apk
+```
+
+三条分发路径都已实测：GitLab 直链（GB 级带宽，首选）、torrent 里的 BEP19 webseed、以及做种机的 **DHT 做种**（无 tracker，冷启动约 60–90 秒发现节点，实测约 13 KiB/s，2.4 MB 约 3 分钟）。**BT 会把下载者 IP 暴露给 peer 与做种者**，与本项目的隐私立场有冲突：介意就走 HTTPS 直链。无论哪种方式，安装前必须核对 sha256。
+
 ## 安装
 
 1. 手机允许安装未知来源应用（浏览器/文件管理器）。
