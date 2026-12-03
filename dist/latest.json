@@ -1,20 +1,20 @@
 {
   "schema": 1,
-  "versionName": "0.1.12",
-  "versionCode": 13,
+  "versionName": "0.1.13",
+  "versionCode": 14,
   "min_compatible_versionCode": 1,
-  "apk_url": "https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.12.apk",
-  "apk_sha256": "851531a30c7d44acb8270633734271cf04a5836895216af71a2083ff722bd259",
-  "apk_size": 3028163,
-  "torrent_url": "https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.12.torrent",
-  "infohash": "6aac30337b349b92468db9288dfac398bf8b9992",
+  "apk_url": "https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.13.apk",
+  "apk_sha256": "4a486c8b61e822c7d90bb5ff999fad669f05f21102d42f853fd6908734df6ba3",
+  "apk_size": 3028175,
+  "torrent_url": "https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.13.torrent",
+  "infohash": "8855265e8fbb4060be5780a619fe14691363e8a6",
   "notes_url": "https://git.tuxai.org/personal/privacy-shield/-/releases",
-  "published_at": "2026-12-03T19:45:49Z",
+  "published_at": "2026-12-03T20:20:41Z",
   "mirrors": [
     "https://dns.tuxai.org/shield",
     "https://74-50-65-177.sslip.io/shield"
   ],
   "changes": [
-    "拦截日志、更新源多镜像、众包上报自定义域名"
+    "显示名改为 式遏 / GruadE，文案统一称服务器"
   ]
 }
