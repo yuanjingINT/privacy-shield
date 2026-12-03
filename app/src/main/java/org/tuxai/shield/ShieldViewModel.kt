@@ -19,6 +19,11 @@ import org.tuxai.shield.data.ProtectionTier
 import org.tuxai.shield.data.RefreshOutcome
 import org.tuxai.shield.data.ShieldPreferences
 import org.tuxai.shield.data.ShieldSettings
+import org.tuxai.shield.data.UpdateCheck
+import org.tuxai.shield.data.UpdateManifest
+import org.tuxai.shield.data.UpdateRepository
+import org.tuxai.shield.update.UpdateInstaller
+import org.tuxai.shield.update.UpdateState
 import org.tuxai.shield.diagnostics.RateLimit
 import org.tuxai.shield.diagnostics.SendResult
 import org.tuxai.shield.vpn.DnsWire
@@ -41,6 +46,7 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
     private val app = application as ShieldApp
     private val prefs: ShieldPreferences = app.prefs
     private val repository: BlocklistRepository = app.repository
+    private val updateRepository = UpdateRepository(application, prefs)
 
     var settings by mutableStateOf(ShieldSettings())
         private set
@@ -64,6 +70,19 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
         private set
 
     var refreshing by mutableStateOf(false)
+        private set
+
+    var availableUpdate by mutableStateOf<UpdateManifest?>(null)
+        private set
+    var updateBelowCompatibility by mutableStateOf(false)
+        private set
+    var checkingUpdate by mutableStateOf(false)
+        private set
+    var downloadingUpdate by mutableStateOf(false)
+        private set
+    var updateProgress by mutableStateOf(0f)
+        private set
+    var updateError by mutableStateOf<String?>(null)
         private set
 
     var notice by mutableStateOf<String?>(null)
@@ -94,7 +113,104 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
             val outcome = runCatching { repository.refreshIfStale() }.getOrNull()
             if (outcome is RefreshOutcome.Updated) publishBlocklistInfo()
         }
+        viewModelScope.launch { checkForUpdate(force = false) }
+        viewModelScope.launch { publishInstallResult() }
     }
+
+    private suspend fun publishInstallResult() {
+        val status = prefs.snapshot().updateInstallStatus
+        if (status.isBlank()) return
+        prefs.setUpdateInstallStatus("")
+        notice = when {
+            status == "installed" -> "更新已安装，重启 App 后生效"
+            status == "cancelled" -> "已取消安装，未做任何更改"
+            status.startsWith("failed:") -> "安装失败：${status.removePrefix("failed:")}"
+            else -> return
+        }
+    }
+
+    /** 启动时最多 24 小时查一次；force 用于设置页手动检查。 */
+    fun checkForUpdate(force: Boolean = false) {
+        if (checkingUpdate) return
+        checkingUpdate = true
+        updateError = null
+        viewModelScope.launch {
+            val result = updateRepository.check(force)
+            when (result) {
+                is UpdateCheck.Available -> {
+                    val skipped = settings.updateSkippedVersionCode
+                    if (force || result.manifest.versionCode > skipped) {
+                        availableUpdate = result.manifest
+                        updateBelowCompatibility = result.belowCompatibility
+                    }
+                    if (force) notice = "有新版本 v${result.manifest.versionName}"
+                }
+
+                is UpdateCheck.UpToDate -> if (force) notice = "已是最新版本（v${result.versionName}）"
+                is UpdateCheck.Failed -> {
+                    // fail-closed：验签失败就当没有更新，不退回直接下载
+                    if (force) updateError = "检查失败：${result.reason}"
+                    app.diagnosticsBuffer.append("update", "check failed: ${result.reason}")
+                }
+
+                UpdateCheck.Skipped -> Unit
+            }
+            checkingUpdate = false
+        }
+    }
+
+    fun downloadAndInstallUpdate() {
+        val manifest = availableUpdate ?: return
+        if (downloadingUpdate) return
+        downloadingUpdate = true
+        updateProgress = 0f
+        updateError = null
+        viewModelScope.launch {
+            try {
+                val file = updateRepository.download(manifest) { progress -> updateProgress = progress }
+                val installed = UpdateInstaller.startInstall(getApplication(), file)
+                installed.onFailure { updateError = "安装失败：${it.message ?: "未知错误"}" }
+            } catch (error: Exception) {
+                updateError = "下载或校验失败：${error.message ?: "网络错误"}"
+            } finally {
+                downloadingUpdate = false
+            }
+        }
+    }
+
+    fun skipUpdate() {
+        val versionCode = availableUpdate?.versionCode ?: return
+        viewModelScope.launch {
+            prefs.setUpdateSkippedVersion(versionCode)
+            availableUpdate = null
+            notice = "已忽略 v$versionCode，可在设置里手动检查更新"
+        }
+    }
+
+    fun dismissUpdateError() {
+        updateError = null
+    }
+
+    /** 种子兜底：复制 magnet，顺带尝试唤起已装的 BT 客户端。 */
+    fun copyUpdateMagnet() {
+        val manifest = availableUpdate ?: return
+        val magnet = manifest.magnet()
+        if (magnet == null) {
+            notice = "清单里没有 infohash，无法生成种子链接"
+            return
+        }
+        val clipboard = getApplication<Application>().getSystemService(android.content.ClipboardManager::class.java)
+        clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("magnet", magnet))
+        val opened = runCatching {
+            val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(magnet))
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            getApplication<Application>().startActivity(intent)
+            true
+        }.getOrDefault(false)
+        notice = if (opened) "magnet 已复制，正在打开 BT 客户端" else "magnet 已复制到剪贴板，粘到任意 BT 客户端即可"
+    }
+
+    fun localVersionName(): String = updateRepository.localVersionName()
 
     private fun publishBlocklistInfo() {
         val list = repository.current
