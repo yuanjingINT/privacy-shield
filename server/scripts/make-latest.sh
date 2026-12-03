@@ -81,11 +81,12 @@ PY
 )"
 fi
 
-NAME="$(basename "$APK")"
+# 发布名统一：privacy-shield-v<版本>.apk / .torrent（不带 -preview；dist 里的原名不外露）
 APK_NAME="privacy-shield-v${VNAME}.apk"
 APK_URL="$BASE_URL/$APK_NAME"
+TORRENT_NAME="privacy-shield-v${VNAME}.torrent"
 TORRENT_URL=""
-if [ -n "$TORRENT" ]; then TORRENT_URL="$BASE_URL/$(basename "$TORRENT")"; fi
+if [ -n "$TORRENT" ]; then TORRENT_URL="$BASE_URL/$TORRENT_NAME"; fi
 PUBLISHED="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
 mkdir -p "$OUT_DIR"
@@ -132,7 +133,7 @@ if [ -n "$UPLOAD_ROOT" ]; then
   esac
   ssh -F "$HOME/.ssh/config" "$HOST" "mkdir -p '$DEST/apk'"
   scp -q -F "$HOME/.ssh/config" "$APK" "$HOST:$DEST/apk/$APK_NAME"
-  [ -n "$TORRENT" ] && scp -q -F "$HOME/.ssh/config" "$TORRENT" "$HOST:$DEST/apk/"
+  [ -n "$TORRENT" ] && scp -q -F "$HOME/.ssh/config" "$TORRENT" "$HOST:$DEST/apk/$TORRENT_NAME"
   scp -q -F "$HOME/.ssh/config" "$OUT" "$OUT.minisig" "$OUT.sig" "$HOST:$DEST/"
   ssh -F "$HOME/.ssh/config" "$HOST" "chmod 644 '$DEST/latest.json' '$DEST/latest.json.minisig' '$DEST/latest.json.sig' '$DEST/apk/'*"
   echo "已上传到 $HOST:$DEST"

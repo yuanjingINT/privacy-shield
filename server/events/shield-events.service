@@ -1,0 +1,21 @@
+[Unit]
+Description=Privacy Shield 名单变更 SSE 推送（只推版本号，只读）
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/privacy-shield/events.py
+Environment=SHIELD_EVENTS_PORT=8097
+Environment=SHIELD_EVENTS_FILE=/opt/privacy-shield/list.json
+Restart=always
+RestartSec=2
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadOnlyPaths=/opt/privacy-shield
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
