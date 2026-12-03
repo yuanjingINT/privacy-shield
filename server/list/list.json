@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "version": "2026.12.04-2",
- "updated": "2026-12-04T00:41:11+08:00",
- "next_review": "2026-12-11T00:41:11+08:00",
+ "version": "2026.12.04-3",
+ "updated": "2026-12-04T00:42:29+08:00",
+ "next_review": "2026-12-11T00:42:29+08:00",
  "source_license": "CC BY 4.0 (acxun) / GPL-3.0 (smokedzn 列表) / Hagezi 自有许可",
  "notes": [
   "按厂商域名族（suffix）组织：新机型、新版本新增的子域自动覆盖，不再逐主机名枚举。",
@@ -14,7 +14,8 @@
   "impact 字段：仅对会伤及功能的族填写人话说明；App 优先读它，读不到才用内置兜底。",
   "vendor 字段：xiaomi | carrier；后续 OPPO/vivo/荣耀/三星按同样字段扩展，App 解析无需改动。",
   "百度族（vendor=baidu）按用户要求整族 block、不加开关：统计/广告/地图上报默认拦，map.baidu.com 一并拦，代价是地图不可用。",
-  "百度部分域名暂无公开列表行号，已标 status=pending；拦截决定来自用户，不是伪造来源。"
+  "百度部分域名暂无公开列表行号，已标 status=pending；拦截决定来自用户，不是伪造来源。",
+  "allow 只写精确子域，禁止 xiaomi.com 等父域（allow 优先，父域会连带放行上报）。"
  ],
  "domains": [
   {
@@ -1112,6 +1113,74 @@
    "verified": "待核",
    "status": "pending",
    "impact": "百度地图不可用（含定位、导航、路线规划）"
+  },
+  {
+   "domain": "api.micloud.xiaomi.net",
+   "match": "suffix",
+   "action": "allow",
+   "vendor": "xiaomi",
+   "category": "cloud",
+   "label": "小米云服务 API",
+   "component": "",
+   "source": "Chief 2026-12-04 决定：官方必要服务精确放行",
+   "sources": [
+    "Chief 2026-12-04 决定"
+   ],
+   "note": "云同步/备份/查找设备依赖它；公开列表里有同类云域被拦的先例，显式放行防误拦",
+   "harm": "放行项：拦住会导致云同步/备份/查找设备依赖它；公开列表里有同类云域被拦的先例，显式放行防误拦",
+   "verified": "2026-12-04 dig A -> 有解析",
+   "status": "verified"
+  },
+  {
+   "domain": "mishare.mi.com",
+   "match": "suffix",
+   "action": "allow",
+   "vendor": "xiaomi",
+   "category": "system",
+   "label": "小米互传",
+   "component": "",
+   "source": "Chief 2026-12-04 决定：官方必要服务精确放行",
+   "sources": [
+    "Chief 2026-12-04 决定"
+   ],
+   "note": "手机间互传依赖它，拦了传不了文件",
+   "harm": "放行项：拦住会导致手机间互传依赖它，拦了传不了文件",
+   "verified": "2026-12-04 dig A -> 有解析",
+   "status": "verified"
+  },
+  {
+   "domain": "ai.mi.com",
+   "match": "suffix",
+   "action": "allow",
+   "vendor": "xiaomi",
+   "category": "assistant",
+   "label": "小爱同学",
+   "component": "",
+   "source": "Chief 2026-12-04 决定：官方必要服务精确放行",
+   "sources": [
+    "Chief 2026-12-04 决定"
+   ],
+   "note": "语音助手后端，拦了小爱不可用",
+   "harm": "放行项：拦住会导致语音助手后端，拦了小爱不可用",
+   "verified": "2026-12-04 dig A -> 有解析",
+   "status": "verified"
+  },
+  {
+   "domain": "xiaoai.mi.com",
+   "match": "suffix",
+   "action": "allow",
+   "vendor": "xiaomi",
+   "category": "assistant",
+   "label": "小爱同学（备用域）",
+   "component": "",
+   "source": "Chief 2026-12-04 决定：官方必要服务精确放行",
+   "sources": [
+    "Chief 2026-12-04 决定"
+   ],
+   "note": "同上，另一个入口",
+   "harm": "放行项：拦住会导致同上，另一个入口",
+   "verified": "2026-12-04 dig A -> 有解析",
+   "status": "verified"
   }
  ]
 }
