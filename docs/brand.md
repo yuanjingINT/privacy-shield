@@ -9,8 +9,11 @@
 | `docs/brand/app-icon.svg` | **仅历史参考**（盾高 68.75%，比现行 logo 大一圈），已移到 `legacy/` |
 | `docs/brand/app-icon-1024.png` | **仅历史参考**，已移到 `legacy/`；现行 logo 用 `logo-1024.png` |
 | `docs/brand/app-icon-512.png` | **仅历史参考**，已移到 `legacy/` |
+| `docs/brand/legacy/logo-shield*.{svg,png}` | **上一版图标**（青色盾牌），已归档，不再用于任何渠道 |
 
-形状：24×24 viewBox 的 Material shield 路径 `M12,1L3,5v6c0,5.55 3.84,10.74 9,12 5.16,-1.26 9,-6.45 9,-12V5l-9,-4z`，圆角 224/1024。
+现行图形（V2「闸门」）：**三条竖线被一道横闸切断**，即「上报被截断」这个动作本身，对应名字「式遏」。几何是 7 个圆角矩形，全部写在与 `logo-1024.png` 同坐标的 1024 画布里：三条上段（x=336.33 / 480.72 / 625.10，y=294.22，62.57×173.26，rx 21.27）、横闸（271.36,544.49，481.28×55.35，rx 24.06）、三条下段（同 x，y=652.77，62.57×77，rx 21.27）；底色圆角 224/1024 的 `#101512`，图形 `#8CD5B7`。
+
+图形占画布 47%（bbox 481.28×435.55），四周大留白；48px 实尺寸下三条竖线各 4px、横闸 24px，结构仍可读出（`logo-compare/logo-compare-v2.png` 实尺寸预览）。上一版青盾形状为 24×24 viewBox 的 Material shield 路径，只留在 `legacy/`。
 
 ## 配色（深色主题，固定值）
 
@@ -71,12 +74,14 @@ App 在 Android 12+ 会跟随系统取色；宣传片请用下面这套深色绿
 
 | 文件 | 用途 |
 | --- | --- |
-| `docs/brand/logo.svg` | 主 logo，viewBox 1024，圆角 224 深底 `#101512` + 青盾 `#8CD5B7` |
+| `docs/brand/logo.svg` | 主 logo，viewBox 1024，圆角 224 深底 `#101512` + `#8CD5B7` 闸门图形 |
 | `docs/brand/logo-1024.png` | 位图母版，用于生成各密度桌面包图标 |
-| `docs/brand/logo-foreground-432.png` / `logo-foreground.svg` | 自适应图标前景层（透明底，盾牌落在 66dp 安全区内） |
+| `docs/brand/logo-foreground-432.png` / `logo-foreground.svg` | 自适应图标前景层（透明底，图形最远点半径 102.6/432，落在 66dp 安全区内） |
 | `docs/brand/logo-monochrome-432.png` / `logo-monochrome.svg` | Android 13+ 主题图标单色层 |
 
-App 侧对应资源：`res/mipmap-anydpi-v26/ic_launcher{,_round}.xml`（背景 `@color/ic_launcher_background`、前景 `@drawable/ic_launcher_foreground`、主题 `@drawable/ic_launcher_monochrome`）+ `res/mipmap-{mdpi..xxxhdpi}/ic_launcher{,_round}.png` 兜底。应用内的 24dp 盾牌 `res/drawable/ic_shield.xml` 保持不变（通知小图标必须单色轮廓）。
+App 侧对应资源：`res/mipmap-anydpi-v26/ic_launcher{,_round}.xml`（背景 `@color/ic_launcher_background`、前景 `@drawable/ic_launcher_foreground`、主题 `@drawable/ic_launcher_monochrome`）+ `res/mipmap-{mdpi..xxxhdpi}/ic_launcher{,_round}.png` 兜底（48/72/96/144/192，图形占约 42%–47%；`_round` 用 rx=0.4 的圆角裁切）。前景层向量与 `logo-foreground.svg` 同一几何：`translate(5.325) scale(0.095075)` 把 1024 坐标映射进 108dp 视口。
+
+应用内的 24dp 盾牌 `res/drawable/ic_shield.xml` 保持上一版形状**不变**：它是通知栏小图标与首页大按钮内的图标，必须单色轮廓，与桌面图标不同步更新。
 
 ## 设计参考素材（不入库）
 

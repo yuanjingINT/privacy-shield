@@ -1,0 +1,1 @@
+New app icon (three bars cut by a gate); new signature guard: updates are no longer offered when the installed build is signed by another key (e.g. the F-Droid build). No functional changes.
