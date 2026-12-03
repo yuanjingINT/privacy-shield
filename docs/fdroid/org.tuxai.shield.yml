@@ -1,5 +1,5 @@
 # F-Droid 构建配方草案（字段核对过 Build_Metadata_Reference）
-# 状态：草案，**未提交**。0.1.14 打 tag 后把 commit 填成正式提交，再提到 gitlab.com/fdroid/fdroiddata。
+# 状态：草案，**未提交**。commit 已填成 tag v0.1.14-preview 指向的提交（743229a），提 MR 时整份拷进 fdroiddata。
 Categories:
   - Internet
   - Security
@@ -15,7 +15,7 @@ Repo: https://github.com/yuanjingINT/privacy-shield
 Builds:
   - versionName: 0.1.14
     versionCode: 15
-    commit: 96c7dc6
+    commit: 743229a
     gradle:
       - yes
 
