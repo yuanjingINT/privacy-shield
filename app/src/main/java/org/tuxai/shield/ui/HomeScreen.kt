@@ -107,6 +107,15 @@ fun HomeScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (running) {
+                Text(
+                    text = "本次 = 这次开启防护以来，实时计数；关掉防护或 App 被重启会归零" +
+                        totalBlockedSuffix(viewModel.settings.blockedTotal),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
             if (running && viewModel.functionalImpacts.isNotEmpty()) {
                 Spacer(Modifier.height(14.dp))
                 ImpactCard(viewModel.functionalImpacts)
@@ -130,7 +139,7 @@ fun HomeScreen(
             }
             Spacer(Modifier.height(20.dp))
             Text(
-                text = "名单 ${info.count} 个域名 · ${info.source} · ${formatTime(info.updatedAtMillis)}",
+                text = "名单共 ${info.totalCount} 条（拦 ${info.blockCount} · 放行 ${info.allowCount}）· ${info.source} · ${formatTime(info.updatedAtMillis)}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -142,6 +151,9 @@ fun HomeScreen(
         }
     }
 }
+
+private fun totalBlockedSuffix(total: Long): String =
+    if (total > 0L) "（本机累计 $total 次，仅存本机；异常退出可能少记）" else ""
 
 @Composable
 private fun UpdateCard(viewModel: ShieldViewModel) {

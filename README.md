@@ -4,9 +4,9 @@
 
 ## 怎么装（三步）
 
-1. **下载**：首选 [GitLab 直链](https://git.tuxai.org/personal/privacy-shield/-/raw/v0.1.6-preview/dist/app-release.apk)（2.6 MB，最快最稳）。
-   海外用户可用 [GitHub Release](https://github.com/yuanjingINT/privacy-shield/releases/tag/v0.1.6-preview)；GitHub 资产下载在部分网络会中途断开（约 600 KB 处），失败就换回 GitLab 直链。
-   种子（可选，慢且会暴露你的 IP）：`magnet:?xt=urn:btih:46452a956ff37399dc92e18d5289681862cbc83a&dn=privacy-shield-v0.1.6-preview.apk`
+1. **下载**：首选 [GitLab 直链](https://git.tuxai.org/personal/privacy-shield/-/raw/v0.1.7-preview/dist/app-release.apk)（2.6 MB，最快最稳）。
+   海外用户可用 [GitHub Release](https://github.com/yuanjingINT/privacy-shield/releases/tag/v0.1.7-preview)；GitHub 资产下载在部分网络会中途断开（约 600 KB 处），失败就换回 GitLab 直链。
+   种子（可选，慢且会暴露你的 IP）：`magnet:?xt=urn:btih:69c603dc731d6bbd93974daceba04466d4ad27be&dn=privacy-shield-v0.1.7-preview.apk`
 2. **安装**：点开 APK，允许「安装未知来源应用」。
 3. **打开**：点中间的大按钮 → 选 **中级防护** → 系统弹 VPN 授权时点允许。
 
@@ -34,7 +34,7 @@ App 启动时最多 24 小时查一次更新：清单带 ed25519 签名，下载
 - App 每 12 小时自动更新一次，拉不到就继续用内置那份。
 - **名单有 ed25519 签名**：App 内置一组公钥（可轮换，任何一把验过即接受），服务器被黑、名单被偷改时校验会失败，App 拒绝使用并保留旧名单。
 - v0.1.2 起 App 支持多把公钥（轮换用），名单更新会验签；验不过就继续用旧名单。安装前请核对发布页里的 sha256。
-- 系统更新、账号登录、主题商店、应用安装、钱包、推送、云服务、互传、小爱共 16 条显式放行——拦了手机会残废。App 名单详情里单列「官方放行」，每条写明为什么必须放过。
+- 系统更新、账号登录、主题商店、应用安装、钱包、推送、云服务、互传、小爱都显式放行——拦了手机会残废。放行条数以 App 内实时显示为准（名单详情里单列「官方放行」，每条写明为什么必须放过），不在文档里写死。
 
 ## 想自己搭一套
 

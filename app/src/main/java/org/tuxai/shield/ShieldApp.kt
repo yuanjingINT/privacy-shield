@@ -24,6 +24,12 @@ class ShieldApp : Application() {
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+    /** 把本次会话的拦截数并入本机累计；异常退出（进程被杀）可能少记，UI 里已写明。 */
+    fun persistBlocked(count: Long) {
+        if (count <= 0) return
+        appScope.launch { prefs.addBlocked(count) }
+    }
+
     override fun onCreate() {
         super.onCreate()
         prefs = ShieldPreferences(this)

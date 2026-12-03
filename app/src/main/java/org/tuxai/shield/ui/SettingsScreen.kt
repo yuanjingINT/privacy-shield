@@ -94,7 +94,14 @@ fun SettingsScreen(
             item { SectionTitle("拦截名单") }
             item {
                 Text(
-                    text = "${info.count} 个域名 · ${info.source} · ${formatTime(info.updatedAtMillis)}",
+                    "本机累计拦截 ${settings.blockedTotal} 次（只有计数，不含域名；关掉防护时结算，异常退出可能少记）",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            item {
+                Text(
+                    text = "共 ${info.totalCount} 条：拦截 ${info.blockCount} · 官方放行 ${info.allowCount} · ${info.source} · ${formatTime(info.updatedAtMillis)}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

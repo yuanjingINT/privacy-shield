@@ -57,7 +57,8 @@ fun BlocklistScreen(viewModel: ShieldViewModel, onBack: () -> Unit) {
         ) {
             item {
                 Text(
-                    "按厂商分组，每条写明它做什么、为什么拦。来源与核对状态在条目里标注；「待核」表示还没核到出处。",
+                    "当前名单：拦截 ${entries.size} 条 · 官方放行 ${allowEntries.size} 条（共 ${entries.size + allowEntries.size} 条）。" +
+                        "按厂商分组，每条写明它做什么、为什么拦；「待核」表示还没核到出处。",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

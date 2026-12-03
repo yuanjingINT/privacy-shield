@@ -33,7 +33,12 @@ import org.tuxai.shield.vpn.VpnController
 import org.tuxai.shield.vpn.VpnState
 
 data class BlocklistInfo(
-    val count: Int = 0,
+    /** 拦截条目数（allow 不在其中）。 */
+    val blockCount: Int = 0,
+    /** 显式放行条目数。 */
+    val allowCount: Int = 0,
+    /** 拦截 + 放行，页面上的「共 N 条」。 */
+    val totalCount: Int = 0,
     val version: Int = 0,
     val versionLabel: String = "",
     val updatedAtMillis: Long = 0L,
@@ -215,7 +220,9 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
     private fun publishBlocklistInfo() {
         val list = repository.current
         blocklistInfo = BlocklistInfo(
-            count = list.size,
+            blockCount = list.entries.size,
+            allowCount = list.allowEntries.size,
+            totalCount = list.entries.size + list.allowEntries.size,
             version = list.version,
             versionLabel = list.versionLabel,
             updatedAtMillis = list.updatedAtMillis,
@@ -320,7 +327,7 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
             when (val outcome = repository.refresh()) {
                 is RefreshOutcome.Updated -> {
                     publishBlocklistInfo()
-                    notice = "名单已更新：${outcome.blocklist.size} 个域名"
+                    notice = "名单已更新：拦截 ${outcome.blocklist.entries.size} 条 · 放行 ${outcome.blocklist.allowEntries.size} 条"
                 }
 
                 is RefreshOutcome.Failed -> notice = "更新失败：${outcome.reason}"

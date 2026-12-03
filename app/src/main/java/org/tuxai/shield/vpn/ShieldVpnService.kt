@@ -184,10 +184,19 @@ class ShieldVpnService : VpnService() {
         }
     }
 
+    /** 把本次会话计数并入本机累计后清零；重复调用安全（清零后为 0）。 */
+    private fun bankBlockedSession() {
+        val count = VpnState.blocked.value
+        if (count <= 0) return
+        (application as ShieldApp).persistBlocked(count)
+        VpnState.resetSession()
+    }
+
     private fun stopEverything() {
         running = false
         teardownTun()
         engine = null
+        bankBlockedSession()
         VpnState.clearUpstreamProblem()
         VpnState.set(ProtectionState.Off)
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
@@ -208,6 +217,7 @@ class ShieldVpnService : VpnService() {
         running = false
         teardownTun()
         engine = null
+        bankBlockedSession()
         VpnState.clearUpstreamProblem()
         VpnState.set(ProtectionState.Off)
         super.onRevoke()
@@ -218,6 +228,7 @@ class ShieldVpnService : VpnService() {
         running = false
         teardownTun()
         engine = null
+        bankBlockedSession()
         pool.shutdownNow()
         super.onDestroy()
     }

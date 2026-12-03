@@ -200,4 +200,25 @@ class BlocklistTest {
         assertFalse(list.isBlocked("update.miui.com"))
         assertTrue(list.isBlocked("sub.update.miui.com").not())
     }
+
+    @Test
+    fun countsComeFromCurrentListNotConstants() {
+        val json = """
+            {
+              "version": "2026.12.04-9",
+              "domains": [
+                {"domain": "a.example.com", "match": "suffix", "action": "block", "category": "ads"},
+                {"domain": "b.example.com", "match": "suffix", "action": "block", "category": "ads"},
+                {"domain": "keep.example.com", "match": "suffix", "action": "allow", "category": "OTA", "note": "拦了会坏"}
+              ]
+            }
+        """.trimIndent()
+        val list = Blocklist.parse(json, 0L)!!
+        assertEquals(2, list.entries.size)
+        assertEquals(1, list.allowEntries.size)
+        assertEquals(3, list.entries.size + list.allowEntries.size)
+        assertEquals("2026.12.04-9", list.versionLabel)
+        assertTrue(list.isBlocked("a.example.com"))
+        assertFalse(list.isBlocked("keep.example.com"))
+    }
 }
