@@ -4,6 +4,15 @@
 
 **下载预览版**：[v0.1.0-preview](https://git.tuxai.org/personal/privacy-shield/-/releases/v0.1.0-preview)（`app-release.apk`，2.4 MB，自签名；直链 `https://git.tuxai.org/personal/privacy-shield/-/raw/v0.1.0-preview/dist/app-release.apk`，见 [发布说明](docs/release-notes-v0.1.0-preview.md)）。
 
+**种子**：[dist/privacy-shield-v0.1.0-preview.torrent](https://git.tuxai.org/personal/privacy-shield/-/raw/v0.1.0-preview/dist/privacy-shield-v0.1.0-preview.torrent)，infohash `a4ef78ded265b0c682fe1a343832fa5e6de3e412`。
+
+```
+magnet:?xt=urn:btih:a4ef78ded265b0c682fe1a343832fa5e6de3e412&dn=privacy-shield-v0.1.0-preview.apk&ws=https%3A%2F%2Fgit.tuxai.org%2Fpersonal%2Fprivacy-shield%2F-%2Fraw%2Fv0.1.0-preview%2Fdist%2Fapp-release.apk
+```
+
+目前没有做种者，只有 BEP19 webseed 指向 GitLab 直链；等发布机开始做种才是纯 P2P。**BT 会把下载者 IP 暴露给 peer 与做种者**，与本项目的隐私立场有冲突：介意就用 HTTPS 直链。无论哪种方式，安装前必须核对 sha256（见发布说明）。
+
+
 目标机型：红米 K60 至尊版（HyperOS 3 / Android 16）；最低兼容 Android 11（API 30）。
 包名：`org.tuxai.shield`；协议：MIT。
 
