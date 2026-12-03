@@ -22,21 +22,32 @@ class DiagnosticsReporter(
         } else {
             null
         }
+        val events = buffer.read()
         return ReportPayload.build(
             DiagnosticsSnapshot(
-                installId = settings.installId.ifBlank { "pending" },
+                installId = settings.installId.ifBlank { "unknown-install" },
                 appVersion = appVersion(),
-                appBuild = Build.DISPLAY.orEmpty(),
-                androidRelease = Build.VERSION.RELEASE.orEmpty(),
+                androidVersion = Build.VERSION.RELEASE.orEmpty(),
                 model = model,
-                tier = settings.tier.id,
+                protectionLevel = when (settings.tier) {
+                    org.tuxai.shield.data.ProtectionTier.LOW -> "low"
+                    org.tuxai.shield.data.ProtectionTier.MID -> "medium"
+                    org.tuxai.shield.data.ProtectionTier.FULL -> "full"
+                },
                 blocklistVersion = blocklistVersion,
-                dohOk = null,
-                dohLatencyMs = null,
-                events = buffer.read(),
+                dohOk = settings.lastDohOk,
+                dohMs = settings.lastDohMs,
+                errorType = lastEventKind(events),
+                stack = events.ifBlank { null },
             ),
         )
     }
+
+    private fun lastEventKind(events: String): String? = events.lineSequence()
+        .lastOrNull { it.isNotBlank() }
+        ?.substringAfter(' ', "")
+        ?.substringBefore(':')
+        ?.takeIf { it.isNotBlank() }
 
     fun appVersion(): String = runCatching {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName

@@ -26,6 +26,8 @@ data class ShieldSettings(
     val diagnosticsIncludeModel: Boolean = false,
     val installId: String = "",
     val diagnosticsLastSent: Long = 0L,
+    val lastDohOk: Boolean? = null,
+    val lastDohMs: Long? = null,
 )
 
 class ShieldPreferences(context: Context) {
@@ -41,6 +43,8 @@ class ShieldPreferences(context: Context) {
         val diagnosticsIncludeModel = booleanPreferencesKey("diagnostics_include_model")
         val installId = stringPreferencesKey("install_id")
         val diagnosticsLastSent = longPreferencesKey("diagnostics_last_sent")
+        val lastDohOk = androidx.datastore.preferences.core.intPreferencesKey("last_doh_ok")
+        val lastDohMs = longPreferencesKey("last_doh_ms")
     }
 
     val settings: Flow<ShieldSettings> = appContext.shieldDataStore.data
@@ -58,6 +62,8 @@ class ShieldPreferences(context: Context) {
                 diagnosticsIncludeModel = prefs[Keys.diagnosticsIncludeModel] ?: false,
                 installId = prefs[Keys.installId] ?: "",
                 diagnosticsLastSent = prefs[Keys.diagnosticsLastSent] ?: 0L,
+                lastDohOk = prefs[Keys.lastDohOk]?.let { it == 1 },
+                lastDohMs = prefs[Keys.lastDohMs]?.takeIf { it >= 0 },
             )
         }
 
@@ -100,5 +106,12 @@ class ShieldPreferences(context: Context) {
 
     suspend fun setDiagnosticsLastSent(millis: Long) {
         appContext.shieldDataStore.edit { it[Keys.diagnosticsLastSent] = millis }
+    }
+
+    suspend fun setLastDohResult(ok: Boolean, latencyMs: Long?) {
+        appContext.shieldDataStore.edit {
+            it[Keys.lastDohOk] = if (ok) 1 else 0
+            it[Keys.lastDohMs] = latencyMs ?: -1L
+        }
     }
 }

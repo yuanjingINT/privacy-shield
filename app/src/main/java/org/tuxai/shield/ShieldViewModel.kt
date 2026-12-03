@@ -230,13 +230,20 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
                 val response = DohClient.query(endpoint, query, 10_000)
                 val elapsedMs = (System.nanoTime() - started) / 1_000_000
                 when {
-                    response == null ->
+                    response == null -> {
+                        app.prefs.setLastDohResult(false, null)
                         DohTestResult(false, "无法连接或无响应：检查 dns.tuxai.org 解析与证书")
+                    }
 
-                    !DnsWire.isValidResponse(query, response) ->
+                    !DnsWire.isValidResponse(query, response) -> {
+                        app.prefs.setLastDohResult(false, null)
                         DohTestResult(false, "响应无效：不是合法 DNS 应答")
+                    }
 
-                    else -> DohTestResult(true, "端点可用，往返 ${elapsedMs}ms")
+                    else -> {
+                        app.prefs.setLastDohResult(true, elapsedMs)
+                        DohTestResult(true, "端点可用，往返 ${elapsedMs}ms")
+                    }
                 }
             }
             dohTestResult = result

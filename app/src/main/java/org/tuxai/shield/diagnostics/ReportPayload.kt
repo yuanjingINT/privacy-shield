@@ -5,44 +5,45 @@ import org.json.JSONObject
 data class DiagnosticsSnapshot(
     val installId: String,
     val appVersion: String,
-    val appBuild: String,
-    val androidRelease: String,
+    val androidVersion: String,
     val model: String?,
-    val tier: String,
+    val protectionLevel: String,
     val blocklistVersion: String,
     val dohOk: Boolean?,
-    val dohLatencyMs: Long?,
-    val events: String,
+    val dohMs: Long?,
+    val errorType: String?,
+    val stack: String?,
+    val timestampSeconds: Long = System.currentTimeMillis() / 1000,
 )
 
 /**
- * 上报体构造（纯函数，便于测试）。只允许白名单字段：
- * 不含查询域名、IP、账号、已安装应用列表或任何用户内容。
+ * 上报体构造（纯函数）。字段严格限定为接收端白名单，多一个都会被 400：
+ * schema/ts/app_version/android_version/model/protection_level/blocklist_version/
+ * doh_ok/doh_ms/error_type/stack/install_id。
+ *
+ * 绝不包含查询域名、IP、账号或用户内容。
  */
 object ReportPayload {
-    const val MAX_EVENTS_BYTES = 8 * 1024
+    const val MAX_STACK_BYTES = 8 * 1024
     const val MAX_BODY_BYTES = 64 * 1024
 
     fun build(snapshot: DiagnosticsSnapshot): String {
-        val events = truncateUtf8(snapshot.events, MAX_EVENTS_BYTES)
         val json = JSONObject()
         json.put("schema", 1)
+        json.put("ts", snapshot.timestampSeconds)
         json.put("install_id", snapshot.installId)
-        json.put("app_version", snapshot.appVersion)
-        json.put("app_build", snapshot.appBuild)
-        json.put("android", snapshot.androidRelease)
-        if (!snapshot.model.isNullOrBlank()) json.put("model", snapshot.model)
-        json.put("tier", snapshot.tier)
-        json.put("blocklist_version", snapshot.blocklistVersion)
-        if (snapshot.dohOk != null || snapshot.dohLatencyMs != null) {
-            val doh = JSONObject()
-            snapshot.dohOk?.let { doh.put("ok", it) }
-            snapshot.dohLatencyMs?.let { doh.put("latency_ms", it) }
-            json.put("doh", doh)
+        json.put("app_version", snapshot.appVersion.take(32))
+        json.put("android_version", snapshot.androidVersion.take(16))
+        snapshot.model?.takeIf { it.isNotBlank() }?.let { json.put("model", it.take(64)) }
+        json.put("protection_level", snapshot.protectionLevel.take(16))
+        json.put("blocklist_version", snapshot.blocklistVersion.take(32))
+        snapshot.dohOk?.let { json.put("doh_ok", it) }
+        snapshot.dohMs?.let { json.put("doh_ms", it.coerceIn(0, 600_000)) }
+        snapshot.errorType?.takeIf { it.isNotBlank() }?.let { json.put("error_type", it.take(64)) }
+        snapshot.stack?.takeIf { it.isNotBlank() }?.let {
+            json.put("stack", truncateUtf8(it, MAX_STACK_BYTES))
         }
-        json.put("events", events)
-        json.put("events_truncated", events.length < snapshot.events.length)
-        return json.toString(2)
+        return json.toString()
     }
 
     /** 按 UTF-8 字节截断，尽量停在最后一行，避免半个字符。 */

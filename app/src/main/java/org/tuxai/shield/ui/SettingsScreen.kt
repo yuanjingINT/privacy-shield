@@ -31,6 +31,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import org.tuxai.shield.ShieldViewModel
 import org.tuxai.shield.data.ProtectionTier
@@ -155,7 +156,7 @@ fun SettingsScreen(
             }
             item {
                 Text(
-                    text = "版本 0.1.0 · MIT 开源 · org.tuxai.shield",
+                    text = "版本 ${appVersion()} · MIT 开源 · org.tuxai.shield",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 12.dp),
@@ -163,6 +164,14 @@ fun SettingsScreen(
             }
         }
     }
+}
+
+@Composable
+private fun appVersion(): String {
+    val context = LocalContext.current
+    return runCatching {
+        context.packageManager.getPackageInfo(context.packageName, 0).versionName
+    }.getOrNull() ?: "unknown"
 }
 
 @Composable
