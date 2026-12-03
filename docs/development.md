@@ -97,6 +97,7 @@ App 内置 ed25519 公钥集合（`assets/blocklist-public.keys`，每行 base64
 
 - `retain.txt` 由 `make-latest.sh` 在换链**后**自动写（当前版 + 上一版的 `.apk`/`.torrent` 各一行）。换链前它读旧 `live/latest/latest.json` 的 `versionName` 当「上一版」，所以别在发布前手动改它，也别靠目录列表猜版本。**已知边界**：当前版 `.torrent` 那行是无条件写的，若某次发布没传 `--torrent`，它会指向不存在的文件、触发镜像的缺文件分支——真遇到再加 `[ -n "$TORRENT" ]` 守卫，不要提前改已经验证过的代码。
 - `mirror-sync.sh` 发现要校验的包根本没下载下来时，输出一行「缺 <文件名>，本次保留旧镜像」并以 **4** 退出（不再是 Python 堆栈）。调度侧要把 4 当「保留旧镜像、不算失败」，只有 0/1/2/3/5 才发告警。
+- 告警走一条现成链路：exit-us 的 `shield-mirror-run.sh` 把退出码映射成 `ok/keep/fail` 写进 `/srv/shield-mirror/mirror-sync-status.json`，`seed-status.sh` 把它并进公开的 `seed-status.json` 的 `mirror_sync` 字段（读不到写 `null`，不动任何原有字段），kr22 的 `mirror-watch.sh` 读它发信——`result=fail` 或 `rc` 不在 `{0,4}`、以及 `checked_at` 超过 30 分钟没更新（10 分钟一轮 ×3）都告警。「进程死了不写文件」和「写了文件但同步失败」是两种故障，两条判定都留着。
 
 ## 已知限制
 

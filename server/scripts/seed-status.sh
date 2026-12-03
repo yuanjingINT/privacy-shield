@@ -17,9 +17,13 @@ curl -s -u "seed:$P" -H "X-Transmission-Session-Id: $SID" \
 curl -s -u "seed:$P" -H "X-Transmission-Session-Id: $SID" -d '{"method":"session-get"}' \
   "$RPC" -o "$TMP/stats.json"
 
-python3 - "$OUT" "$TMP/torrents.json" "$TMP/stats.json" <<'PY'
+# 镜像同步状态（由 shield-mirror-run.sh 每 10 分钟写）并入本文件，供 kr22 巡检读；
+# 读不到就写 null，不覆盖任何已有字段
+MIRROR_STATE=${MIRROR_SYNC_STATE:-/srv/shield-mirror/mirror-sync-status.json}
+
+python3 - "$OUT" "$TMP/torrents.json" "$TMP/stats.json" "$MIRROR_STATE" <<'PY'
 import json, os, sys, time
-out, tpath, spath = sys.argv[1:4]
+out, tpath, spath, mpath = sys.argv[1:5]
 tor = json.load(open(tpath))
 stats = json.load(open(spath))
 args = stats.get("arguments") or {}
@@ -42,9 +46,14 @@ doc = {
         for t in (tor.get("arguments") or {}).get("torrents", [])
     ],
 }
+try:
+    doc["mirror_sync"] = json.load(open(mpath))
+except Exception:
+    doc["mirror_sync"] = None
 with open(out + ".tmp", "w") as f:
     json.dump(doc, f, ensure_ascii=False, indent=1)
 os.replace(out + ".tmp", out)
-print("status written:", len(doc["torrents"]), "torrents, dht_enabled", dht_on)
+print("status written:", len(doc["torrents"]), "torrents, dht_enabled", dht_on,
+      "mirror_sync", (doc["mirror_sync"] or {}).get("result"))
 PY
 chmod 644 "$OUT"

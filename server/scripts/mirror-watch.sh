@@ -6,6 +6,8 @@
 #   3. 状态不是 seeding
 #   4. DHT 节点数为 0
 #   5. 有 leecher（peersGettingFromUs>0）但上传量连续三轮回无增长 —— 真"有肉没人吃"，不是没肉
+#   6. 镜像同步自身失败（mirror_sync.result=fail，或 rc 不在 0/4）
+#   7. 镜像同步状态超过 30 分钟没更新（10 分钟一轮 ×3）
 # "上传量为 0"本身不告警：没人下载时它就是 0，那是正常状态。
 set -uo pipefail
 
@@ -23,8 +25,8 @@ if ! curl -fsS --max-time 20 "$URL" -o "$TMP"; then
   log "ALERT 取不到镜像做种状态"
   ALERT="镜像站 https://74-50-65-177.sslip.io/seed-status.json 取不到（nginx 或 transmission 异常）"
 else
-  ALERT=$(python3 - "$TMP" "$LATEST" "$STATE" <<'PY'
-import json, os, sys
+ALERT=$(python3 - "$TMP" "$LATEST" "$STATE" <<'PY'
+import json, os, sys, time
 status_path, latest_path, state_path = sys.argv[1:4]
 try:
     st = json.load(open(status_path))
@@ -45,6 +47,18 @@ else:
         problems.append("%s 完成度只有 %s%%" % (want, cur.get("percent")))
 if st.get("dht_enabled") is False:
     problems.append("transmission 的 DHT 被关掉了")
+
+# 镜像同步自身：失败，或状态长时间没更新
+ms = st.get("mirror_sync")
+if not isinstance(ms, dict):
+    problems.append("镜像同步状态缺失（seed-status.json 里没有 mirror_sync）")
+else:
+    rc = ms.get("rc")
+    if ms.get("result") == "fail" or rc not in (0, 4):
+        problems.append("镜像同步失败 rc=%s" % rc)
+    age = time.time() - int(ms.get("checked_at") or 0)
+    if age > 30 * 60:
+        problems.append("镜像同步已 %d 分钟未更新（阈值 30 分钟）" % (age // 60))
 
 # 上传量连续无增长 + 期间有人在下（说明确实坏了）
 prev = {}
