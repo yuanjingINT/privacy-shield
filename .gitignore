@@ -23,3 +23,6 @@ __pycache__/
 
 # APK 不入库：只放 kr22 的 /shield/apk/ 与 release 附件（仓库里只留 torrent）
 dist/*.apk
+
+# 第三方图标仅作设计参考，不入库（版权不属于本项目）
+docs/brand/ref/
