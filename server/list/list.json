@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "version": "2026.12.04-10",
- "updated": "2026-12-04T02:31:34+08:00",
+ "version": "2026.12.04-11",
+ "updated": "2026-12-04T02:32:19+08:00",
  "next_review": "2026-12-11",
  "source_license": "CC BY 4.0 (acxun) / GPL-3.0 (smokedzn 列表) / Hagezi 自有许可",
  "notes": [
@@ -1987,6 +1987,60 @@
    "impact": "字节系与穿山甲广告上报中断；依赖 api.snssdk.com 的 App 登录/功能不受影响，但涉事 App 的广告推荐会失效",
    "vendor": "bytedance",
    "harm": "穿山甲广告日志上报：穿山甲广告 SDK 日志上报（B 域）。"
+  },
+  {
+   "domain": "data.bilibili.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "bilibili-telemetry",
+   "label": "B 站观看行为埋点",
+   "component": "",
+   "source": "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07（A+AAAA 合计），586 次查询",
+   "sources": [
+    "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07（A+AAAA 合计），586 次查询"
+   ],
+   "note": "观看行为埋点上报，记录播放、停留与互动",
+   "verified": "2026-12-04 kr22 解析日志 586 次 + dig A -> 175.4.62.126",
+   "status": "verified",
+   "impact": "B 站广告投放与观看行为上报中断；视频播放、弹幕、图片、登录不受影响，但推荐与观看记录可能变差",
+   "vendor": "bilibili",
+   "harm": "B 站观看行为埋点：观看行为埋点上报，记录播放、停留与互动。"
+  },
+  {
+   "domain": "cm.bilibili.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "bilibili-ad",
+   "label": "B 站广告投放",
+   "component": "",
+   "source": "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07（A+AAAA 合计），108 次查询",
+   "sources": [
+    "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07（A+AAAA 合计），108 次查询"
+   ],
+   "note": "广告投放与定向域",
+   "verified": "2026-12-04 kr22 解析日志 108 次 + dig A -> 61.147.236.102",
+   "status": "verified",
+   "impact": "B 站广告投放与观看行为上报中断；视频播放、弹幕、图片、登录不受影响，但推荐与观看记录可能变差",
+   "vendor": "bilibili",
+   "harm": "B 站广告投放：广告投放与定向域。"
+  },
+  {
+   "domain": "bimp.hdslb.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "bilibili-ad",
+   "label": "B 站广告曝光统计",
+   "component": "",
+   "source": "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07（A+AAAA 合计），51 次查询",
+   "sources": [
+    "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07（A+AAAA 合计），51 次查询"
+   ],
+   "note": "广告曝光（impression）统计上报",
+   "verified": "2026-12-04 kr22 解析日志 51 次 + dig A -> 113.142.216.112",
+   "status": "verified",
+   "impact": "B 站广告投放与观看行为上报中断；视频播放、弹幕、图片、登录不受影响，但推荐与观看记录可能变差",
+   "vendor": "bilibili",
+   "harm": "B 站广告曝光统计：广告曝光（impression）统计上报。"
   }
  ]
 }
