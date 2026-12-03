@@ -1,16 +1,16 @@
 {
   "schema": 1,
-  "versionName": "0.1.10",
-  "versionCode": 11,
+  "versionName": "0.1.11",
+  "versionCode": 12,
   "min_compatible_versionCode": 1,
-  "apk_url": "https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.10.apk",
-  "apk_sha256": "c4602c88a91e8e90cc6765529a007e7ab7089f3ea5d0bf45029c17676133f7cb",
-  "apk_size": 2961203,
-  "torrent_url": "https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.10.torrent",
-  "infohash": "1f2008bb47264e017fe2ad57b6ba9542b68af60b",
+  "apk_url": "https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.11.apk",
+  "apk_sha256": "ae456e20f812d73c41f2f3de30549fdbd0ad56021577b75b0842bac0376af0e7",
+  "apk_size": 2978027,
+  "torrent_url": "https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.11.torrent",
+  "infohash": "6457072dcfd277e9b7241c7097c54a8c8791bec2",
   "notes_url": "https://git.tuxai.org/personal/privacy-shield/-/releases",
-  "published_at": "2026-12-03T18:55:37Z",
+  "published_at": "2026-12-03T19:08:41Z",
   "changes": [
-    "严格模式（实验性，默认关）、六条 HTTPDNS 端点、微信 Apple 不受影响"
+    "自定义屏蔽（本机、不上传、500 条上限、内置放行优先）"
   ]
 }
