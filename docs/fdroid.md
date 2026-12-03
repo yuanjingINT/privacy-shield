@@ -81,8 +81,13 @@ F-Droid 的签名与原话（2026-12 抓取，`fdroid-docs/FAQ_-_App_Developers.
 2. **可复现 + `AllowedAPKSigningKeys`**：只发官方签名包，值填我们证书的 SHA-256（`474f32c9…` 小写十六进制）。前提是构建可复现——我们用了 R8，未验证过。
 3. **自建 fdroidserver 仓库**（运维侧）：`/shield/fdroid/repo`，继续用我们的密钥，自动更新照旧有效，用户手动加源。签名不变，成本主要在运维。
 
-## 还需要拍的板
+## 已定的事
 
-1. 走上面哪条路（1 最省事，3 体验最好但运维要搭仓库）。
-2. 若走 2：先在干净环境跑两次 `assembleRelease` 比 sha256，验证可复现性。
-3. 商店页文案：`fastlane/metadata/android/` 已就位（zh-CN/en-US），发布前按 `TetheredNet` 豁免把「端点可改、服务端可自建」写进 MR 说明。
+1. **走路径 1**：F-Droid 官方仓，接受 F-Droid 用自家密钥签名，**不做可复现构建**（那是长期负担，换来的只是「换渠道不丢数据」，而本应用的数据只有设置项和白名单勾选）。路径 2/3 记在上面，留作以后想改签名时再看。
+2. 签名守卫随 0.1.14 发布：更新检查时比对本机签名与发布证书（`474f32c9…`），不符就跳过、不弹窗。
+3. 商店页文案在 `fastlane/metadata/android/{zh-CN,en-US}`；MR 说明里按 `TetheredNet` 豁免条款写明「DoH 端点与名单地址在设置页可改、`server/` MIT 可自建」。
+
+## 还缺的外部条件（不是代码问题）
+
+1. **gitlab.com 账号**：提 MR 要用户自己的 gitlab.com 用户名（fork `fdroid/fdroiddata` 后提交），`docs/fdroid/mr-body.md` 正文已就绪。
+2. **GitLab release 正文**（本仓库那一侧，非 F-Droid）：GitLab 的 releases API 要 `api` 权限，手头两把 token 都只有 `write_repository`，返回 `insufficient_scope`。要么用户在 GitLab 网页建一把带 `api` 的 PAT，要么授权运维在 NAS 用 rails 控制台生成项目访问令牌。**暂按默认走**：GitHub 是主发布页，GitLab 那边只差一段描述文字，不影响下载与更新；哪天拿到 token 再一次性贴（正文用 `docs/release-notes-v0.1.14-preview.md`）。

@@ -89,6 +89,12 @@ App 内置 ed25519 公钥集合（`assets/blocklist-public.keys`，每行 base64
 3. 更新 `docs/release-notes-<version>.md`，提交并打 tag。
 4. APK 放 `dist/`（GitLab uploads 匿名下载会跳登录，所以随仓库分发），打 tag 后 release 附件指向 tag 直链。
 5. 可选：生成 torrent（webseed 指向 tag 直链），infohash 与 sha256 写进发布说明。
+6. 发布到服务器：`server/scripts/make-latest.sh` 生成并签名清单 → `publish.sh` 原子换链（先验签、再上传、最后换链，任一步失败线上文件不动）→ 镜像 `mirror-sync.sh` 按 `apk/retain.txt` 保留「当前版 + 上一版」。
+
+发布链路上的两条硬约定（都是踩过坑加的）：
+
+- `retain.txt` 由 `make-latest.sh` 在换链**后**自动写（当前版 + 上一版的 `.apk`/`.torrent` 各一行）。换链前它读旧 `live/latest/latest.json` 的 `versionName` 当「上一版」，所以别在发布前手动改它，也别靠目录列表猜版本。**已知边界**：当前版 `.torrent` 那行是无条件写的，若某次发布没传 `--torrent`，它会指向不存在的文件、触发镜像的缺文件分支——真遇到再加 `[ -n "$TORRENT" ]` 守卫，不要提前改已经验证过的代码。
+- `mirror-sync.sh` 发现要校验的包根本没下载下来时，输出一行「缺 <文件名>，本次保留旧镜像」并以 **4** 退出（不再是 Python 堆栈）。调度侧要把 4 当「保留旧镜像、不算失败」，只有 0/1/2/3/5 才发告警。
 
 ## 已知限制
 
