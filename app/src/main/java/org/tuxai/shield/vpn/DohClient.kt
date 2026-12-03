@@ -15,6 +15,7 @@ object DohClient {
      * 只发一次，不并发、不重试——测的是链路，不是把端点打满。
      */
     fun queryForLatency(endpoint: String, query: ByteArray, timeoutMs: Int = 10_000): DohOutcome {
+        val started = System.nanoTime()
         val url = try {
             URL(endpoint)
         } catch (_: Exception) {
@@ -26,7 +27,6 @@ object DohClient {
         } catch (_: Exception) {
             null
         } ?: return DohOutcome.Failed("无法建立连接")
-        val started = System.nanoTime()
         return try {
             connection.requestMethod = "POST"
             connection.connectTimeout = timeoutMs
@@ -35,12 +35,13 @@ object DohClient {
             connection.setRequestProperty("Content-Type", "application/dns-message")
             connection.setRequestProperty("Accept", "application/dns-message")
             connection.outputStream.use { it.write(query) }
-            val elapsed = (System.nanoTime() - started) / 1_000_000
             val code = connection.responseCode
             if (code != HttpsURLConnection.HTTP_OK) {
                 return DohOutcome.Failed("服务器返回 $code")
             }
             val body = connection.inputStream.use { it.readBytes() }
+            // 计时覆盖 DNS 解析后的 TCP+TLS+请求+响应，避免只量到「写请求」那一小段
+            val elapsed = (System.nanoTime() - started) / 1_000_000
             when {
                 body.size < 12 -> DohOutcome.Failed("响应不是合法 DNS 报文")
                 body.size > 65_535 -> DohOutcome.Failed("响应过大")
