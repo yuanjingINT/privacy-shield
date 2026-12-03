@@ -294,7 +294,7 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
 
     fun openCrowdPreview() {
         val domains = settings.customDomains
-            .mapNotNull { org.tuxai.shield.data.CustomBlocklist.normalizeEntry(it) }
+            .mapNotNull { org.tuxai.shield.diagnostics.ReportPayload.reportableDomain(it) }
             .distinct()
             .sorted()
             .take(org.tuxai.shield.diagnostics.ReportPayload.MAX_CROWD_DOMAINS)
@@ -323,9 +323,12 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
 
     fun sendCrowdReport() {
         if (crowdSending) return
-        val domains = crowdPreviewDomains.filter { it in crowdSelected }
+        val domains = crowdPreviewDomains
+            .filter { it in crowdSelected }
+            .mapNotNull { org.tuxai.shield.diagnostics.ReportPayload.reportableDomain(it) }
+            .distinct()
         if (domains.isEmpty()) {
-            crowdMessage = "一条都没选，没有发送"
+            crowdMessage = "没有可上报的域名（未勾选，或勾选的都不符合上报规则），没有发送"
             return
         }
         crowdSending = true

@@ -65,7 +65,7 @@ object ReportPayload {
      */
     fun buildCrowd(installId: String, domains: Collection<String>): String {
         val cleaned = domains.asSequence()
-            .mapNotNull { org.tuxai.shield.data.CustomBlocklist.normalizeEntry(it) }
+            .mapNotNull { reportableDomain(it) }
             .distinct()
             .take(MAX_CROWD_DOMAINS)
             .toList()
@@ -74,5 +74,23 @@ object ReportPayload {
         json.put("install_id", installId.ifBlank { "unknown-install" })
         json.put("custom_domains", org.json.JSONArray(cleaned))
         return json.toString()
+    }
+
+    /**
+     * 接收端的域名规则比「本机能不能拦」更严：至少两段、TLD 只允许字母且至少两位、
+     * 标签不含首尾连字符；**任何一条不合法，服务端整包 400**，所以客户端先按同一套规则筛。
+     */
+    fun reportableDomain(raw: String): String? {
+        val domain = org.tuxai.shield.data.CustomBlocklist.normalizeEntry(raw) ?: return null
+        val labels = domain.split('.')
+        if (labels.size < 2) return null
+        labels.forEach { label ->
+            if (label.isEmpty() || label.length > 63) return null
+            if (label.startsWith('-') || label.endsWith('-')) return null
+            if (!label.all { it in 'a'..'z' || it in '0'..'9' || it == '-' }) return null
+        }
+        val tld = labels.last()
+        if (tld.length < 2 || !tld.all { it in 'a'..'z' }) return null
+        return domain
     }
 }

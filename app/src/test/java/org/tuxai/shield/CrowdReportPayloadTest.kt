@@ -50,4 +50,13 @@ class CrowdReportPayloadTest {
         assertEquals("unknown-install", json.getString("install_id"))
         assertTrue(json.getJSONArray("custom_domains").length() == 0)
     }
+
+    /** 接收端对这几类会整包 400，所以客户端必须先把它们筛掉，不能让预览里出现。 */
+    @Test
+    fun dropsDomainsTheServerWouldReject() {
+        listOf("x.c", "-x.com", "bad..com", "nodot", "x.c0m", "a.b_c.com").forEach { bad ->
+            assertEquals(bad, null, ReportPayload.reportableDomain(bad))
+        }
+        assertEquals("ads.example.com", ReportPayload.reportableDomain("Ads.Example.COM."))
+    }
 }
