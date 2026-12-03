@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""隐私防护：监控域名 DNS 观察器（只统计，不改解析）。
+"""式遏：监控域名 DNS 观察器（只统计，不改解析）。
 cron 每 30 分钟增量读 dnsmasq 日志，按 inode 处理日志轮转，写 JSONL + 窗口累计。
 """
 import json, os, re, sys, time

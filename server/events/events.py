@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""隐私防护：名单变更 SSE（Server-Sent Events）推送，只读。
+"""式遏：名单变更 SSE（Server-Sent Events）推送，只读。
 
 作用：App 在前台时开一条 `GET /shield/events`，名单文件一变就收到一条
 `event: list` + 版本号，客户端再去拉 list.json（带 If-None-Match）。延迟通常 <1s。

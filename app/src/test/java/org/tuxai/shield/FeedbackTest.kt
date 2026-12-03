@@ -42,7 +42,7 @@ class FeedbackTest {
         assertTrue(link.contains("&body="))
         // 中文和空格必须百分号编码，不能出现裸空格
         assertFalse(link.contains(" "))
-        assertTrue(link.contains("%E9%9A%90%E7%A7%81"))
+        assertTrue(link.contains("%E5%BC%8F%E9%81%8F")) // 「式遏」的 UTF-8 百分号编码
     }
 
     @Test

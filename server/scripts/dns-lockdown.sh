@@ -1,5 +1,5 @@
 #!/bin/bash
-# 隐私防护：关闭 53 公网递归，只留 tailnet / docker / 白名单
+# 式遏：关闭 53 公网递归，只留 tailnet / docker / 白名单
 # 用法: shield-dns-lockdown {status|test|enable|disable}
 set -euo pipefail
 CHAIN=SHIELD_DNS_IN

@@ -11,7 +11,7 @@ d=json.load(open(SRC))
 STAGE1={"dm.wo.com.cn","a.fxltsbl.com","zzhc.vnet.cn","typdm.tydevice.com",
         "event-log.cnbj1.mi-fds.com","detection-aigc.engine.miui.com"}
 def gen(path, only=None, title=""):
-    out=[f"# 隐私防护黑洞（{title}）：由 list.json 自动生成，勿手改",
+    out=[f"# 式遏黑洞（{title}）：由 list.json 自动生成，勿手改",
          "# generated: "+datetime.datetime.now().strftime('%Y-%m-%dT%H:%M:%S%z'),
          "# version: "+d['version']]
     n=0

@@ -52,7 +52,7 @@ def main():
         "url-list": [webseed],
         "created by": "privacy-shield tools/make-torrent.py",
         # comment 在 info 字典之外，写进去不改变 infohash；给拿到种子的人一条建议
-        "comment": "privacy-shield | 建议 DNS（DoH）：https://dns.tuxai.org/dns-query "
+        "comment": "式遏 / GruadE | 建议 DNS（DoH）：https://dns.tuxai.org/dns-query "
                    "（加密传输，但服务器仍能看到查询与 IP 的对应关系，保留 14 天日志）",
     }
     open(output, "wb").write(bencode(torrent))
