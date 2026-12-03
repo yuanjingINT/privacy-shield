@@ -75,7 +75,7 @@ class BlocklistPerformanceTest {
         val started = System.nanoTime()
         val list = Blocklist.parse(json, 0L)
         val elapsedMs = (System.nanoTime() - started) / 1_000_000
-        println("[bench] real v2 snapshot (52 entries) parse = ${elapsedMs}ms")
+        println("[bench] real v3 snapshot (52 entries) parse = ${elapsedMs}ms")
         assertTrue(list != null)
         assertTrue(elapsedMs < 500)
         assertTrue(list!!.isBlocked("tracking.miui.com"))

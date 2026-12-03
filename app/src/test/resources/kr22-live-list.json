@@ -1,6 +1,6 @@
 {
-  "version": "2026.12.03-2",
-  "updated_at": "2026-12-03T22:54:29+08:00",
+  "version": "2026.12.03-3",
+  "updated_at": "2026-12-03T22:59:48+08:00",
   "entries": [
     {
       "domain": "dm.wo.com.cn",
@@ -15,7 +15,8 @@
       ],
       "note": "HTTP 18080，周期上报设备/SIM/位置/App 列表",
       "verified": "2026-12-03 dig A -> 63ce5fd2be92dcdf.icloudv6.com.",
-      "status": "verified"
+      "status": "verified",
+      "impact": "联通远程管理通道断掉"
     },
     {
       "domain": "a.fxltsbl.com",
@@ -30,7 +31,8 @@
       ],
       "note": "HTTPS 443 主上报",
       "verified": "2026-12-03 dig A -> 117.134.71.39",
-      "status": "verified"
+      "status": "verified",
+      "impact": "移动 DM 远程管理通道断掉"
     },
     {
       "domain": "b.fxltsbl.com",
@@ -45,7 +47,8 @@
       ],
       "note": "备用上报",
       "verified": "2026-12-03 dig A -> 117.134.71.39",
-      "status": "verified"
+      "status": "verified",
+      "impact": "移动 DM 备用通道断掉"
     },
     {
       "domain": "m.fxltsbl.com",
@@ -60,7 +63,8 @@
       ],
       "note": "LwM2M / CoAP 5683 备用管理",
       "verified": "2026-12-03 dig A -> 117.134.71.81",
-      "status": "verified"
+      "status": "verified",
+      "impact": "移动 DM CoAP 管理通道断掉"
     },
     {
       "domain": "auc.fxltsbl.com",
@@ -75,7 +79,8 @@
       ],
       "note": "SIM 实名认证上传",
       "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-      "status": "verified"
+      "status": "verified",
+      "impact": "移动 DM 实名拍照上传不可用"
     },
     {
       "domain": "zzhc.vnet.cn",
@@ -90,7 +95,8 @@
       ],
       "note": "HTTPS 443，注册设备信息",
       "verified": "2026-12-03 dig A -> 114.80.36.185",
-      "status": "verified"
+      "status": "verified",
+      "impact": "电信终端自动注册停用"
     },
     {
       "domain": "typdm.tydevice.com",
@@ -105,7 +111,8 @@
       ],
       "note": "HTTP 80 明文 JSON",
       "verified": "2026-12-03 dig A -> 106.120.143.227",
-      "status": "verified"
+      "status": "verified",
+      "impact": "电信终端自动注册停用"
     },
     {
       "domain": "tracking.miui.com",
@@ -327,7 +334,8 @@
       ],
       "note": "可能导致部分云控特性失效，不影响开机与更新",
       "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-      "status": "verified"
+      "status": "verified",
+      "impact": "部分云控特性失效，不影响开机与系统更新"
     },
     {
       "domain": "event-log.cnbj1.mi-fds.com",
@@ -514,7 +522,8 @@
       ],
       "note": "t1/t5.a.market 子域随之覆盖；不影响 api.installer.xiaomi.com",
       "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-      "status": "verified"
+      "status": "verified",
+      "impact": "安装器推荐位不加载，安装功能正常"
     },
     {
       "domain": "pandora.xiaomi.com",
@@ -578,7 +587,8 @@
       ],
       "note": "可能影响信息流内容加载",
       "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-      "status": "verified"
+      "status": "verified",
+      "impact": "信息流可能加载失败"
     },
     {
       "domain": "sec.miui.com",
@@ -595,7 +605,8 @@
       ],
       "note": "含 virus-engine / flash；云查杀会不可用，本地扫描保留",
       "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-      "status": "verified"
+      "status": "verified",
+      "impact": "云查杀不可用，本地扫描保留；安全中心上报停止"
     },
     {
       "domain": "fraud-detection.engine.miui.com",
@@ -610,7 +621,8 @@
       ],
       "note": "上报型反诈",
       "verified": "2026-12-03 dig A -> matrix-pub-c3-c4.alb.xiaomi.com.",
-      "status": "verified"
+      "status": "verified",
+      "impact": "NFC 反诈配置与举报不可用"
     },
     {
       "domain": "detection-aigc.engine.miui.com",
@@ -625,7 +637,8 @@
       ],
       "note": "每段 3 秒 clip.mp4 上传",
       "verified": "2026-12-03 dig A -> extranet-alllines-pub-c3-c4.alb.xiaomi.com.",
-      "status": "verified"
+      "status": "verified",
+      "impact": "AI 通话反诈检测失效"
     },
     {
       "domain": "update.miui.com",

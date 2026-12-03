@@ -21,12 +21,18 @@ object FunctionalImpacts {
 
     fun collect(blocklist: Blocklist): List<String> {
         val impacts = LinkedHashSet<String>()
+        val domainsWithServerImpact = HashSet<String>()
         blocklist.entries.forEach { entry ->
             val text = entry.impact?.trim().orEmpty()
-            if (text.isNotEmpty()) impacts += text
+            if (text.isNotEmpty()) {
+                impacts += text
+                // 后缀条目的 domain 形如 ".mi-fds.com"，比较时去掉前导点
+                domainsWithServerImpact += entry.domain.removePrefix(".")
+            }
         }
         FALLBACK.forEach { (domain, text) ->
-            if (blocklist.isBlocked(domain)) impacts += text
+            // 线上已给该域名写了 impact 时，内置兜底让位，避免同一功能出现两套文案
+            if (domain !in domainsWithServerImpact && blocklist.isBlocked(domain)) impacts += text
         }
         return impacts.toList()
     }

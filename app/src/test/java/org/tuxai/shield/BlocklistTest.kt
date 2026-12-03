@@ -144,5 +144,11 @@ class BlocklistTest {
         assertFalse(list.isBlocked("zhuti.xiaomi.com"))
         assertFalse(list.isBlocked("pay.xiaomi.com"))
         assertFalse(list.isBlocked("i.mi.com"))
+        // v3 起名单自带 impact 文案，App 不再依赖内置兜底
+        val withImpact = list.entries.count { !it.impact.isNullOrBlank() }
+        assertEquals(13, withImpact)
+        assertTrue(
+            list.entries.first { it.domain.contains("sec.miui.com") }.impact!!.contains("云查杀"),
+        )
     }
 }

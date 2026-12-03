@@ -1,6 +1,7 @@
 package org.tuxai.shield
 
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.tuxai.shield.data.Blocklist
@@ -48,5 +49,27 @@ class FunctionalImpactsTest {
         )
         val impacts = FunctionalImpacts.collect(list)
         assertTrue(impacts.contains("自定义影响说明"))
+    }
+
+    @Test
+    fun serverImpactSuppressesFallbackForSameDomain() {
+        val list = Blocklist(
+            entries = listOf(
+                BlocklistEntry(
+                    domain = ".sec.miui.com",
+                    category = "security-report",
+                    packageName = null,
+                    source = null,
+                    verified = null,
+                    impact = "线上文案：云查杀与安全中心上报停用",
+                ),
+            ),
+            allowRaw = emptySet(),
+            version = 1,
+            updatedAtMillis = 0L,
+        )
+        val impacts = FunctionalImpacts.collect(list)
+        assertTrue(impacts.contains("线上文案：云查杀与安全中心上报停用"))
+        assertEquals(1, impacts.size)
     }
 }
