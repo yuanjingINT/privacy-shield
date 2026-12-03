@@ -38,8 +38,8 @@ ALLOW = {
     "error_type", "stack", "install_id", "custom_domains",
 }
 CUSTOM_MAX = 100
-REQUIRED = {"schema", "app_version", "android_version", "protection_level",
-            "blocklist_version", "install_id"}
+# 只把"没它就没法落盘/没法限速"的字段设为必填；其余缺省即不落盘（不塞默认值）
+REQUIRED = {"schema", "install_id"}
 STR_LIMITS = {"app_version": 32, "android_version": 16, "model": 64,
               "protection_level": 16, "blocklist_version": 32,
               "error_type": 64, "install_id": 64}

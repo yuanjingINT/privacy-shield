@@ -9,22 +9,26 @@
 | POST | `/report/v1` | JSON，`Content-Type: application/json` |
 | GET | `/report/health` | 返回 `{"ok":true,"reports":N,"bytes":M,...}` |
 
-## 请求字段（白名单，多一个都拒）
+## 请求字段（白名单，多一个都拒；缺的键不落盘）
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `schema` | int | 必须为 1 |
-| `ts` | int | 客户端时间（Unix 秒） |
-| `app_version` | str ≤32 | |
-| `android_version` | str ≤16 | |
-| `model` | str ≤64 | 用户可关 |
-| `protection_level` | str ≤16 | low/medium/full |
-| `blocklist_version` | str ≤32 | |
-| `doh_ok` | bool | 最近一次 DoH 是否成功 |
-| `doh_ms` | int | 0–600000 |
-| `error_type` | str ≤64 | |
-| `stack` | str ≤8192 | 截断到 8 KB |
-| `install_id` | str 8–64 | 随机 ID，可重置 |
+只有**两个必填字段**。其余都是可选：缺省就不写进落盘文件，不塞默认值——这样第三方工具和老客户端都不会
+因为少带字段被挡在门外。
+
+| 字段 | 必填 | 类型 | 说明 |
+|---|---|---|---|
+| `schema` | ✅ | int | 必须为 1 |
+| `install_id` | ✅ | str 8–64 | 随机 ID，可重置；限速按它算 |
+| `custom_domains` | | str[] | ≤100 条，逐条校验域名语法，任何一条不合法整包 400；服务端会小写、去尾点、去重 |
+| `ts` | | int | 客户端时间（Unix 秒） |
+| `app_version` | | str ≤32 | |
+| `android_version` | | str ≤16 | |
+| `model` | | str ≤64 | |
+| `protection_level` | | str ≤16 | low/medium/full |
+| `blocklist_version` | | str ≤32 | |
+| `doh_ok` | | bool | 最近一次 DoH 是否成功 |
+| `doh_ms` | | int | 0–600000 |
+| `error_type` | | str ≤64 | |
+| `stack` | | str ≤8192 | 截断到 8 KB |
 
 **不接收**：查询域名、IP、任何用户内容。出现未知字段直接 400。
 
