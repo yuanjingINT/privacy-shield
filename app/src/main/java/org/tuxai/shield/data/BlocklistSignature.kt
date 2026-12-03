@@ -19,11 +19,35 @@ import net.i2p.crypto.eddsa.spec.EdDSAPublicKeySpec
  * 2. minisign 风格：第二行 base64（74 字节 = 算法 2 + key id 8 + 签名 64），取末尾 64 字节。
  */
 object BlocklistSignature {
-    private const val PUBLIC_KEY_ASSET = "blocklist-public.key"
+    private const val PUBLIC_KEYS_ASSET = "blocklist-public.keys"
+    private const val LEGACY_PUBLIC_KEY_ASSET = "blocklist-public.key"
 
-    fun loadPublicKey(context: Context): ByteArray? = runCatching {
-        context.assets.open(PUBLIC_KEY_ASSET).bufferedReader().use { it.readText() }
-    }.getOrNull()?.let(::decodeKey)
+    /**
+     * 读取可接受公钥集合：每行一把 base64，`#` 开头为注释。
+     * 没有任何可用公钥时返回空列表（调用方必须 fail-closed）。
+     */
+    fun loadPublicKeys(context: Context): List<ByteArray> {
+        val keys = LinkedHashMap<String, ByteArray>()
+        runCatching {
+            context.assets.open(PUBLIC_KEYS_ASSET).bufferedReader().use { it.readText() }
+        }.getOrNull()?.let { text ->
+            decodeKeys(text).forEach { keys[it.toHex()] = it }
+        }
+        if (keys.isEmpty()) {
+            // 兼容旧版单文件
+            runCatching {
+                context.assets.open(LEGACY_PUBLIC_KEY_ASSET).bufferedReader().use { it.readText() }
+            }.getOrNull()?.let(::decodeKey)?.let { keys[it.toHex()] = it }
+        }
+        return keys.values.toList()
+    }
+
+    fun decodeKeys(text: String): List<ByteArray> = text.lineSequence()
+        .map(String::trim)
+        .filter { it.isNotEmpty() && !it.startsWith("#") }
+        .mapNotNull(::decodeKey)
+        .distinctBy { it.toHex() }
+        .toList()
 
     fun decodeKey(text: String): ByteArray? = try {
         val decoded = Base64.getDecoder().decode(squash(text))
@@ -62,6 +86,12 @@ object BlocklistSignature {
             engine.verify(signature)
         }.getOrDefault(false)
     }
+
+    /** 公钥集合：任何一把验过即接受，用于 key 轮换过渡。 */
+    fun verify(data: ByteArray, signatureText: String, publicKeys: List<ByteArray>): Boolean =
+        publicKeys.any { verify(data, signatureText, it) }
+
+    private fun ByteArray.toHex(): String = joinToString("") { byte -> "%02x".format(byte) }
 
     private fun decodeSignature(raw: String): ByteArray? = try {
         val decoded = Base64.getDecoder().decode(raw)

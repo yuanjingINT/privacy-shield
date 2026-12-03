@@ -63,14 +63,15 @@ dist/                 预览版 APK 与 torrent
 
 ## 名单签名（信任模型）
 
-App 内置 ed25519 公钥（`assets/blocklist-public.key`，base64 32 字节）。服务端用私钥对 `list.json` 的**原始字节**签名，发布 `list.json.sig`（base64 编码的 64 字节签名）。App 拉名单时同时取签名，校验通过才替换；失败则拒用并保留旧名单。
+App 内置 ed25519 公钥集合（`assets/blocklist-public.keys`，每行 base64 32 字节，`#` 注释）。服务端用私钥对 `list.json` 的**原始字节**签名，发布 `list.json.sig`（base64 编码的 64 字节签名）。App 拉名单时同时取签名，校验通过才替换；失败则拒用并保留旧名单。
 
 - 目的：kr22 被拿下后，攻击者没有私钥就无法让 App 接受被篡改的名单（例如把隐私域名放行）。
 - 私钥只存在于发布机，不进仓库、不进 App。
 - 也兼容 minisign 的 74 字节格式（取末尾 64 字节），方便运维用现成工具。
-- 公钥轮换：需要发布新版 App 内置新公钥，旧版会继续拒用新签名（符合预期）。
+- 公钥集合：任何一把验过即接受，用于 key 轮换过渡；旧版单文件 `blocklist-public.key` 仍兼容。
+- 轮换顺序（固定）：① 发一版 App 内置「老 key + 新 key」，服务端仍用老 key；② 观察一两个版本后服务端改用新 key；③ 再发一版只留新 key 的 App。**只换服务端会让旧客户端验签失败、名单冻结**。
 
-当前状态：公钥已内置（`assets/blocklist-public.key`，key id `f8d2aed9aa649858`），线上 `list.json` 与 `.sig` 端到端验签通过；签名失败时仍 fail-closed 保留旧名单。
+当前状态：集合里只有老 key（id `f8d2aed9aa649858`），线上 `list.json` 与 `.sig` 端到端验签通过；签名失败时仍 fail-closed 保留旧名单。
 
 ## 测试
 

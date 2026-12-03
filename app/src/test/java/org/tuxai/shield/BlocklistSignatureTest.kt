@@ -9,6 +9,7 @@ import net.i2p.crypto.eddsa.spec.EdDSANamedCurveTable
 import net.i2p.crypto.eddsa.spec.EdDSAPrivateKeySpec
 import net.i2p.crypto.eddsa.spec.EdDSAPublicKeySpec
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -61,5 +62,35 @@ class BlocklistSignatureTest {
         assertNotNull(decoded)
         assertTrue(decoded!!.contentEquals(publicKey.abyte))
         assertFalse(BlocklistSignature.verify(ByteArray(0), "AAAA", decoded))
+    }
+
+    @Test
+    fun acceptsSignatureFromAnyKeyInSet() {
+        val otherSeed = ByteArray(32) { index -> (index + 99).toByte() }
+        val otherKey = EdDSAPrivateKey(EdDSAPrivateKeySpec(otherSeed, spec))
+        val otherPublic = EdDSAPublicKey(EdDSAPublicKeySpec(otherKey.abyte, spec))
+        val data = "rotation test".toByteArray()
+        val engine = EdDSAEngine(MessageDigest.getInstance(spec.hashAlgorithm))
+        engine.initSign(otherKey)
+        engine.update(data)
+        val signature = Base64.getEncoder().encodeToString(engine.sign())
+
+        assertFalse("只认老 key 时应失败", BlocklistSignature.verify(data, signature, listOf(publicKey.abyte)))
+        assertTrue(
+            "集合内含新 key 时应通过",
+            BlocklistSignature.verify(data, signature, listOf(publicKey.abyte, otherPublic.abyte)),
+        )
+    }
+
+    @Test
+    fun decodesMultiKeyFileWithComments() {
+        val text = """
+            # comment
+            ${Base64.getEncoder().encodeToString(publicKey.abyte)}
+
+            ${Base64.getEncoder().encodeToString(publicKey.abyte)}
+        """.trimIndent()
+        val keys = BlocklistSignature.decodeKeys(text)
+        assertEquals(1, keys.size)
     }
 }

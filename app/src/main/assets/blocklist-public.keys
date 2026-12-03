@@ -1,0 +1,3 @@
+# 名单签名公钥（base64，一行一把）
+# 任何一把能验过签名即接受；轮换时先发新版 App 再换服务端 key
+uzCAQQwQF7Np1pcxktv/8Nm7NkEKtqGR2wvWYTWmiz4=

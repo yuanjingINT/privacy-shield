@@ -72,8 +72,10 @@ class BlocklistRepository(
         if (!url.startsWith("https://", ignoreCase = true)) {
             return@withContext RefreshOutcome.Failed("只接受 https 名单地址")
         }
-        val publicKey = BlocklistSignature.loadPublicKey(appContext)
-            ?: return@withContext RefreshOutcome.Failed("未内置名单签名公钥，暂用内置/缓存名单")
+        val publicKeys = BlocklistSignature.loadPublicKeys(appContext)
+        if (publicKeys.isEmpty()) {
+            return@withContext RefreshOutcome.Failed("未内置名单签名公钥，暂用内置/缓存名单")
+        }
         val bodyBytes = try {
             fetchBytes(url)
         } catch (error: Exception) {
@@ -84,7 +86,7 @@ class BlocklistRepository(
         } catch (error: Exception) {
             return@withContext RefreshOutcome.Failed("签名文件不可用：${error.message ?: "请求失败"}")
         }
-        if (!BlocklistSignature.verify(bodyBytes, signature, publicKey)) {
+        if (!BlocklistSignature.verify(bodyBytes, signature, publicKeys)) {
             return@withContext RefreshOutcome.Failed("名单签名校验失败，已保留旧名单")
         }
         val body = bodyBytes.toString(Charsets.UTF_8)
