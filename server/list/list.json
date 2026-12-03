@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "version": "2026.12.04-11",
- "updated": "2026-12-04T02:32:19+08:00",
+ "version": "2026.12.04-12",
+ "updated": "2026-12-04T02:37:49+08:00",
  "next_review": "2026-12-11",
  "source_license": "CC BY 4.0 (acxun) / GPL-3.0 (smokedzn 列表) / Hagezi 自有许可",
  "notes": [
@@ -2041,6 +2041,132 @@
    "impact": "B 站广告投放与观看行为上报中断；视频播放、弹幕、图片、登录不受影响，但推荐与观看记录可能变差",
    "vendor": "bilibili",
    "harm": "B 站广告曝光统计：广告曝光（impression）统计上报。"
+  },
+  {
+   "domain": "mobads.baidu.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "beacon",
+   "label": "百度广告 SDK",
+   "component": "",
+   "source": "kr22 解析日志 + 域名用途，68 次查询",
+   "sources": [
+    "kr22 解析日志 + 域名用途，68 次查询"
+   ],
+   "note": "百度移动广告（mobads）SDK 上报",
+   "verified": "2026-12-04 kr22 解析日志 68 次 + dig A -> 121.228.183.7",
+   "status": "verified",
+   "impact": "百度广告 SDK 上报中断",
+   "vendor": "baidu",
+   "harm": "百度广告 SDK：百度移动广告（mobads）SDK 上报。"
+  },
+  {
+   "domain": "appsflyersdk.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "beacon",
+   "label": "AppsFlyer 归因",
+   "component": "",
+   "source": "kr22 解析日志 + 域名用途，25 次查询",
+   "sources": [
+    "kr22 解析日志 + 域名用途，25 次查询"
+   ],
+   "note": "AppsFlyer 广告归因与安装追踪整族（含 dcj2gr.skadsdkless.appsflyersdk.com，25 次）",
+   "verified": "2026-12-04 kr22 解析日志 25 次 + dig A -> 3.173.197.102",
+   "status": "verified",
+   "impact": "AppsFlyer 归因中断，广告追踪失效",
+   "vendor": "appsflyer",
+   "harm": "AppsFlyer 归因：AppsFlyer 广告归因与安装追踪整族（含 dcj2gr.skadsdkless.appsflyersdk.com，25 次）。"
+  },
+  {
+   "domain": "iadsdk.apple.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "beacon",
+   "label": "Apple 广告 SDK",
+   "component": "",
+   "source": "kr22 解析日志 + 域名用途，14 次查询",
+   "sources": [
+    "kr22 解析日志 + 域名用途，14 次查询"
+   ],
+   "note": "Apple 广告（AdAttributionKit 一类）归因上报（另有 cf.iadsdk.apple.com 2 次）",
+   "verified": "2026-12-04 kr22 解析日志 14 次 + dig A -> 180.97.241.195",
+   "status": "verified",
+   "impact": "Apple 广告归因中断",
+   "vendor": "apple",
+   "harm": "Apple 广告 SDK：Apple 广告（AdAttributionKit 一类）归因上报（另有 cf.iadsdk.apple.com 2 次）。"
+  },
+  {
+   "domain": "beacons.gcp.gvt2.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "beacon",
+   "label": "Chrome 使用统计",
+   "component": "",
+   "source": "kr22 解析日志 + 域名用途，31 次查询",
+   "sources": [
+    "kr22 解析日志 + 域名用途，31 次查询"
+   ],
+   "note": "Chrome 使用统计与实验上报（GCP 入口）",
+   "verified": "2026-12-04 kr22 解析日志 31 次 + dig A -> 180.163.150.162",
+   "status": "verified",
+   "impact": "Chrome 使用统计中断",
+   "vendor": "google",
+   "harm": "Chrome 使用统计：Chrome 使用统计与实验上报（GCP 入口）。"
+  },
+  {
+   "domain": "beacons.gvt2.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "beacon",
+   "label": "Chrome 使用统计",
+   "component": "",
+   "source": "kr22 解析日志 + 域名用途，23 次查询",
+   "sources": [
+    "kr22 解析日志 + 域名用途，23 次查询"
+   ],
+   "note": "Chrome 使用统计上报",
+   "verified": "2026-12-04 kr22 解析日志 23 次 + dig A -> 180.163.150.34",
+   "status": "verified",
+   "impact": "Chrome 使用统计中断",
+   "vendor": "google",
+   "harm": "Chrome 使用统计：Chrome 使用统计上报。"
+  },
+  {
+   "domain": "beacons2.gvt2.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "beacon",
+   "label": "Chrome 使用统计",
+   "component": "",
+   "source": "kr22 解析日志 + 域名用途，23 次查询",
+   "sources": [
+    "kr22 解析日志 + 域名用途，23 次查询"
+   ],
+   "note": "Chrome 使用统计上报（第二节点）",
+   "verified": "2026-12-04 kr22 解析日志 23 次 + dig A -> 180.163.151.162",
+   "status": "verified",
+   "impact": "Chrome 使用统计中断",
+   "vendor": "google",
+   "harm": "Chrome 使用统计：Chrome 使用统计上报（第二节点）。"
+  },
+  {
+   "domain": "collector.github.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "beacon",
+   "label": "GitHub 遥测",
+   "component": "",
+   "source": "kr22 解析日志 + 域名用途，50 次查询",
+   "sources": [
+    "kr22 解析日志 + 域名用途，50 次查询"
+   ],
+   "note": "GitHub 客户端/页面的遥测上报",
+   "verified": "2026-12-04 kr22 解析日志 50 次 + dig A -> 140.82.114.21",
+   "status": "verified",
+   "impact": "GitHub 遥测中断",
+   "vendor": "github",
+   "harm": "GitHub 遥测：GitHub 客户端/页面的遥测上报。"
   }
  ]
 }
