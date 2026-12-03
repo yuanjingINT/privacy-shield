@@ -47,7 +47,7 @@ App 在 Android 12+ 会跟随系统取色；宣传片请用下面这套深色绿
 | 文件 | 内容 |
 | --- | --- |
 | `docs/screenshots/shot_home_off.png` | 首页关闭态（未防护 + 三档卡） |
-| `docs/screenshots/shot_home_on.png` | 中级档运行中 + 「这档会关掉什么」13 条 |
+| `docs/screenshots/shot_home_on.png` | 中级档运行中 + 「这档会关掉什么」15 条 |
 | `docs/screenshots/shot_settings.png` | 设置页（档位、DoH 端点、名单、连接自检） |
 | `docs/screenshots/shot_diagnostics.png` | 诊断与上报页（默认关闭） |
 | `docs/screenshots/shot_privacy.png` | 隐私协议 MD3 排版 |
@@ -64,5 +64,5 @@ App 在 Android 12+ 会跟随系统取色；宣传片请用下面这套深色绿
 - 状态：`防护未开启` / `中级防护运行中`
 - 按钮：`未防护` / `已防护`
 - 卡片标题：`这档会关掉什么`
-- 名单：`名单 40 个域名`
+- 名单：`名单 75 个域名`
 - 收尾：`隐私防护` · `开源 · MIT` · `更多系统即将支持`
