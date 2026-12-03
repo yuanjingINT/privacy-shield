@@ -47,7 +47,7 @@ PATH=$HOME/.local/bin:$PATH \
 3. 解析 `.torrent` 的 info 字典原始切片算 `sha1`，得 `infohash`（不重新 bencode，避免字节顺序变）。
 4. 生成 `latest.json`（固定字段顺序，末尾换行）。
 5. `minisign -S -l` 签名，复制成 `.minisig` 与 `.sig`，再 `-V -l` 验签。
-6. 给了 `--upload-root` 就 scp 到 kr22 的 `/opt/privacy-shield/`（APK 与 torrent 落到 `apk/`），权限 644。
+6. 给了 `--upload-root` 就 scp 到 服务器 的 `/opt/privacy-shield/`（APK 与 torrent 落到 `apk/`），权限 644。
 
 ## 发布后自检
 
@@ -62,7 +62,7 @@ sha256sum /tmp/latest-apk  # 与 apk_sha256 比对
 ## 回滚
 
 清单是静态文件：把上一版 `latest.json` + `.minisig` + `.sig` 一起换回即可（三个必须同版本，否则验签失败 → 客户端当作没有更新，不会中毒）。
-kr22 上保留 `<file>.bak-<epoch>` 的旧清单。
+服务器 上保留 `<file>.bak-<epoch>` 的旧清单。
 
 ## 为什么不在 App 内做 P2P
 

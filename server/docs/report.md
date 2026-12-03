@@ -85,7 +85,7 @@ install -m 644 privacy-report.service /etc/systemd/system/
 systemctl daemon-reload && systemctl enable --now privacy-report
 ```
 
-注意：`127.0.0.1:8099` 在 kr22 上已被 `.miyu` 注册服务占用，请用 8098（或先 `ss -lnt` 确认空闲）。
+注意：`127.0.0.1:8099` 在服务器（kr22，210.126.235.233）上已被 `.miyu` 注册服务占用，请用 8098（或先 `ss -lnt` 确认空闲）。
 
 ## 验证
 

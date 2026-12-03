@@ -2,15 +2,15 @@
 
 ## 威胁
 
-App 只靠 HTTPS 拉 `list.json` 时，信任的其实是"kr22 这台机器"。
-一旦 kr22 被拿下（它同时跑着邮件、Matrix、论坛），攻击者可以换掉名单，
+App 只靠 HTTPS 拉 `list.json` 时，信任的其实是"服务器（kr22，210.126.235.233）这台机器"。
+一旦 服务器 被拿下（它同时跑着邮件、Matrix、论坛），攻击者可以换掉名单，
 把 `*.qq.com`、银行、相册之类的域名标成 `allow`，用户界面照旧显示"防护中"。
 
 ## 对策
 
 - 名单用 **Ed25519** 签名，App 内置公钥，拿到 `list.json` 和签名后先验签。
 - 验签失败：拒用新名单，保留本地旧快照，并在界面提示。
-- 私钥**不在 kr22 上**，只存在于维护者离线机器（600 权限）；服务器被拿下最多影响可用性，不能伪造名单。
+- 私钥**不在 服务器 上**，只存在于维护者离线机器（600 权限）；服务器被拿下最多影响可用性，不能伪造名单。
 
 ## 签名格式（minisign legacy / "Ed"）
 
@@ -71,7 +71,7 @@ RWT40q7ZqmSYWLswgEEMEBezadaXMZLb//DZuzZBCrahkdsL1mE1pos+
 | 异地副本 | GitHub 私有仓库 `yuanjingINT/privacy-shield-key-backup` |
 | 本机副本 | `~/backups/privacy-shield/`（600） |
 
-- 口令单独保管在管理员的密码管理器里，**不在任何仓库、不在 kr22、不写进本文档**。
+- 口令单独保管在管理员的密码管理器里，**不在任何仓库、不在 服务器、不写进本文档**。
 - 恢复：`gpg -d privacy-shield-signing-key-20261204.tar.gz.gpg | tar xz`，
   把 `list.key` 放回 `~/.config/privacy-shield/`（600），再用
   `minisign -V -l -p list.pub -m server/list/list.json` 验证。

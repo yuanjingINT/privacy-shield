@@ -42,7 +42,7 @@ nginx 里全部指向 `live/` 下的路径，所以切换只换链接、不动�
 
 ```bash
 # 切回上一版（目录都还在）
-ssh kr22 'ln -sfn /opt/privacy-shield/versions/list/2026.12.04-4 /opt/privacy-shield/live/.list.new \
+ssh 服务器 'ln -sfn /opt/privacy-shield/versions/list/2026.12.04-4 /opt/privacy-shield/live/.list.new \
         && mv -T /opt/privacy-shield/live/.list.new /opt/privacy-shield/live/list'
 ```
 
