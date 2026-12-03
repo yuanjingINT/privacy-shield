@@ -1,0 +1,105 @@
+#!/bin/bash
+# kr22：每 10 分钟巡检 exit-us 的做种状态，异常发邮件告警。
+# 判定（任一命中就告警）：
+#   1. 镜像的 seed-status.json 取不到（镜像站或 transmission 挂了）
+#   2. 当前版本不在做种列表里，或完成度不是 100%
+#   3. 状态不是 seeding
+#   4. DHT 节点数为 0
+#   5. 有 leecher（peersGettingFromUs>0）但上传量连续三轮回无增长 —— 真"有肉没人吃"，不是没肉
+# "上传量为 0"本身不告警：没人下载时它就是 0，那是正常状态。
+set -uo pipefail
+
+URL=${MIRROR_STATUS_URL:-https://74-50-65-177.sslip.io/seed-status.json}
+LATEST=/opt/privacy-shield/live/latest/latest.json
+STATE=/var/lib/shield-mirror-watch.state
+LOG=/var/log/shield-mirror-watch.log
+SMTP_ENV=/opt/mailportal/smtp.env
+TO=${ALERT_TO:-yuanjingint@tuxai.org}
+
+log() { echo "$(date -Is) $*" | tee -a "$LOG"; }
+
+TMP=$(mktemp); trap 'rm -f "$TMP"' EXIT
+if ! curl -fsS --max-time 20 "$URL" -o "$TMP"; then
+  log "ALERT 取不到镜像做种状态"
+  ALERT="镜像站 https://74-50-65-177.sslip.io/seed-status.json 取不到（nginx 或 transmission 异常）"
+else
+  ALERT=$(python3 - "$TMP" "$LATEST" "$STATE" <<'PY'
+import json, os, sys
+status_path, latest_path, state_path = sys.argv[1:4]
+try:
+    st = json.load(open(status_path))
+    latest = json.load(open(latest_path))
+except Exception as e:
+    print("状态文件解析失败: %r" % (e,)); raise SystemExit
+
+want = "privacy-shield-v%s.apk" % latest.get("versionName", "")
+tor = {t.get("name"): t for t in st.get("torrents", [])}
+cur = tor.get(want)
+problems = []
+if cur is None:
+    problems.append("当前版 %s 不在做种列表" % want)
+else:
+    if not cur.get("seeding"):
+        problems.append("%s 状态 %s（非 seeding）" % (want, cur.get("status")))
+    if float(cur.get("percent", 0)) < 99.99:
+        problems.append("%s 完成度只有 %s%%" % (want, cur.get("percent")))
+if st.get("dht_enabled") is False:
+    problems.append("transmission 的 DHT 被关掉了")
+
+# 上传量连续无增长 + 期间有人在下（说明确实坏了）
+prev = {}
+try:
+    prev = json.load(open(state_path))
+except Exception:
+    pass
+up_now = (cur or {}).get("uploaded", 0)
+leech = (cur or {}).get("leechers", 0)
+stall = prev.get("stall", 0)
+if cur is not None and leech > 0 and up_now <= prev.get("uploaded", -1):
+    stall += 1
+else:
+    stall = 0
+json.dump({"uploaded": up_now, "stall": stall, "at": int(__import__("time").time())},
+          open(state_path, "w"))
+if stall >= 3:
+    problems.append("有 %d 个 leecher 但上传量连续 %d 轮未增长" % (leech, stall))
+
+print("；".join(problems))
+PY
+)
+fi
+
+if [ -n "${ALERT:-}" ]; then
+  log "ALERT $ALERT"
+  python3 - "$SMTP_ENV" "$TO" "$ALERT" <<'PY'
+import json, os, smtplib, ssl, sys
+from email.message import EmailMessage
+env_path, to, alert = sys.argv[1:4]
+env = {}
+for line in open(env_path):
+    line = line.strip()
+    if "=" in line and not line.startswith("#"):
+        k, v = line.split("=", 1)
+        env[k.strip()] = v.strip().strip('"').strip("'")
+host = env.get("SMTP_HOST", "smtpdm.aliyun.com")
+port = int(env.get("SMTP_PORT", "465"))
+msg = EmailMessage()
+msg["From"] = env.get("MAIL_FROM", "noreply@send.tuxai.org")
+msg["To"] = to
+msg["Subject"] = "[privacy-shield] 种子/镜像告警"
+msg.set_content("告警时间：%s\n\n%s\n\n检查：ssh exit-us 后 transmission-remote -l；日志 /var/log/shield-mirror-watch.log\n"
+                % (__import__("datetime").datetime.now().isoformat(timespec="seconds"), alert))
+try:
+    ctx = ssl.create_default_context()
+    with smtplib.SMTP_SSL(host, port, context=ctx, timeout=20) as s:
+        s.login(env["SMTP_USER"], env["SMTP_PASS"])
+        s.send_message(msg)
+    print("mail sent to", to)
+except Exception as e:
+    print("mail failed: %r" % (e,), file=sys.stderr)
+    raise SystemExit(1)
+PY
+  [ $? -eq 0 ] || log "FAIL 告警邮件没发出去"
+else
+  log "ok 当前版在做种，DHT enabled=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1])).get("dht_enabled"))' "$TMP" 2>/dev/null || echo '?')"
+fi

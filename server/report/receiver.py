@@ -35,14 +35,18 @@ MAX_KEYS = 20000
 ALLOW = {
     "schema", "ts", "app_version", "android_version", "model",
     "protection_level", "blocklist_version", "doh_ok", "doh_ms",
-    "error_type", "stack", "install_id",
+    "error_type", "stack", "install_id", "custom_domains",
 }
+CUSTOM_MAX = 100
 REQUIRED = {"schema", "app_version", "android_version", "protection_level",
             "blocklist_version", "install_id"}
 STR_LIMITS = {"app_version": 32, "android_version": 16, "model": 64,
               "protection_level": 16, "blocklist_version": 32,
               "error_type": 64, "install_id": 64}
 RE_ID = re.compile(r"^[A-Za-z0-9_.-]{8,64}$")
+# 自定义屏蔽域名：只收域名本身，逐条校验；任何一条不合法整包 400
+RE_LABEL = re.compile(r"^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$")
+RE_TLD = re.compile(r"^[a-z]{2,63}$")
 RE_CTRL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 
 _lock = threading.Lock()
@@ -153,6 +157,30 @@ def validate(payload):
         if not isinstance(payload["doh_ms"], int) or not (0 <= payload["doh_ms"] <= 600000):
             raise ValueError("doh_ms")
         out["doh_ms"] = payload["doh_ms"]
+    cd = payload.get("custom_domains")
+    if cd is not None:
+        if not isinstance(cd, list):
+            raise ValueError("custom_domains")
+        if len(cd) > CUSTOM_MAX:
+            raise ValueError("custom_domains too many")
+        seen = []
+        for item in cd:
+            if not isinstance(item, str):
+                raise ValueError("custom_domains item")
+            d = item.strip().rstrip(".").lower()
+            if not d or len(d) > 253:
+                raise ValueError("custom_domains item")
+            labels = d.split(".")
+            if len(labels) < 2:
+                raise ValueError("custom_domains item")
+            if not RE_TLD.match(labels[-1]):
+                raise ValueError("custom_domains item")
+            for lb in labels:
+                if not RE_LABEL.match(lb):
+                    raise ValueError("custom_domains item")
+            if d not in seen:
+                seen.append(d)
+        out["custom_domains"] = seen
     if "stack" in payload:
         st = payload["stack"]
         if not isinstance(st, str):
