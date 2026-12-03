@@ -15,7 +15,7 @@ Repo: https://github.com/yuanjingINT/privacy-shield
 Builds:
   - versionName: 0.1.14
     versionCode: 15
-    commit: __COMMIT__
+    commit: 96c7dc6
     gradle:
       - yes
 
