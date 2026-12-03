@@ -4,8 +4,8 @@
 
 ## 装哪个
 
-- 首选：<https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.14.apk>（服务器直链，发布后生效）
-- 种子：发布后填 infohash（exit-us 做种）
+- 种子（主通道）：`magnet:?xt=urn:btih:20d32cc110c8d6d9ced2ce7c8a09061ee630b795&dn=privacy-shield-v0.1.14.apk`
+- 直链（备用）：<https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.14.apk>
 - 备用：本页 Release 附件
 
 | 文件 | 大小 | sha256 |
@@ -13,6 +13,7 @@
 | `privacy-shield-v0.1.14.apk` | 3,017,627 B | `4fe4074989b0816e01d3690a7f78136c160e981877060029f449c8fe9ce0f896` |
 
 - versionCode 15，minSdk 30（Android 11+）。
+- 种子文件（643 B，12 片，sha256 `6eba458a…`）：<https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.14.torrent>；无 tracker，webseed 指向服务器直链；exit-us 做种中。
 - 与 0.1.13 同一把签名证书（`474f32c9…`），可直接覆盖升级。
 
 ## 新东西

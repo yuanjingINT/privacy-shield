@@ -11,9 +11,9 @@
 ## 怎么装（三步）
 
 1. **下载（主通道是种子）**：
-   - **磁力**：`magnet:?xt=urn:btih:8855265e8fbb4060be5780a619fe14691363e8a6&dn=privacy-shield-v0.1.13.apk`
+   - **磁力**：`magnet:?xt=urn:btih:20d32cc110c8d6d9ced2ce7c8a09061ee630b795&dn=privacy-shield-v0.1.14.apk`
      用任意 BT 客户端打开即可；做种机在境外，服务器的域名被墙也不影响下载。种子文件里还写了建议搭配的 DoH。**用 BT 会把你的 IP 暴露给 peer，介意就改用下面的直链。**
-   - **直链（备用）**：[服务器](https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.13.apk)（2.9 MB，最快最稳，但域名被墙时打不开）；海外可用 [GitHub Release](https://github.com/yuanjingINT/privacy-shield/releases/tag/v0.1.13-preview)（资产下载在部分网络会中途断开，失败就换回直链或种子）。
+   - **直链（备用）**：[服务器](https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.14.apk)（3.0 MB，最快最稳，但域名被墙时打不开）；海外可用 [GitHub Release](https://github.com/yuanjingINT/privacy-shield/releases/tag/v0.1.14-preview)（资产下载在部分网络会中途断开，失败就换回直链或种子）。
 2. **安装**：点开 APK，允许「安装未知来源应用」。
 3. **打开**：点中间的大按钮 → 选 **中级防护** → 系统弹 VPN 授权时点允许。
 
