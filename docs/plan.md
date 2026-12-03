@@ -171,6 +171,9 @@ Android 11+ 的「无线调试」分两个端口：配对端口（随机）与�
 
 清单不再写死通用命令，而是 `assets/adb-targets.json` 按机型/版本分组：
 
+- 前置门控：`Build.MANUFACTURER` 不是 Xiaomi / Redmi / POCO 时，整页显示「本页不适用」，不渲染任何包名或命令。
+- 区域拆分：国内版（`region: cn`）与国际版（`region: global`）分组独立；国际版包名尚未核对时整组不展示，避免拿国内包名停错组件。`ro.miui.region` 读不到时只显示 `region: all` 的通用安全子集。
+- 版本回落：读不到 `ro.miui.ui.version.name` / `ro.mi.os.version.name` 时判为「版本未识别」，只显示通用安全子集，待核分组不出现。
 - 只有 `status=verified` 且 `safe_for_unknown=true` 的条目会生成命令，当前只有系统遥测 `com.miui.misightservice`。
 - 运营商 DM、设备注册、AI 反诈等分组标 `needs-review` / `unsafe-default-off`，只展示包名与风险，**不生成停用命令**，直到按机型/版本核对完。
 - 未知机型只展示「通用安全子集」，避免给用户一套可能让系统异常的操作。

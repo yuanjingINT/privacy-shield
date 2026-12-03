@@ -1,6 +1,5 @@
 package org.tuxai.shield.ui
 
-import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,16 +28,29 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import org.tuxai.shield.adb.AdbEntry
+import org.tuxai.shield.adb.AdbGroup
 import org.tuxai.shield.adb.AdbTargets
+import org.tuxai.shield.adb.DeviceProfile
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdbScreen(onBack: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val context = LocalContext.current
+    val profile = remember { DeviceProfile.read() }
     val groups = remember { AdbTargets.load(context) }
-    val safe = remember(groups) { AdbTargets.safeSubset(groups) }
-    val pending = remember(groups) { AdbTargets.pendingGroups(groups) }
+
+    val regionKey = profile.regionKey
+    val applicable = remember(groups, regionKey) {
+        groups.filter { group -> group.region == "all" || (regionKey != null && group.region == regionKey) }
+    }
+    val safe = remember(applicable) {
+        applicable.filter { it.verified }.flatMap { group -> group.entries.filter { it.safeForUnknown } }
+    }
+    // 版本未知或区域未知时只展示通用安全子集，待核分组不出现
+    val pending = remember(applicable, profile.versionKnown, regionKey) {
+        if (profile.versionKnown && regionKey != null) applicable.filter { !it.verified } else emptyList()
+    }
 
     Scaffold(
         topBar = {
@@ -60,6 +72,14 @@ fun AdbScreen(onBack: () -> Unit) {
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (!profile.isXiaomiBrand) {
+                InfoCard(
+                    title = "本页仅适用于小米、Redmi、POCO 设备",
+                    body = "检测到 ${profile.manufacturer} ${profile.model}。其它品牌没有这些预装组件，页面不显示任何包名或停用命令。",
+                )
+                return@Column
+            }
+
             Surface(
                 shape = RoundedCornerShape(16.dp),
                 color = colors.errorContainer,
@@ -77,7 +97,8 @@ fun AdbScreen(onBack: () -> Unit) {
             }
 
             Text(
-                "本机：${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE}",
+                "${profile.manufacturer} ${profile.model} · Android ${profile.androidRelease} · " +
+                    "${profile.versionLabel} · ${profile.regionLabel}",
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant,
             )
@@ -85,6 +106,19 @@ fun AdbScreen(onBack: () -> Unit) {
             Text("App 内配对（Phase 3，尚未实现）", style = MaterialTheme.typography.titleSmall)
             Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) {
                 Text("输入配对码并停用（下个版本）")
+            }
+
+            if (!profile.versionKnown) {
+                InfoCard(
+                    title = "版本未识别",
+                    body = "未读到 MIUI / HyperOS 版本属性，只显示通用安全子集；其余分组等你确认版本后再说。",
+                )
+            }
+            if (regionKey == "global") {
+                InfoCard(
+                    title = "国际版组件包名与国内版不同",
+                    body = "国际版名单尚未核对，本页不展示对应分组，避免拿国内包名停错组件。",
+                )
             }
 
             Text("通用安全子集", style = MaterialTheme.typography.titleSmall)
@@ -98,35 +132,53 @@ fun AdbScreen(onBack: () -> Unit) {
                 Text("恢复：", style = MaterialTheme.typography.labelMedium)
                 CommandBlock(safe.map { it.packageName }, template = "adb shell cmd package install-existing %s")
             }
-            safe.forEach { entry -> TargetCard(entry) }
+            safe.forEach { entry -> TargetCard(entry.risk, entry.label, entry.packageName) }
 
             if (pending.isNotEmpty()) {
                 Text("待核分组（不提供命令）", style = MaterialTheme.typography.titleSmall)
                 Text(
-                    "以下组件的作用已确认，但按机型/版本的影响面没核过，App 不生成停用命令；" +
-                        "需要用户自行确认后再操作。",
+                    "以下组件的作用已确认，但按机型/版本的影响面没核过，App 不生成停用命令；需要自行确认后再操作。",
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
                 )
-                pending.forEach { group ->
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = colors.surfaceVariant.copy(alpha = 0.35f),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Column(Modifier.padding(14.dp)) {
-                            Text(group.label, style = MaterialTheme.typography.titleSmall)
-                            Text(group.appliesTo, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-                            group.entries.forEach { entry ->
-                                Text(
-                                    "· ${entry.packageName} — ${entry.label}（${entry.verified}）",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontFamily = FontFamily.Monospace,
-                                )
-                            }
-                        }
-                    }
-                }
+                pending.forEach { group -> PendingGroupCard(group) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun InfoCard(title: String, body: String) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = colors.surfaceVariant.copy(alpha = 0.5f),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(body, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun PendingGroupCard(group: AdbGroup) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = colors.surfaceVariant.copy(alpha = 0.35f),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(14.dp)) {
+            Text(group.label, style = MaterialTheme.typography.titleSmall)
+            Text(group.appliesTo, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            group.entries.forEach { entry ->
+                Text(
+                    "· ${entry.packageName} — ${entry.label}（${entry.verified}）",
+                    style = MaterialTheme.typography.bodySmall,
+                    fontFamily = FontFamily.Monospace,
+                )
             }
         }
     }
@@ -153,7 +205,7 @@ private fun CommandBlock(packages: List<String>, template: String = "adb shell p
 }
 
 @Composable
-private fun TargetCard(entry: AdbEntry) {
+private fun TargetCard(risk: String, label: String, packageName: String) {
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = RoundedCornerShape(12.dp),
@@ -161,9 +213,9 @@ private fun TargetCard(entry: AdbEntry) {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(14.dp)) {
-            Text(entry.label, style = MaterialTheme.typography.titleSmall)
-            Text(entry.packageName, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
-            Text(entry.risk, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            Text(label, style = MaterialTheme.typography.titleSmall)
+            Text(packageName, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
+            Text(risk, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         }
     }
 }

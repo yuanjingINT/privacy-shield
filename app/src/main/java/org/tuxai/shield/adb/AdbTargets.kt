@@ -17,6 +17,7 @@ data class AdbGroup(
     val label: String,
     val appliesTo: String,
     val status: String,
+    val region: String,
     val entries: List<AdbEntry>,
 ) {
     val verified: Boolean get() = status == "verified"
@@ -62,6 +63,7 @@ object AdbTargets {
                             label = group.optString("label", ""),
                             appliesTo = group.optString("applies_to", ""),
                             status = group.optString("status", "needs-review"),
+                            region = group.optString("region", "all"),
                             entries = parsed,
                         ),
                     )

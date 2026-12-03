@@ -8,6 +8,7 @@
       "label": "通用安全子集（未知机型也只显示这些）",
       "applies_to": "MIUI 12 – HyperOS 3，Android 11 及以上",
       "status": "verified",
+      "region": "all",
       "entries": [
         {
           "package": "com.miui.misightservice",
@@ -24,6 +25,7 @@
       "label": "运营商 DM 远程管理",
       "applies_to": "国内版 MIUI / HyperOS（联通、移动）",
       "status": "needs-review",
+      "region": "cn",
       "entries": [
         {
           "package": "com.mobiletools.systemhelper",
@@ -48,6 +50,7 @@
       "label": "设备注册",
       "applies_to": "国内版 MIUI / HyperOS（电信注册）",
       "status": "needs-review",
+      "region": "cn",
       "entries": [
         {
           "package": "com.xiaomi.registration",
@@ -64,6 +67,7 @@
       "label": "AI 通话反诈",
       "applies_to": "HyperOS 1–3（国内版）",
       "status": "unsafe-default-off",
+      "region": "cn",
       "entries": [
         {
           "package": "com.miui.guardprovider",
