@@ -5,6 +5,7 @@
 ## 装哪个
 
 - 首选：<https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.12.apk>（kr22 直链，发布后生效）
+- 种子（主通道）：`magnet:?xt=urn:btih:6aac30337b349b92468db9288dfac398bf8b9992&dn=privacy-shield-v0.1.12.apk`（infohash `6aac3033…`，exit-us 做种）
 - 备用镜像：<https://74-50-65-177.sslip.io/shield/apk/privacy-shield-v0.1.12.apk>（海外只读镜像）
 - 备用：本页 Release 附件
 
