@@ -11,3 +11,6 @@ build-log/
 *.aab
 keystore.properties
 *.jks
+
+# Kotlin 编译器日志
+.kotlin/
