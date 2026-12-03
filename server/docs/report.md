@@ -37,10 +37,25 @@
 
 ## 限制
 
-- 每 IP 每滚动小时 ≤ 5 次（接收端内存实现），超出 429，响应带 `Retry-After` 头与 `retry_after` 秒数。
+- **双键限速**（接收端内存实现，两个桶都过才落盘）：
+  - 每个 `install_id` 每滚动小时 ≤ 5 次 —— 防单机刷。
+  - 每个出口 IP 每滚动小时 ≤ 20 次 —— 防放大；给 CGNAT、家庭多设备、同办公室留余量。
+- 超出 429，响应带 `Retry-After` 头与 `retry_after` 秒数。
 - **只有校验通过的请求计数**：字段不合法返回 400，不占配额；被 429 拒绝的请求也不计数。
 - body ≤ 64 KB（nginx 与接收端双重限制），超出 413。
 - nginx 另有 `30r/m`（burst 10）的粗粒度限速挡洪水，正常客户端不会触发。
+
+> 单键「每 IP 5 次」已经证明会误伤：同一个出口（家宽 / CGNAT）后面的人互相挤占。
+> 2026-12-04 首次事故就是这么来的——运维自己的 5 次验证把同网段用户的额度打光了。
+
+## 自检端点
+
+`GET /report/health` 返回：`reports`、`bytes`、`oldest`、`build`（线上运行的 commit 短 hash）、
+`rate_keys`（内存里限速桶数量，不含任何 IP / install_id）、`limit_per_hour`、`limit_per_ip_per_hour`。
+
+排障时用 `SHIELD_LOG_RATE=1` 启动（systemd `Environment=`），stderr 会打一行
+`[rate] 时间 ok=… retry=… keys=…`，键只显示 `ip:…` / `id:…` 前缀加 hash 末 8 位，
+**永远不打明文 IP 或 install_id**。默认关闭。
 
 ## 限速键与伪造防护
 

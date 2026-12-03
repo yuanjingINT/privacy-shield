@@ -4,7 +4,8 @@
 隐私约束：
 - 只接受白名单字段；绝不落盘客户端 IP（IP 只用于内存限速，salted hash，短生命周期）。
 - body ≤ 64KB，stack 截断到 8KB。
-- 每 IP 每滚动小时 ≤ 5 次。
+- 限速双键：install_id 每滚动小时 ≤ 5 次（防刷），出口 IP ≤ 20 次（防放大）。
+  两个桶都过才落盘；任一被拒则不计数、直接 429。
 """
 import hashlib
 import ipaddress
@@ -12,6 +13,7 @@ import json
 import os
 import re
 import secrets
+import sys
 import threading
 import time
 import uuid
@@ -21,10 +23,14 @@ from urllib.parse import urlparse
 PORT = 8098
 BASE = "/opt/privacy-shield/reports"
 SALT_FILE = "/opt/privacy-shield/.report-salt"
+BUILD_FILE = "/opt/privacy-shield/build.txt"
 MAX_BODY = 64 * 1024
 STACK_MAX = 8 * 1024
 WINDOW = 3600
-LIMIT = 5
+ID_LIMIT = 5          # 每个 install_id 每滚动小时
+IP_LIMIT = 20         # 每个出口 IP 每滚动小时（CGNAT / 家庭多设备兜底）
+RATE_LOG = os.environ.get("SHIELD_LOG_RATE", "") not in ("", "0")
+MAX_KEYS = 20000
 
 ALLOW = {
     "schema", "ts", "app_version", "android_version", "model",
@@ -40,7 +46,7 @@ RE_ID = re.compile(r"^[A-Za-z0-9_.-]{8,64}$")
 RE_CTRL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 
 _lock = threading.Lock()
-_rate = {}          # ip_hash -> [timestamps]
+_rate = {}          # key_hash -> [timestamps]；key 形如 "id:<hex>" / "ip:<hex>" 再取 sha256
 _salt = None
 _health_cache = {"t": 0.0, "data": None}
 
@@ -59,27 +65,53 @@ def salt():
     return _salt
 
 
-def ip_key(ip: str) -> str:
-    return hashlib.sha256(salt() + ip.encode()).hexdigest()
+def rate_key(scope: str, value: str) -> str:
+    """限速键：scope + 加盐 hash。内存里不出现明文 IP / install_id。"""
+    return scope + ":" + hashlib.sha256(salt() + scope.encode() + b"\0" + value.encode()).hexdigest()
 
 
-def allow_ip(ip: str):
-    """返回 (是否放行, 建议等待秒数)。被拒的请求不进入计数。"""
-    key = ip_key(ip)
+def allow(keys):
+    """keys = [(键, 上限), ...]。全部未超限才计数并放行；任一超限则整体不计数。
+    返回 (是否放行, 建议等待秒数, 命中键的短 hash)。"""
     now = time.time()
     with _lock:
-        bucket = [t for t in _rate.get(key, []) if now - t < WINDOW]
-        if len(bucket) >= LIMIT:
-            retry = int(WINDOW - (now - bucket[0])) + 1
-            _rate[key] = bucket
-            return False, max(retry, 1)
-        bucket.append(now)
-        _rate[key] = bucket
-        if len(_rate) > 20000:                      # 防内存膨胀
-            for k in list(_rate)[:5000]:
-                if not any(now - t < WINDOW for t in _rate[k]):
+        buckets = {}
+        hit = None
+        retry = 0
+        for key, limit in keys:
+            bucket = [t for t in _rate.get(key, []) if now - t < WINDOW]
+            buckets[key] = bucket
+            if len(bucket) >= limit:
+                r = int(WINDOW - (now - bucket[0])) + 1
+                if hit is None or r > retry:
+                    hit, retry = key, r
+        if hit is not None:
+            for key, _ in keys:                     # 只回写裁剪后的桶，不新增计数
+                if key in _rate:
+                    _rate[key] = buckets[key]
+            return False, max(retry, 1), hit[-16:]
+        for key, _ in keys:
+            buckets[key].append(now)
+            _rate[key] = buckets[key]
+        if len(_rate) > MAX_KEYS:                   # 防内存膨胀
+            for k in list(_rate):
+                if k not in buckets and not any(now - t < WINDOW for t in _rate[k]):
                     del _rate[k]
-    return True, 0
+                if len(_rate) <= MAX_KEYS:
+                    break
+    return True, 0, ""
+
+
+def build_id() -> str:
+    for src in (os.environ.get("SHIELD_BUILD", ""), ):
+        if src.strip():
+            return src.strip()[:16]
+    try:
+        with open(BUILD_FILE, "r", encoding="utf-8") as f:
+            v = f.read().strip()
+            return v[:16] or "unknown"
+    except OSError:
+        return "unknown"
 
 
 def clean_str(v, limit):
@@ -160,8 +192,15 @@ def health():
             size += st.st_size
             if oldest is None or st.st_mtime < oldest:
                 oldest = st.st_mtime
+    with _lock:
+        keys = len(_rate)
     data = {"ok": True, "reports": count, "bytes": size,
-            "oldest": int(oldest) if oldest else None, "limit_per_hour": LIMIT}
+            "oldest": int(oldest) if oldest else None,
+            "build": build_id(),
+            "rate_keys": keys,
+            "limit_per_hour": ID_LIMIT,
+            "limit_per_ip_per_hour": IP_LIMIT,
+            "rate_log": RATE_LOG}
     _health_cache.update(t=now, data=data)
     return data
 
@@ -213,7 +252,18 @@ class Handler(BaseHTTPRequestHandler):
             rec = validate(json.loads(raw.decode("utf-8")))
         except Exception:
             return self._json(400, {"ok": False, "error": "invalid"})
-        ok, retry = allow_ip(ip)
+        keys = [(rate_key("ip", ip), IP_LIMIT),
+                (rate_key("id", rec.get("install_id", "")), ID_LIMIT)]
+        ok, retry, hit = allow(keys)
+        if RATE_LOG:
+            used = []
+            with _lock:
+                for k, lim in keys:
+                    b = [t for t in _rate.get(k, []) if time.time() - t < WINDOW]
+                    used.append("%s=%d/%d" % (k[:3] + "…" + k[-8:], len(b), lim))
+            print("[rate] %s ok=%s retry=%d keys=%s" %
+                  (time.strftime("%H:%M:%S"), ok, retry, " ".join(used)),
+                  file=sys.stderr, flush=True)
         if not ok:
             b = json.dumps({"ok": False, "error": "rate_limited",
                             "retry_after": retry}, ensure_ascii=False).encode()
