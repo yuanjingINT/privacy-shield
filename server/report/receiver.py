@@ -7,6 +7,7 @@
 - 每 IP 每滚动小时 ≤ 5 次。
 """
 import hashlib
+import ipaddress
 import json
 import os
 import re
@@ -62,21 +63,23 @@ def ip_key(ip: str) -> str:
     return hashlib.sha256(salt() + ip.encode()).hexdigest()
 
 
-def allow_ip(ip: str) -> bool:
+def allow_ip(ip: str):
+    """返回 (是否放行, 建议等待秒数)。被拒的请求不进入计数。"""
     key = ip_key(ip)
     now = time.time()
     with _lock:
         bucket = [t for t in _rate.get(key, []) if now - t < WINDOW]
         if len(bucket) >= LIMIT:
+            retry = int(WINDOW - (now - bucket[0])) + 1
             _rate[key] = bucket
-            return False
+            return False, max(retry, 1)
         bucket.append(now)
         _rate[key] = bucket
         if len(_rate) > 20000:                      # 防内存膨胀
             for k in list(_rate)[:5000]:
                 if not any(now - t < WINDOW for t in _rate[k]):
                     del _rate[k]
-    return True
+    return True, 0
 
 
 def clean_str(v, limit):
@@ -183,12 +186,22 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, health())
         return self._json(404, {"ok": False})
 
+    def client_ip(self):
+        """只有来自回环（nginx）的请求才信任 X-Real-IP，防止客户端伪造绕过限速。"""
+        peer = self.client_address[0]
+        if peer in ("127.0.0.1", "::1"):
+            h = self.headers.get("X-Real-IP")
+            if h:
+                try:
+                    return str(ipaddress.ip_address(h.strip()))
+                except ValueError:
+                    pass
+        return peer
+
     def do_POST(self):
         if urlparse(self.path).path != "/report/v1":
             return self._json(404, {"ok": False})
-        ip = self.headers.get("X-Real-IP") or self.client_address[0]
-        if not allow_ip(ip):
-            return self._json(429, {"ok": False, "error": "rate_limited"})
+        ip = self.client_ip()
         try:
             n = int(self.headers.get("Content-Length", "0"))
         except ValueError:
@@ -200,6 +213,17 @@ class Handler(BaseHTTPRequestHandler):
             rec = validate(json.loads(raw.decode("utf-8")))
         except Exception:
             return self._json(400, {"ok": False, "error": "invalid"})
+        ok, retry = allow_ip(ip)
+        if not ok:
+            b = json.dumps({"ok": False, "error": "rate_limited",
+                            "retry_after": retry}, ensure_ascii=False).encode()
+            self.send_response(429)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Retry-After", str(retry))
+            self.send_header("Content-Length", str(len(b)))
+            self.end_headers()
+            self.wfile.write(b)
+            return
         try:
             store(rec)
         except Exception:
