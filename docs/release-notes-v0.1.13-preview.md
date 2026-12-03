@@ -10,7 +10,8 @@
 ## 装哪个
 
 - 首选：<https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.13.apk>（服务器直链，发布后生效）
-- 种子：发布后填 infohash（exit-us 做种）
+- 种子（主通道）：`magnet:?xt=urn:btih:8855265e8fbb4060be5780a619fe14691363e8a6&dn=privacy-shield-v0.1.13.apk`（infohash `8855265e…`，exit-us 做种）
+- 备用镜像：<https://74-50-65-177.sslip.io/shield/apk/privacy-shield-v0.1.13.apk>（海外只读镜像）
 - 备用：本页 Release 附件
 
 | 文件 | 大小 | sha256 |

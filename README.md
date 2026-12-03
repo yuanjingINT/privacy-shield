@@ -11,13 +11,23 @@
 ## 怎么装（三步）
 
 1. **下载（主通道是种子）**：
-   - **磁力**：`magnet:?xt=urn:btih:6aac30337b349b92468db9288dfac398bf8b9992&dn=privacy-shield-v0.1.12.apk`
+   - **磁力**：`magnet:?xt=urn:btih:8855265e8fbb4060be5780a619fe14691363e8a6&dn=privacy-shield-v0.1.13.apk`
      用任意 BT 客户端打开即可；做种机在境外，服务器的域名被墙也不影响下载。种子文件里还写了建议搭配的 DoH。**用 BT 会把你的 IP 暴露给 peer，介意就改用下面的直链。**
-   - **直链（备用）**：[服务器](https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.12.apk)（2.9 MB，最快最稳，但域名被墙时打不开）；海外可用 [GitHub Release](https://github.com/yuanjingINT/privacy-shield/releases/tag/v0.1.12-preview)（资产下载在部分网络会中途断开，失败就换回直链或种子）。
+   - **直链（备用）**：[服务器](https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.13.apk)（2.9 MB，最快最稳，但域名被墙时打不开）；海外可用 [GitHub Release](https://github.com/yuanjingINT/privacy-shield/releases/tag/v0.1.13-preview)（资产下载在部分网络会中途断开，失败就换回直链或种子）。
 2. **安装**：点开 APK，允许「安装未知来源应用」。
 3. **打开**：点中间的大按钮 → 选 **中级防护** → 系统弹 VPN 授权时点允许。
 
 首页显示「已防护」就好了。想确认网络通不通：进「设置」→ 点「测试 DoH 端点」，出现「端点可用 xxx ms」就正常。
+
+### 想帮忙做种？三步
+
+不想帮忙的可以跳过这一节，不影响任何功能；App 里也没有「做种」开关，做种是你自己的选择。
+
+1. 复制上面的磁力链接；
+2. 丢进你已装的 BT 客户端（qBittorrent / Transmission 都行），让它下载完成；
+3. **挂着别关**，并在客户端里保持「允许上传 / 做种」开着——你多挂一份，别人下到包的机会就多一分。
+
+代价说清楚：做种会向 peer 暴露你的 IP，也会占用一点上传带宽。请只在愿意承担这两点的设备与网络上做，不要用公司或校园网。
 
 ## 三个档怎么选
 
