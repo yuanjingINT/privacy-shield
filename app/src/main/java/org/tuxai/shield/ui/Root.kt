@@ -27,6 +27,7 @@ private enum class Route { Home, Settings, Privacy, Adb }
 fun ShieldRoot(viewModel: ShieldViewModel, onToggle: () -> Unit) {
     val state by VpnState.state.collectAsStateWithLifecycle()
     val blocked by VpnState.blocked.collectAsStateWithLifecycle()
+    val upstreamProblem by VpnState.upstreamProblem.collectAsStateWithLifecycle()
     var routeName by rememberSaveable { mutableStateOf(Route.Home.name) }
     val route = Route.valueOf(routeName)
     BackHandler(enabled = route != Route.Home) { routeName = Route.Home.name }
@@ -48,6 +49,7 @@ fun ShieldRoot(viewModel: ShieldViewModel, onToggle: () -> Unit) {
                     state = state,
                     activeTier = activeTier,
                     blockedCount = blocked,
+                    upstreamProblem = upstreamProblem,
                     viewModel = viewModel,
                     onToggle = onToggle,
                     onOpenSettings = { routeName = Route.Settings.name },

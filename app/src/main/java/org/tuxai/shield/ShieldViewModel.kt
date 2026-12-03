@@ -6,12 +6,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.tuxai.shield.data.BlocklistRepository
 import org.tuxai.shield.data.ProtectionTier
 import org.tuxai.shield.data.RefreshOutcome
 import org.tuxai.shield.data.ShieldPreferences
 import org.tuxai.shield.data.ShieldSettings
+import org.tuxai.shield.vpn.DnsWire
+import org.tuxai.shield.vpn.DohClient
 import org.tuxai.shield.vpn.ProtectionState
 import org.tuxai.shield.vpn.VpnController
 import org.tuxai.shield.vpn.VpnState
@@ -22,6 +26,8 @@ data class BlocklistInfo(
     val updatedAtMillis: Long = 0L,
     val source: String = "",
 )
+
+data class DohTestResult(val ok: Boolean, val message: String)
 
 class ShieldViewModel(application: Application) : AndroidViewModel(application) {
     private val app = application as ShieldApp
@@ -38,6 +44,12 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
         private set
 
     var notice by mutableStateOf<String?>(null)
+        private set
+
+    var testingDoh by mutableStateOf(false)
+        private set
+
+    var dohTestResult by mutableStateOf<DohTestResult?>(null)
         private set
 
     init {
@@ -121,5 +133,40 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
 
     fun clearNotice() {
         notice = null
+    }
+
+    /** 从手机侧直接打一次 DoH，用户可据此区分「端点坏了」和「本机网络坏了」。 */
+    fun testDohEndpoint() {
+        if (testingDoh) return
+        val endpoint = settings.dohEndpoint
+        if (!endpoint.startsWith("https://", ignoreCase = true)) {
+            dohTestResult = DohTestResult(false, "端点必须是 https:// 地址")
+            return
+        }
+        testingDoh = true
+        dohTestResult = null
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                val query = DnsWire.buildQuery(
+                    name = "example.com",
+                    type = DnsWire.TYPE_A,
+                    id = (System.currentTimeMillis() and 0xFFFF).toInt(),
+                )
+                val started = System.nanoTime()
+                val response = DohClient.query(endpoint, query, 10_000)
+                val elapsedMs = (System.nanoTime() - started) / 1_000_000
+                when {
+                    response == null ->
+                        DohTestResult(false, "无法连接或无响应：检查 dns.tuxai.org 解析与证书")
+
+                    !DnsWire.isValidResponse(query, response) ->
+                        DohTestResult(false, "响应无效：不是合法 DNS 应答")
+
+                    else -> DohTestResult(true, "端点可用，往返 ${elapsedMs}ms")
+                }
+            }
+            dohTestResult = result
+            testingDoh = false
+        }
     }
 }

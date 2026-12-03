@@ -19,6 +19,11 @@ object VpnState {
     private val _blocked = MutableStateFlow(0L)
     val blocked: StateFlow<Long> = _blocked.asStateFlow()
 
+    private val _upstreamProblem = MutableStateFlow<String?>(null)
+
+    /** 非 null 表示上游连续失败，UI 必须显示警告；恢复后自动清空。 */
+    val upstreamProblem: StateFlow<String?> = _upstreamProblem.asStateFlow()
+
     fun set(value: ProtectionState) {
         _state.value = value
     }
@@ -29,6 +34,14 @@ object VpnState {
 
     fun onBlocked() {
         _blocked.value += 1
+    }
+
+    fun reportUpstreamProblem(message: String) {
+        _upstreamProblem.value = message
+    }
+
+    fun clearUpstreamProblem() {
+        _upstreamProblem.value = null
     }
 
     fun resetSession() {

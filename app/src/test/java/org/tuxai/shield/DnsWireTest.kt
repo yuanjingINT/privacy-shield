@@ -90,4 +90,15 @@ class DnsWireTest {
         assertNull(DnsWire.parseQuery(ByteArray(5)))
         assertNull(DnsWire.parseQuery(dnsQuery("a.com", DnsWire.TYPE_A).copyOfRange(0, 15)))
     }
+
+    @Test
+    fun buildQueryRoundTrips() {
+        val built = DnsWire.buildQuery("example.com", DnsWire.TYPE_A, id = 0x0ABC)
+        val parsed = DnsWire.parseQuery(built)
+        assertNotNull(parsed)
+        assertEquals("example.com", parsed!!.name)
+        assertEquals(DnsWire.TYPE_A, parsed.type)
+        assertEquals(0x0ABC, parsed.id)
+        assertTrue(parsed.recursionDesired)
+    }
 }

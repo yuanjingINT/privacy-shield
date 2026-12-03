@@ -104,6 +104,11 @@ class ShieldVpnService : VpnService() {
             blocklistProvider = { repository.current },
             protect = { socket -> protect(socket) },
             onBlocked = { VpnState.onBlocked() },
+            onUpstreamProblem = {
+                val upstream = if (tier == ProtectionTier.LOW) "明文 DNS 上游" else "DoH 端点"
+                VpnState.reportUpstreamProblem("$upstream 连续 3 次无响应，域名解析可能已失效")
+            },
+            onUpstreamRecovered = { VpnState.clearUpstreamProblem() },
         )
         tun = descriptor
         running = true
@@ -160,6 +165,7 @@ class ShieldVpnService : VpnService() {
         running = false
         teardownTun()
         engine = null
+        VpnState.clearUpstreamProblem()
         VpnState.set(ProtectionState.Off)
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
@@ -179,6 +185,7 @@ class ShieldVpnService : VpnService() {
         running = false
         teardownTun()
         engine = null
+        VpnState.clearUpstreamProblem()
         VpnState.set(ProtectionState.Off)
         super.onRevoke()
         stopSelf()

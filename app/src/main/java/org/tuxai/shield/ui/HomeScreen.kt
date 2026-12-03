@@ -16,12 +16,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -35,6 +37,7 @@ fun HomeScreen(
     state: ProtectionState,
     activeTier: ProtectionTier,
     blockedCount: Long,
+    upstreamProblem: String?,
     viewModel: ShieldViewModel,
     onToggle: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -72,6 +75,22 @@ fun HomeScreen(
         ) {
             Spacer(Modifier.height(8.dp))
             StatusPill(statusText, running)
+            if (upstreamProblem != null) {
+                Spacer(Modifier.height(12.dp))
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(Modifier.padding(14.dp)) {
+                        Text(upstreamProblem, style = MaterialTheme.typography.bodyMedium)
+                        TextButton(onClick = onOpenSettings) {
+                            Text("打开设置做端点自检")
+                        }
+                    }
+                }
+            }
             Spacer(Modifier.height(16.dp))
             BigShieldButton(active = running, busy = busy, onClick = onToggle)
             Spacer(Modifier.height(8.dp))

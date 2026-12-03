@@ -70,6 +70,7 @@ app/src/main/assets/      内置名单种子、隐私协议
 
 - 只接管系统 resolver 的 DNS：应用自带 DoH/DoT、直接连 `8.8.8.8:53` 或按 IP 直连时拦不到；开启系统「私人 DNS」会让域名拦截整体失效。
 - 已建立的连接与 DNS 缓存不受影响。
+- DoH 连续 3 次失败时主页会弹红色警告条（不会假装仍在防护），设置页可「测试 DoH 端点」自检。
 - 最终档（ADB）Phase 3 未实现，目前 App 内给出步骤与命令；`pm uninstall --user 0` 可恢复，系统 OTA 会恢复被停用的组件。
 - 运营方 kr22 能看到源 IP、查询域名与时间，保留策略见 `docs/privacy-policy.md`。
 

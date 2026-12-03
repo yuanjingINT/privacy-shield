@@ -123,6 +123,7 @@ addDisallowedApplication(自己)      // 自己的 DoH 请求不进入 tun
 4. 未命中：
    - 低级：明文 UDP 转发到 `223.5.5.5`、`119.29.29.29`（`protect()` 过的 socket）。
    - 中级/最终：RFC 8484 DoH `POST application/dns-message` 到 kr22 端点；响应校验 ID 一致、长度合法才写回。DoH 失败返回 SERVFAIL，**不静默降级到明文**（降级会让中级档名不副实）。
+   - 失败可见性：连续 3 次上游失败（`UpstreamHealthTracker`）→ `VpnState.upstreamProblem`，主页顶部显示红色警告条并引导到设置页「测试 DoH 端点」；恢复一次即清除。这样「显示运行中但实际断网」不会静默发生（2026-12-03 验收发现的缺陷，已修复）。
 5. 写回：交换 IP/端口，重算 IPv4 头校验，UDP 校验置 0（IPv4 合法），单线程写 tun 并加锁。
 
 ### 5.1 这套方案的边界（必须写进 UI 与协议）

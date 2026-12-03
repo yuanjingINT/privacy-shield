@@ -104,6 +104,30 @@ fun SettingsScreen(
                 }
             }
 
+            item { SectionTitle("连接自检") }
+            item {
+                Button(onClick = viewModel::testDohEndpoint, enabled = !viewModel.testingDoh) {
+                    if (viewModel.testingDoh) {
+                        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                        Spacer(Modifier.size(8.dp))
+                    }
+                    Text("测试 DoH 端点")
+                }
+            }
+            item {
+                viewModel.dohTestResult?.let { result ->
+                    Text(
+                        text = result.message,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (result.ok) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.error
+                        },
+                    )
+                }
+            }
+
             item { SectionTitle("无线 ADB") }
             item {
                 SettingsRow(

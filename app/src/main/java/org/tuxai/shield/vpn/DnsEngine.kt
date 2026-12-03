@@ -13,7 +13,11 @@ class DnsEngine(
     private val blocklistProvider: () -> Blocklist,
     private val protect: (DatagramSocket) -> Unit,
     private val onBlocked: () -> Unit,
+    private val onUpstreamProblem: () -> Unit = {},
+    private val onUpstreamRecovered: () -> Unit = {},
 ) {
+    private val health = UpstreamHealthTracker()
+
     fun resolve(packet: ByteArray): ByteArray? {
         val query = DnsWire.parseQuery(packet) ?: return null
         val domain = Blocklist.normalize(query.name)
@@ -28,8 +32,10 @@ class DnsEngine(
         }
         if (upstream == null || !DnsWire.isValidResponse(packet, upstream)) {
             // 中级/最终档 DoH 失败时不静默降级到明文，直接 SERVFAIL，让问题暴露出来
+            if (health.recordFailure()) onUpstreamProblem()
             return DnsWire.buildEmpty(query, rcode = 2)
         }
+        if (health.recordSuccess()) onUpstreamRecovered()
         return upstream
     }
 }

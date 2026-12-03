@@ -19,6 +19,29 @@ object DnsWire {
         val optPayloadSize: Int?,
     )
 
+    /** 构造一个标准单问题查询（自检用），带 RD 标志。 */
+    fun buildQuery(name: String, type: Int = TYPE_A, id: Int = 0x4242): ByteArray {
+        val labels = name.trimEnd('.').split('.').filter { it.isNotEmpty() }
+        require(labels.isNotEmpty() && labels.all { it.length in 1..63 })
+        val size = 12 + labels.sumOf { 1 + it.length } + 1 + 4
+        val out = ByteArray(size)
+        putU16(out, 0, id and 0xFFFF)
+        putU16(out, 2, 0x0100)
+        putU16(out, 4, 1)
+        var cursor = 12
+        labels.forEach { label ->
+            val bytes = label.toByteArray(Charsets.US_ASCII)
+            out[cursor++] = bytes.size.toByte()
+            System.arraycopy(bytes, 0, out, cursor, bytes.size)
+            cursor += bytes.size
+        }
+        out[cursor++] = 0
+        putU16(out, cursor, type)
+        cursor += 2
+        putU16(out, cursor, 1)
+        return out
+    }
+
     fun parseQuery(buffer: ByteArray, offset: Int = 0, length: Int = buffer.size): Query? {
         if (length < 12 || offset < 0 || offset + length > buffer.size) return null
         val end = offset + length
