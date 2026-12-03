@@ -4,7 +4,7 @@
 
 ## 装哪个
 
-- 首选：<https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.11.apk>（服务器 直链，发布后生效）
+- 首选：<https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.11.apk>（服务器直链，发布后生效）
 - 备用：本页 Release 附件 / GitHub Release
 
 | 文件 | 大小 | sha256 |

@@ -9,13 +9,13 @@
 
 ## 装哪个
 
-- 首选：<https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.13.apk>（服务器 直链，发布后生效）
+- 首选：<https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.13.apk>（服务器直链，发布后生效）
 - 种子：发布后填 infohash（exit-us 做种）
 - 备用：本页 Release 附件
 
 | 文件 | 大小 | sha256 |
 | --- | --- | --- |
-| `privacy-shield-v0.1.13.apk` | 3,028,179 B | `d31dc4bbd6551598486c4a13f802cbe2070788045716044562f4d4349d5fa5db` |
+| `privacy-shield-v0.1.13.apk` | 3,028,175 B | `4a486c8b61e822c7d90bb5ff999fad669f05f21102d42f853fd6908734df6ba3` |
 
 - versionCode 14，minSdk 30（Android 11+）。
 

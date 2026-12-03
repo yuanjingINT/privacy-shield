@@ -129,7 +129,7 @@ addDisallowedApplication(自己)      // 自己的 DoH 请求不进入 tun
 3. 命中名单：合成应答写回 tun。`A` 返回 `0.0.0.0`（TTL 300），`AAAA` 返回空 NOERROR，其它类型（HTTPS/SVCB 等）返回空 NOERROR，阻止客户端拿地址或走 SVCB 绕过。保留原 query 的 EDNS0 OPT，避免部分 resolver 拒收。
 4. 未命中：
    - 低级：明文 UDP 转发到 `223.5.5.5`、`119.29.29.29`（`protect()` 过的 socket）。
-   - 中级/最终：RFC 8484 DoH `POST application/dns-message` 到 服务器 端点；响应校验 ID 一致、长度合法才写回。DoH 失败返回 SERVFAIL，**不静默降级到明文**（降级会让中级档名不副实）。
+   - 中级/最终：RFC 8484 DoH `POST application/dns-message` 到服务器端点；响应校验 ID 一致、长度合法才写回。DoH 失败返回 SERVFAIL，**不静默降级到明文**（降级会让中级档名不副实）。
    - 失败可见性：连续 3 次上游失败（`UpstreamHealthTracker`）→ `VpnState.upstreamProblem`，主页顶部显示红色警告条并引导到设置页「测试 DoH 端点」；恢复一次即清除。这样「显示运行中但实际断网」不会静默发生（2026-12-03 验收发现的缺陷，已修复）。
 5. 写回：交换 IP/端口，重算 IPv4 头校验，UDP 校验置 0（IPv4 合法），单线程写 tun 并加锁。
 
@@ -302,7 +302,7 @@ App 端：
 - 只在本机 DataStore 保存：档位、DoH 端点、名单地址、名单更新时间、累计拦截计数（**不保存被拦域名**）。
 - 名单请求与 DoH 请求只带 DNS 报文本身；DoH 不带 Cookie / UA / 设备信息。
 
-服务器 端（由运维负责，文档需与实现一致）：
+服务器端（由运维负责，文档需与实现一致）：
 
 - 接入层（nginx）：真实公网 IP、HTTP 方法、状态码、时间；**不记录查询域名**（已实测），daily × 14 天轮转。
 - 解析层（dnsmasq）：查询域名、时间、类型、响应码；DoH 查询的源地址记为 `127.0.0.1`（nginx 本机转发），不是用户公网 IP。daily × 14 天轮转。
@@ -352,7 +352,7 @@ App 端：
 
 ### 13.1 多源更新（v0.1.12 起）
 
-要解决的是「服务器 被墙时还能拿到更新」，方案是**清单多镜像 + 种子兜底**，不内置 BT 引擎（评估见 [`p2p-evaluation.md`](p2p-evaluation.md)：libtorrent4j 每 ABI 约 4.3 MB，而它只能解决「下包」一步）。
+要解决的是「服务器被墙时还能拿到更新」，方案是**清单多镜像 + 种子兜底**，不内置 BT 引擎（评估见 [`p2p-evaluation.md`](p2p-evaluation.md)：libtorrent4j 每 ABI 约 4.3 MB，而它只能解决「下包」一步）。
 
 - **镜像契约**：镜像根 = 服务器 `/shield` 那一层的镜像，布局一致（`latest.json`、`apk/<包名>`、`list.json`），签名文件原样同步。客户端只把文件名搬到镜像根下，不需要知道主源路径前缀。镜像单向同步、只拉不改——镜像能决定「给不给」，不能决定「给什么」。
 - **候选顺序**：上次验签成功的源 → 主源 `dns.tuxai.org/shield/latest.json` → 清单里的 `mirrors[]` → 代码内置镜像（`Defaults.UPDATE_MIRROR_BASES`，供「第一次就撞上被墙」兜底）。
