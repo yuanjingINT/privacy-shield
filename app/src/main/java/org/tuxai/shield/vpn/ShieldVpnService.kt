@@ -16,6 +16,12 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.util.concurrent.Executors
 import kotlin.concurrent.thread
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.tuxai.shield.MainActivity
 import org.tuxai.shield.R
@@ -47,6 +53,12 @@ class ShieldVpnService : VpnService() {
 
     @Volatile
     private var running = false
+
+    /** 自定义屏蔽的热更新：改名单不需要重建隧道。 */
+    private val prefsScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private var prefsJob: Job? = null
+    @Volatile
+    private var customDomains: Set<String> = emptySet()
 
     override fun onCreate() {
         super.onCreate()
@@ -115,6 +127,14 @@ class ShieldVpnService : VpnService() {
         } ?: return false
 
         val repository = app.repository
+        prefsJob?.cancel()
+        prefsJob = prefsScope.launch {
+            try {
+                app.prefs.settings.collect { customDomains = it.customDomains }
+            } catch (_: Exception) {
+                // 偏好读取失败就继续用当前快照，不影响 DNS 循环
+            }
+        }
         engine = DnsEngine(
             tier = tier,
             dohEndpoint = doh,
@@ -131,6 +151,7 @@ class ShieldVpnService : VpnService() {
                 VpnState.clearUpstreamProblem()
             },
             strictMode = { strict },
+            customDomains = { customDomains },
         )
         tun = descriptor
         running = true
@@ -221,6 +242,8 @@ class ShieldVpnService : VpnService() {
     }
 
     private fun teardownTun() {
+        prefsJob?.cancel()
+        prefsJob = null
         worker?.interrupt()
         worker = null
         try {
@@ -246,6 +269,7 @@ class ShieldVpnService : VpnService() {
         teardownTun()
         engine = null
         bankBlockedSession()
+        prefsScope.cancel()
         pool.shutdownNow()
         super.onDestroy()
     }

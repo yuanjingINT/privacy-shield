@@ -107,4 +107,38 @@ class DnsEngineTest {
         // 上游不可用 → SERVFAIL，而不是本地合成的 0.0.0.0 应答
         assertEquals(2, response[3].toInt() and 0x0F)
     }
+
+    @Test
+    fun customDomainIsBlockedLocally() {
+        var blocked = 0
+        val engine = DnsEngine(
+            tier = ProtectionTier.MID,
+            dohEndpoint = "http://127.0.0.1:9/dns-query",
+            blocklistProvider = { Blocklist.empty() },
+            protect = { _ -> },
+            onBlocked = { blocked += 1 },
+            customDomains = { setOf("ads.example.com") },
+        )
+        val response = engine.resolve(query("x.ads.example.com", DnsWire.TYPE_A))!!
+        assertEquals(1, blocked)
+        assertEquals(1, ((response[6].toInt() and 0xFF) shl 8) or (response[7].toInt() and 0xFF))
+    }
+
+    /** 自定义条目碰到内置放行，必须放行（内置 allow 优先）。 */
+    @Test
+    fun officialAllowBeatsCustomEntry() {
+        var blocked = 0
+        val engine = DnsEngine(
+            tier = ProtectionTier.MID,
+            dohEndpoint = "http://127.0.0.1:9/dns-query",
+            blocklistProvider = ::blocklist,
+            protect = { _ -> },
+            onBlocked = { blocked += 1 },
+            customDomains = { setOf("api.installer.xiaomi.com") },
+        )
+        val response = engine.resolve(query("api.installer.xiaomi.com", DnsWire.TYPE_A))!!
+        assertEquals(0, blocked)
+        // 走上了游（不可用 → SERVFAIL），没有被本地拦成 0.0.0.0
+        assertEquals(2, response[3].toInt() and 0x0F)
+    }
 }

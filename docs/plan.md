@@ -177,6 +177,20 @@ httpdns.alicdn.com           阿里系
 
 实测（模拟器 `emulator-5554`，v0.1.10，低级档）：打开严格模式后 `ping httpdns.meituan.com` / `httpdns.alicdn.com` / `union-httpdns.gslb.yy.com` 都解析到本机（0.0.0.0，被系统折算成 127.0.0.1）；`dns.weixin.qq.com.cn`、`api.bilibili.com`、`example.com` 解析正常；关掉后美团端点立刻恢复真实 IP。
 
+### 5.3 自定义屏蔽（v0.1.11）
+
+用户自己填域名，补内置名单覆盖不到的站。规则（Chief 2026-12-04 拍板）：
+
+- **只在本机生效，绝不上传**：存 DataStore（`custom_domains`），不进诊断上报，没有「众包黑名单」——一旦众包就变成谁都能往用户名单里塞东西。
+- **内置放行优先**：`Blocklist.isBlocked` 已先查 allow；自定义条目命中时还要再查一次 `Blocklist.isAllowed`，放行域名一律不拦。
+- **硬放行兜底**：`weixin.qq.com` 与 `dns.weixin.qq.com.cn` 写死在 `CustomBlocklist.ALWAYS_ALLOW`。名单里本来就没有微信（我们不拦它），但用户手滑把 `weixin.qq.com` 加进自定义会把微信弄死；这两条与名单版本无关，测试里有断言。添加时直接提示「不会生效（未添加）」。
+- **上限 500 条**，超了给提示让用户先删。
+- **匹配**：精确 + 子域（填 `example.com` 连 `a.example.com` 一起拦）。
+- **导入导出**：纯文本，一行一个，也接受逗号；导入时按「无效 / 重复 / 官方放行 / 超出上限」分别计数并回报，不静默吞掉。
+- **即时生效**：`ShieldVpnService` 用协程收集偏好里的自定义集合，DNS 循环读 volatile 快照，改名单不重建隧道、不断网。
+
+实测（模拟器 `emulator-5554`，v0.1.11，低级档）：添加 `ads.example.com` 后立即生效（`ping ads.example.com` → `127.0.0.1`，`ads.example.com` 本不存在，说明是本机合成的应答）；加 `x.ads.example.com` 同样命中；加 `weixin.qq.com`/`pay.weixin.qq.com` 被拒并提示「这条在官方放行名单里……（未添加）」，微信解析正常。
+
 ## 6. 权限清单
 
 | 权限 / 声明 | 为什么需要 | 不给会怎样 | 备注 |

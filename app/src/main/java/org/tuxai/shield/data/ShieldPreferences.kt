@@ -42,6 +42,8 @@ data class ShieldSettings(
     val dohError: String = "",
     /** 「严格模式」：拦掉 App 自带的 HTTPDNS 端点，逼它们回落系统 DNS。默认关闭。 */
     val strictMode: Boolean = false,
+    /** 用户自定义屏蔽（只在本机生效，不上传）；上限见 CustomBlocklist.MAX_ENTRIES。 */
+    val customDomains: Set<String> = emptySet(),
 )
 
 class ShieldPreferences(context: Context) {
@@ -66,6 +68,7 @@ class ShieldPreferences(context: Context) {
         val dohCheckedAt = longPreferencesKey("doh_checked_at")
         val dohError = stringPreferencesKey("doh_error")
         val strictMode = booleanPreferencesKey("strict_mode")
+        val customDomains = stringSetPreferencesKey("custom_domains")
     }
 
     val settings: Flow<ShieldSettings> = appContext.shieldDataStore.data
@@ -92,6 +95,7 @@ class ShieldPreferences(context: Context) {
                 dohCheckedAt = prefs[Keys.dohCheckedAt] ?: 0L,
                 dohError = prefs[Keys.dohError] ?: "",
                 strictMode = prefs[Keys.strictMode] ?: false,
+                customDomains = prefs[Keys.customDomains] ?: emptySet(),
             )
         }
 
@@ -163,5 +167,9 @@ class ShieldPreferences(context: Context) {
 
     suspend fun setStrictMode(enabled: Boolean) {
         appContext.shieldDataStore.edit { it[Keys.strictMode] = enabled }
+    }
+
+    suspend fun setCustomDomains(domains: Set<String>) {
+        appContext.shieldDataStore.edit { it[Keys.customDomains] = domains }
     }
 }

@@ -77,6 +77,13 @@ class Blocklist(
         return matches(domain, exact, suffixDomains)
     }
 
+    /** 内置官方放行是否覆盖这个域名（自定义屏蔽要用它做优先级判断）。 */
+    fun isAllowed(rawDomain: String): Boolean {
+        val domain = normalize(rawDomain)
+        if (domain.isEmpty()) return false
+        return matches(domain, allowExact, allowSuffixDomains)
+    }
+
     /**
      * 逐级去掉最左标签，用 HashSet 查每一级后缀：O(标签数) 次哈希而非 O(条目数) 次 endsWith。
      * 后缀条目同时覆盖自身（".mi-fds.com" 命中 "mi-fds.com" 与 "a.mi-fds.com"）。

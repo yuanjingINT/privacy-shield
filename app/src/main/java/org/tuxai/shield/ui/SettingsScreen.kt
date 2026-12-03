@@ -63,6 +63,7 @@ fun SettingsScreen(
     onOpenBlocklist: () -> Unit,
     onOpenPrivacy: () -> Unit,
     onOpenAppWhitelist: () -> Unit,
+    onOpenCustomBlocklist: () -> Unit,
 ) {
     val settings = viewModel.settings
     val info = viewModel.blocklistInfo
@@ -130,6 +131,13 @@ fun SettingsScreen(
                     title = "查看名单与理由",
                     subtitle = "按厂商分组，每条写明为什么拦",
                     onClick = onOpenBlocklist,
+                )
+            }
+            item {
+                SettingsRow(
+                    title = "自定义屏蔽（${settings.customDomains.size} 条）",
+                    subtitle = "只在本机生效、不上传；内置放行优先，最多 500 条",
+                    onClick = onOpenCustomBlocklist,
                 )
             }
             item {

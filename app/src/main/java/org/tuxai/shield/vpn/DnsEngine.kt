@@ -2,6 +2,7 @@ package org.tuxai.shield.vpn
 
 import java.net.DatagramSocket
 import org.tuxai.shield.data.Blocklist
+import org.tuxai.shield.data.CustomBlocklist
 import org.tuxai.shield.data.ProtectionTier
 import org.tuxai.shield.data.StrictMode
 
@@ -18,6 +19,8 @@ class DnsEngine(
     private val onUpstreamRecovered: () -> Unit = {},
     /** 严格模式：只有在用户于设置页打开后才为 true；默认关闭。 */
     private val strictMode: () -> Boolean = { false },
+    /** 用户自定义屏蔽：内置 allow 优先，所以先看名单是否放行。 */
+    private val customDomains: () -> Set<String> = { emptySet() },
 ) {
     private val health = UpstreamHealthTracker()
 
@@ -31,6 +34,12 @@ class DnsEngine(
         if (blocklistProvider().isBlocked(domain)) {
             onBlocked()
             return DnsWire.buildBlockedResponse(query)
+        }
+        customDomains().let { custom ->
+            if (custom.isNotEmpty() && !blocklistProvider().isAllowed(domain) && CustomBlocklist.matches(domain, custom)) {
+                onBlocked()
+                return DnsWire.buildBlockedResponse(query)
+            }
         }
         val upstream = if (tier == ProtectionTier.LOW) {
             UdpUpstream.query(packet, protect)

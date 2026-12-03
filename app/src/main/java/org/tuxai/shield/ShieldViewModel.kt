@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.tuxai.shield.data.BlocklistRepository
 import org.tuxai.shield.data.BlocklistEntry
+import org.tuxai.shield.data.CustomBlocklist
 import org.tuxai.shield.data.FunctionalImpacts
 import org.tuxai.shield.data.AppWhitelist
 import org.tuxai.shield.data.InstalledApp
@@ -377,6 +378,55 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
             refreshing = false
         }
     }
+
+    /**
+     * 自定义屏蔽：只在本机生效、不上传。内置 allow 优先，所以添加前先问名单。
+     * 隧道不用重建——服务端收集偏好热更新这份快照。
+     */
+    fun addCustomDomain(raw: String) {
+        viewModelScope.launch {
+            val blocklist = repository.current
+            val (next, outcome) = CustomBlocklist.add(settings.customDomains, raw, blocklist::isAllowed)
+            when (outcome) {
+                CustomBlocklist.AddOutcome.ADDED -> {
+                    prefs.setCustomDomains(next)
+                    notice = "已添加 ${raw.trim().lowercase()}（只在本机生效）"
+                }
+                CustomBlocklist.AddOutcome.DUPLICATE -> notice = "这条已经在列表里了"
+                CustomBlocklist.AddOutcome.INVALID -> notice = "不是合法域名：${raw.trim()}"
+                CustomBlocklist.AddOutcome.ALLOWLISTED ->
+                    notice = "这条在官方放行名单里，拦了会出问题，所以不会生效（未添加）"
+                CustomBlocklist.AddOutcome.FULL ->
+                    notice = "最多 ${CustomBlocklist.MAX_ENTRIES} 条，先删几条再加"
+            }
+        }
+    }
+
+    fun removeCustomDomain(domain: String) {
+        viewModelScope.launch {
+            prefs.setCustomDomains(settings.customDomains - domain)
+            notice = "已移除 $domain"
+        }
+    }
+
+    fun importCustomDomains(text: String) {
+        viewModelScope.launch {
+            val blocklist = repository.current
+            val result = CustomBlocklist.import(settings.customDomains, text, blocklist::isAllowed)
+            prefs.setCustomDomains(result.domains)
+            val parts = buildList {
+                add("新增 ${result.added} 条")
+                if (result.duplicates > 0) add("重复 ${result.duplicates}")
+                if (result.invalid > 0) add("不是域名 ${result.invalid}")
+                if (result.allowlisted > 0) add("官方放行跳过 ${result.allowlisted}")
+                if (result.overflow > 0) add("超出 ${CustomBlocklist.MAX_ENTRIES} 条跳过 ${result.overflow}")
+            }
+            notice = "导入完成：" + parts.joinToString(" · ")
+        }
+    }
+
+    /** 导出给剪贴板；纯文本，一行一个。 */
+    fun exportCustomDomains(): String = CustomBlocklist.exportText(settings.customDomains)
 
     fun clearNotice() {
         notice = null

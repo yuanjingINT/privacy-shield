@@ -30,7 +30,7 @@ import org.tuxai.shield.ShieldViewModel
 import org.tuxai.shield.vpn.ProtectionState
 import org.tuxai.shield.vpn.VpnState
 
-private enum class Route { Home, Settings, Privacy, Adb, Diagnostics, Blocklist, AppWhitelist }
+private enum class Route { Home, Settings, Privacy, Adb, Diagnostics, Blocklist, AppWhitelist, CustomBlocklist }
 
 @Composable
 fun ShieldRoot(viewModel: ShieldViewModel, onToggle: () -> Unit) {
@@ -73,6 +73,7 @@ fun ShieldRoot(viewModel: ShieldViewModel, onToggle: () -> Unit) {
                 onOpenDiagnostics = { routeName = Route.Diagnostics.name },
                 onOpenBlocklist = { routeName = Route.Blocklist.name },
                 onOpenAppWhitelist = { routeName = Route.AppWhitelist.name },
+                onOpenCustomBlocklist = { routeName = Route.CustomBlocklist.name },
                 onOpenPrivacy = { routeName = Route.Privacy.name },
             )
 
@@ -87,6 +88,10 @@ fun ShieldRoot(viewModel: ShieldViewModel, onToggle: () -> Unit) {
                 onBack = { routeName = Route.Settings.name },
             )
             Route.AppWhitelist -> AppWhitelistScreen(
+                viewModel = viewModel,
+                onBack = { routeName = Route.Settings.name },
+            )
+            Route.CustomBlocklist -> CustomBlocklistScreen(
                 viewModel = viewModel,
                 onBack = { routeName = Route.Settings.name },
             )
