@@ -6,11 +6,15 @@
 
 - 首选：<https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.10.apk>（kr22 直链，与更新清单同一个文件）
 - 备用：本页 Release 附件 / GitHub Release
-- 种子：见 Release 附件说明
+- 种子：<https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.10.torrent>（infohash `1f2008bb47264e017fe2ad57b6ba9542b68af60b`）
+  - `magnet:?xt=urn:btih:1f2008bb47264e017fe2ad57b6ba9542b68af60b&dn=privacy-shield-v0.1.10.apk`
+  - 种子内 `length=2961203`、12 个分片，webseed 指向 kr22 直链；用 BT 下载会暴露你的 IP，介意就只走 HTTPS
 
 | 文件 | 大小 | sha256 |
 | --- | --- | --- |
 | `privacy-shield-v0.1.10.apk` | 2.9 MB | `c4602c88a91e8e90cc6765529a007e7ab7089f3ea5d0bf45029c17676133f7cb` |
+
+> 这版大小与 0.1.9 完全一样（2,961,203 B），运维一开始也以为是拿错包，逐字节 `cmp` 过：内容不同，纯属 zip 对齐巧合，sha256 与 `versionCode` 都能区分。
 
 - 包名 `org.tuxai.shield`，版本 `0.1.10`（versionCode 11），minSdk 30（Android 11+）。
 - 与 0.1.0–0.1.9 同一把签名证书，可直接覆盖安装。

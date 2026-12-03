@@ -4,9 +4,9 @@
 
 ## 怎么装（三步）
 
-1. **下载**：首选 [kr22 直链](https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.9.apk)（2.9 MB，最快最稳）。
-   海外用户可用 [GitHub Release](https://github.com/yuanjingINT/privacy-shield/releases/tag/v0.1.9-preview)；GitHub 资产下载在部分网络会中途断开（约 600 KB 处），失败就换回 kr22 直链。
-   种子（可选，慢且会暴露你的 IP）：`magnet:?xt=urn:btih:5c224dae721db2b499785448fb421c8ba01c2ade&dn=privacy-shield-v0.1.9-preview.apk`
+1. **下载**：首选 [kr22 直链](https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.10.apk)（2.9 MB，最快最稳）。
+   海外用户可用 [GitHub Release](https://github.com/yuanjingINT/privacy-shield/releases/tag/v0.1.10-preview)；GitHub 资产下载在部分网络会中途断开（约 600 KB 处），失败就换回 kr22 直链。
+   种子（可选，慢且会暴露你的 IP）：`magnet:?xt=urn:btih:1f2008bb47264e017fe2ad57b6ba9542b68af60b&dn=privacy-shield-v0.1.10.apk`
 2. **安装**：点开 APK，允许「安装未知来源应用」。
 3. **打开**：点中间的大按钮 → 选 **中级防护** → 系统弹 VPN 授权时点允许。
 
