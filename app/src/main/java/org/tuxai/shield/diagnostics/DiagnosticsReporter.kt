@@ -110,9 +110,24 @@ class DiagnosticsReporter(
      */
     suspend fun sendCrowdReport(domains: Collection<String>, installId: String): SendResult =
         withContext(Dispatchers.IO) {
-            val payload = ReportPayload.buildCrowd(installId, domains)
+            val snapshot = prefs.snapshot()
+            val payload = ReportPayload.buildCrowd(
+                installId = installId,
+                appVersion = appVersion(),
+                androidVersion = Build.VERSION.RELEASE.orEmpty(),
+                protectionLevel = when (snapshot.tier) {
+                    org.tuxai.shield.data.ProtectionTier.LOW -> "low"
+                    org.tuxai.shield.data.ProtectionTier.MID -> "medium"
+                    org.tuxai.shield.data.ProtectionTier.FULL -> "full"
+                },
+                blocklistVersion = blocklistVersionLabel,
+                domains = domains,
+            )
             post(payload, markDiagnostics = false)
         }
+
+    /** 由构造方注入，避免这里再持有仓库依赖。 */
+    var blocklistVersionLabel: String = "unknown"
 
     private suspend fun post(payload: String, markDiagnostics: Boolean): SendResult {
         return try {

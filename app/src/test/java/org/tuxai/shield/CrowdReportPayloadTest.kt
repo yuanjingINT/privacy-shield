@@ -11,9 +11,13 @@ class CrowdReportPayloadTest {
     @Test
     fun onlyDomainsAndIdentityAreSent() {
         val json = JSONObject(
-            ReportPayload.buildCrowd("install-1", listOf("ads.example.com", "track.example.net")),
+            ReportPayload.buildCrowd("install-1", "0.1.12", "14", "low", "2026.12.04-12",
+                listOf("ads.example.com", "track.example.net")),
         )
-        assertEquals(setOf("schema", "install_id", "custom_domains"), json.keys().asSequence().toSet())
+        assertEquals(
+            setOf("schema", "install_id", "app_version", "android_version", "protection_level", "blocklist_version", "custom_domains"),
+            json.keys().asSequence().toSet(),
+        )
         assertEquals(1, json.getInt("schema"))
         assertEquals("install-1", json.getString("install_id"))
         val domains = json.getJSONArray("custom_domains")
@@ -27,7 +31,7 @@ class CrowdReportPayloadTest {
     fun dedupesAndDropsInvalidEntries() {
         val json = JSONObject(
             ReportPayload.buildCrowd(
-                "id",
+                "id", "0.1.12", "14", "low", "v1",
                 listOf("ads.example.com", "ADS.example.com", "*.track.example.net", "bad", "", "x.y.z.example.org"),
             ),
         )
@@ -40,13 +44,13 @@ class CrowdReportPayloadTest {
     @Test
     fun capsAtOneHundredDomains() {
         val many = (1..250).map { "d$it.example.com" }
-        val json = JSONObject(ReportPayload.buildCrowd("id", many))
+        val json = JSONObject(ReportPayload.buildCrowd("id", "0.1.12", "14", "low", "v1", many))
         assertEquals(ReportPayload.MAX_CROWD_DOMAINS, json.getJSONArray("custom_domains").length())
     }
 
     @Test
     fun emptyListIsStillValidPayload() {
-        val json = JSONObject(ReportPayload.buildCrowd("", emptyList()))
+        val json = JSONObject(ReportPayload.buildCrowd("", "0.1.12", "14", "low", "v1", emptyList()))
         assertEquals("unknown-install", json.getString("install_id"))
         assertTrue(json.getJSONArray("custom_domains").length() == 0)
     }

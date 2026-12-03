@@ -335,9 +335,11 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
         crowdMessage = null
         viewModelScope.launch {
             val installId = settings.installId.ifBlank { "unknown-install" }
+            app.diagnosticsReporter.blocklistVersionLabel =
+                repository.current.versionLabel.ifBlank { repository.current.version.toString() }
             when (val result = app.diagnosticsReporter.sendCrowdReport(domains, installId)) {
                 is SendResult.Success ->
-                    crowdMessage = "已发送 ${domains.size} 条域名（只有域名本身，没有时间、次数或查询记录）"
+                    crowdMessage = "已发送 ${domains.size} 条域名（没有时间戳、次数或查询记录）"
                 is SendResult.RateLimited ->
                     crowdMessage = RateLimit.message(result.retryAfterSeconds)
                 is SendResult.Failed ->

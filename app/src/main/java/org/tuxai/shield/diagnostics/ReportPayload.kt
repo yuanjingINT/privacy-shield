@@ -60,10 +60,19 @@ object ReportPayload {
     const val MAX_CROWD_DOMAINS = 100
 
     /**
-     * 构造众包上报体：`schema` + `install_id` + `custom_domains[]`。
-     * 域名先去重、限 100 条、逐条做语法校验；一个都不会附带时间戳或计数。
+     * 构造众包上报体。接收端要求带上诊断白名单里的几个版本/档位字段（缺了整包 400），
+     * 但它们都不是行为数据：**没有时间戳、没有次数、没有任何未拦截的查询**。
+     *
+     * 域名先去重、限 100 条、逐条按接收端规则校验。
      */
-    fun buildCrowd(installId: String, domains: Collection<String>): String {
+    fun buildCrowd(
+        installId: String,
+        appVersion: String,
+        androidVersion: String,
+        protectionLevel: String,
+        blocklistVersion: String,
+        domains: Collection<String>,
+    ): String {
         val cleaned = domains.asSequence()
             .mapNotNull { reportableDomain(it) }
             .distinct()
@@ -72,6 +81,10 @@ object ReportPayload {
         val json = JSONObject()
         json.put("schema", 1)
         json.put("install_id", installId.ifBlank { "unknown-install" })
+        json.put("app_version", appVersion.take(32))
+        json.put("android_version", androidVersion.take(16))
+        json.put("protection_level", protectionLevel.take(16))
+        json.put("blocklist_version", blocklistVersion.take(32))
         json.put("custom_domains", org.json.JSONArray(cleaned))
         return json.toString()
     }

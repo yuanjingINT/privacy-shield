@@ -202,7 +202,7 @@ fun DiagnosticsScreen(viewModel: ShieldViewModel, onBack: () -> Unit) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
                         "已选 ${viewModel.crowdSelected.size} / ${viewModel.crowdPreviewDomains.size} 条。" +
-                            "只发送勾选的域名本身，不附带时间、次数或查询记录。",
+                            "只发送勾选的域名，外加 App 版本等校验字段；不带时间戳、次数或查询记录。",
                         style = MaterialTheme.typography.bodySmall,
                     )
                     Row {
