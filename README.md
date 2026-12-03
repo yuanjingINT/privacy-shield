@@ -2,6 +2,8 @@
 
 在未 root、未解锁 Bootloader 的 Android 手机上，按档位切断预装组件的监控与设备管理（DM）上报。
 
+**下载预览版**：[v0.1.0-preview](https://git.tuxai.org/personal/privacy-shield/-/releases)（`app-release.apk`，2.4 MB，自签名，见 [发布说明](docs/release-notes-v0.1.0-preview.md)）。
+
 目标机型：红米 K60 至尊版（HyperOS 3 / Android 16）；最低兼容 Android 11（API 30）。
 包名：`org.tuxai.shield`；协议：MIT。
 
@@ -27,6 +29,15 @@ cd privacy-shield
 ```
 
 首次构建会下载 Gradle 依赖。`settings.gradle.kts` 默认把华为云 / 阿里云 Maven 镜像放在官方源前面（`dl.google.com` 在部分网络不可达）；网络能直连 Google 时可以删掉这几行镜像。`local.properties` 里的 `sdk.dir` 指向本机 SDK。
+
+release 构建默认产出未签名 APK；要签名时在仓库根目录放 `keystore.properties`（已 gitignore）：
+
+```properties
+storeFile=/absolute/path/to/your.jks
+storePassword=...
+keyAlias=...
+keyPassword=...
+```
 
 安装：
 
