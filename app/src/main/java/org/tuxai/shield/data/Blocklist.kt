@@ -1,0 +1,155 @@
+package org.tuxai.shield.data
+
+import java.time.Instant
+import org.json.JSONArray
+import org.json.JSONObject
+
+data class BlocklistEntry(
+    val domain: String,
+    val category: String,
+    val packageName: String?,
+    val source: String?,
+    val verified: String?,
+)
+
+/**
+ * 不可变名单。解析失败或为空时返回 null，调用方保留旧名单。
+ *
+ * 匹配规则：allow 优先；其次精确域名；最后是 "." 开头的后缀条目（含子域）。
+ */
+class Blocklist(
+    val entries: List<BlocklistEntry>,
+    allowRaw: Set<String>,
+    val version: Int,
+    val updatedAtMillis: Long,
+) {
+    private val exact = HashSet<String>(entries.size.coerceAtLeast(4) * 2)
+    private val suffixes = ArrayList<String>()
+    private val allowExact = HashSet<String>()
+    private val allowSuffixes = ArrayList<String>()
+
+    init {
+        entries.forEach { entry ->
+            if (entry.domain.startsWith(".")) {
+                suffixes += entry.domain.removePrefix(".")
+            } else {
+                exact += entry.domain
+            }
+        }
+        allowRaw.forEach { raw ->
+            val normalized = normalize(raw)
+            if (normalized.startsWith(".")) allowSuffixes += normalized.removePrefix(".") else allowExact += normalized
+        }
+    }
+
+    val size: Int get() = entries.size
+
+    fun isBlocked(rawDomain: String): Boolean {
+        val domain = normalize(rawDomain)
+        if (domain.isEmpty()) return false
+        if (domain in allowExact) return false
+        if (allowSuffixes.any { domain == it || domain.endsWith(".$it") }) return false
+        if (domain in exact) return true
+        return suffixes.any { domain == it || domain.endsWith(".$it") }
+    }
+
+    companion object {
+        private val DOMAIN_PATTERN = Regex(
+            "^[.]?[a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?(\\.[a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?)*$",
+        )
+
+        fun normalize(raw: String): String = raw.trim().lowercase().trimEnd('.')
+
+        fun isValidDomain(raw: String): Boolean {
+            if (raw.isEmpty() || raw.length > 253) return false
+            if (!DOMAIN_PATTERN.matches(raw)) return false
+            return !raw.contains("..")
+        }
+
+        fun empty(): Blocklist = Blocklist(emptyList(), emptySet(), 0, 0L)
+
+        /**
+         * 同时兼容两种名单格式：
+         * 1. 本项目内置格式：{"version":1,"entries":[{"domain":...}],"allow":[...]}
+         * 2. kr22 接口格式：{"entries":[{"domain":...,"match":"exact|suffix","action":"block|allow",...}]}
+         *    也接受 items/domains/rules 作为数组键，或根节点直接是数组。
+         */
+        fun parse(json: String, fallbackUpdatedAt: Long): Blocklist? {
+            return try {
+                val trimmed = json.trim()
+                val root = if (trimmed.startsWith("[")) null else JSONObject(trimmed)
+                val array = when {
+                    root == null -> JSONArray(trimmed)
+                    else -> entriesArray(root) ?: return null
+                }
+
+                val parsed = ArrayList<BlocklistEntry>(array.length())
+                val allow = mutableSetOf<String>()
+                for (index in 0 until array.length()) {
+                    val item = array.opt(index)
+                    val obj = item as? JSONObject
+                    val rawDomain = when {
+                        obj != null -> normalize(obj.optString("domain", ""))
+                        item is String -> normalize(item)
+                        else -> ""
+                    }
+                    var domain = rawDomain
+                    if (domain.startsWith("*.")) domain = "." + domain.removePrefix("*.")
+                    if (domain.isEmpty() || !isValidDomain(domain)) continue
+
+                    val action = obj?.optString("action", "block")?.lowercase().orEmpty()
+                    val match = obj?.optString("match", "")?.lowercase().orEmpty()
+                    val suffix = domain.startsWith(".") || match.contains("suffix") || match.contains("wildcard")
+                    val normalized = if (suffix && !domain.startsWith(".")) ".$domain" else domain
+
+                    if (action == "allow") {
+                        allow += normalized
+                        continue
+                    }
+                    if (action.isNotEmpty() && action != "block" && action != "deny" && action != "reject") continue
+
+                    parsed += BlocklistEntry(
+                        domain = normalized,
+                        category = obj?.optString("category", "unknown")?.ifBlank { "unknown" } ?: "unknown",
+                        packageName = obj?.optString("package", "")?.ifBlank { null },
+                        source = obj?.optString("source", "")?.ifBlank { null },
+                        verified = obj?.optString("verified", "")?.ifBlank { null },
+                    )
+                }
+                if (parsed.isEmpty()) return null
+
+                root?.optJSONArray("allow")?.let { allowArray ->
+                    for (index in 0 until allowArray.length()) {
+                        val domain = normalize(allowArray.optString(index, ""))
+                        if (isValidDomain(domain)) allow += domain
+                    }
+                }
+
+                val updated = root?.let { node ->
+                    parseTime(node.optString("updated_at").ifBlank { node.optString("updatedAt") })
+                } ?: null
+
+                Blocklist(
+                    entries = parsed,
+                    allowRaw = allow,
+                    version = root?.optInt("version", 1) ?: 1,
+                    updatedAtMillis = updated ?: fallbackUpdatedAt,
+                )
+            } catch (_: Exception) {
+                null
+            }
+        }
+
+        private fun entriesArray(root: JSONObject): JSONArray? =
+            root.optJSONArray("entries")
+                ?: root.optJSONArray("items")
+                ?: root.optJSONArray("domains")
+                ?: root.optJSONArray("rules")
+
+        private fun parseTime(raw: String): Long? = try {
+            if (raw.isBlank()) null else Instant.parse(raw).toEpochMilli()
+        } catch (_: Exception) {
+            null
+        }
+    }
+}

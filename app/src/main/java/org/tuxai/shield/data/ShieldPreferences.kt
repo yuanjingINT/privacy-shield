@@ -1,0 +1,75 @@
+package org.tuxai.shield.data
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import java.io.IOException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+
+private val Context.shieldDataStore: DataStore<Preferences> by preferencesDataStore(name = "shield")
+
+data class ShieldSettings(
+    val tier: ProtectionTier = ProtectionTier.LOW,
+    val dohEndpoint: String = Defaults.DOH_ENDPOINT,
+    val blocklistUrl: String = Defaults.BLOCKLIST_URL,
+    val lastRefresh: Long = 0L,
+    val blockedTotal: Long = 0L,
+)
+
+class ShieldPreferences(context: Context) {
+    private val appContext = context.applicationContext
+
+    private object Keys {
+        val tier = stringPreferencesKey("tier")
+        val doh = stringPreferencesKey("doh_endpoint")
+        val blocklistUrl = stringPreferencesKey("blocklist_url")
+        val lastRefresh = longPreferencesKey("last_refresh")
+        val blockedTotal = longPreferencesKey("blocked_total")
+    }
+
+    val settings: Flow<ShieldSettings> = appContext.shieldDataStore.data
+        .catch { error ->
+            if (error is IOException) emit(androidx.datastore.preferences.core.emptyPreferences()) else throw error
+        }
+        .map { prefs ->
+            ShieldSettings(
+                tier = ProtectionTier.fromId(prefs[Keys.tier]),
+                dohEndpoint = prefs[Keys.doh] ?: Defaults.DOH_ENDPOINT,
+                blocklistUrl = prefs[Keys.blocklistUrl] ?: Defaults.BLOCKLIST_URL,
+                lastRefresh = prefs[Keys.lastRefresh] ?: 0L,
+                blockedTotal = prefs[Keys.blockedTotal] ?: 0L,
+            )
+        }
+
+    suspend fun snapshot(): ShieldSettings = settings.first()
+
+    suspend fun setTier(tier: ProtectionTier) {
+        appContext.shieldDataStore.edit { it[Keys.tier] = tier.id }
+    }
+
+    suspend fun setDohEndpoint(endpoint: String) {
+        appContext.shieldDataStore.edit { it[Keys.doh] = endpoint }
+    }
+
+    suspend fun setBlocklistUrl(url: String) {
+        appContext.shieldDataStore.edit { it[Keys.blocklistUrl] = url }
+    }
+
+    suspend fun setLastRefresh(millis: Long) {
+        appContext.shieldDataStore.edit { it[Keys.lastRefresh] = millis }
+    }
+
+    suspend fun addBlocked(count: Long) {
+        if (count <= 0) return
+        appContext.shieldDataStore.edit { prefs ->
+            prefs[Keys.blockedTotal] = (prefs[Keys.blockedTotal] ?: 0L) + count
+        }
+    }
+}

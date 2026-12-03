@@ -1,0 +1,151 @@
+package org.tuxai.shield.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import org.tuxai.shield.ShieldViewModel
+import org.tuxai.shield.data.ProtectionTier
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SettingsScreen(
+    viewModel: ShieldViewModel,
+    onBack: () -> Unit,
+    onOpenAdb: () -> Unit,
+    onOpenPrivacy: () -> Unit,
+) {
+    val settings = viewModel.settings
+    val info = viewModel.blocklistInfo
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("设置") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            item { SectionTitle("防护等级") }
+            items(ProtectionTier.entries) { tier ->
+                TierCard(tier = tier, selected = settings.tier == tier, onClick = { viewModel.selectTier(tier) })
+            }
+
+            item { SectionTitle("加密 DNS 端点（中级 / 最终）") }
+            item {
+                EndpointEditor(
+                    value = settings.dohEndpoint,
+                    label = "DoH 端点",
+                    onSave = viewModel::saveDohEndpoint,
+                )
+            }
+
+            item { SectionTitle("拦截名单") }
+            item {
+                Text(
+                    text = "${info.count} 个域名 · ${info.source} · ${formatTime(info.updatedAtMillis)}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            item {
+                EndpointEditor(
+                    value = settings.blocklistUrl,
+                    label = "名单地址",
+                    onSave = viewModel::saveBlocklistUrl,
+                )
+            }
+            item {
+                Button(onClick = viewModel::refreshBlocklist, enabled = !viewModel.refreshing) {
+                    if (viewModel.refreshing) {
+                        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                        Spacer(Modifier.size(8.dp))
+                    }
+                    Text("立即更新名单")
+                }
+            }
+
+            item { SectionTitle("无线 ADB") }
+            item {
+                SettingsRow(
+                    title = "停用预装组件",
+                    subtitle = "Phase 3 · 配对步骤与不可逆操作",
+                    onClick = onOpenAdb,
+                )
+            }
+
+            item { SectionTitle("其他") }
+            item {
+                SettingsRow(
+                    title = "隐私协议",
+                    subtitle = "采集什么、kr22 看到什么、保留多久",
+                    onClick = onOpenPrivacy,
+                )
+            }
+            item {
+                Text(
+                    text = "版本 0.1.0 · MIT 开源 · org.tuxai.shield",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(vertical = 12.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun EndpointEditor(value: String, label: String, onSave: (String) -> Unit) {
+    var text by remember(value) { mutableStateOf(value) }
+    Column(Modifier.fillMaxWidth()) {
+        OutlinedTextField(
+            value = text,
+            onValueChange = { text = it },
+            label = { Text(label) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            TextButton(onClick = { onSave(text) }) { Text("保存") }
+        }
+    }
+}

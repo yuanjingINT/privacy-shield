@@ -1,0 +1,242 @@
+package org.tuxai.shield.vpn
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.net.VpnService
+import android.os.Build
+import android.os.ParcelFileDescriptor
+import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.io.IOException
+import java.util.concurrent.Executors
+import kotlin.concurrent.thread
+import org.tuxai.shield.MainActivity
+import org.tuxai.shield.R
+import org.tuxai.shield.ShieldApp
+import org.tuxai.shield.data.Defaults
+import org.tuxai.shield.data.ProtectionTier
+
+/**
+ * 只接管 DNS 的 VpnService：
+ * tun 只有 10.111.222.2/32 一条路由，系统 resolver 指向它，其余流量不经过 tun。
+ */
+class ShieldVpnService : VpnService() {
+    companion object {
+        const val ACTION_START = "org.tuxai.shield.vpn.START"
+        const val ACTION_STOP = "org.tuxai.shield.vpn.STOP"
+        const val EXTRA_TIER = "tier"
+        const val EXTRA_DOH = "doh"
+        private const val NOTIFICATION_ID = 1001
+        private const val CHANNEL_ID = "shield_vpn"
+        private const val TUN_ADDRESS = "10.111.222.1"
+        private const val DNS_ADDRESS = "10.111.222.2"
+    }
+
+    private var tun: ParcelFileDescriptor? = null
+    private var worker: Thread? = null
+    private var engine: DnsEngine? = null
+    private val pool = Executors.newFixedThreadPool(4)
+
+    @Volatile
+    private var running = false
+
+    override fun onCreate() {
+        super.onCreate()
+        createNotificationChannel()
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        when (intent?.action) {
+            ACTION_START -> {
+                val tier = ProtectionTier.fromId(intent.getStringExtra(EXTRA_TIER))
+                val doh = intent.getStringExtra(EXTRA_DOH) ?: Defaults.DOH_ENDPOINT
+                startForegroundCompat(tier)
+                if (!establish(tier, doh)) {
+                    VpnState.fail("VPN 建立失败，请检查是否有其它 VPN 正在运行")
+                    stopEverything()
+                    return START_NOT_STICKY
+                }
+            }
+
+            ACTION_STOP -> {
+                stopEverything()
+                return START_NOT_STICKY
+            }
+
+            else -> {
+                stopSelf()
+                return START_NOT_STICKY
+            }
+        }
+        return START_REDELIVER_INTENT
+    }
+
+    private fun establish(tier: ProtectionTier, doh: String): Boolean {
+        teardownTun()
+        val builder = Builder()
+            .setSession(getString(R.string.app_name))
+            .setMtu(1500)
+            .addAddress(TUN_ADDRESS, 32)
+            .addDnsServer(DNS_ADDRESS)
+            .addRoute(DNS_ADDRESS, 32)
+            .setBlocking(true)
+        try {
+            builder.addDisallowedApplication(packageName)
+        } catch (_: Exception) {
+            // 拿不到自己的包名时忽略；没有默认路由，本应用流量本来也不会进 tun
+        }
+        val descriptor = try {
+            builder.establish()
+        } catch (error: Exception) {
+            null
+        } ?: return false
+
+        val repository = (application as ShieldApp).repository
+        engine = DnsEngine(
+            tier = tier,
+            dohEndpoint = doh,
+            blocklistProvider = { repository.current },
+            protect = { socket -> protect(socket) },
+            onBlocked = { VpnState.onBlocked() },
+        )
+        tun = descriptor
+        running = true
+        VpnState.set(ProtectionState.Running(tier))
+        worker = thread(name = "shield-dns-loop", isDaemon = true) {
+            readLoop(descriptor)
+        }
+        return true
+    }
+
+    private fun readLoop(descriptor: ParcelFileDescriptor) {
+        val input = FileInputStream(descriptor.fileDescriptor)
+        val output = FileOutputStream(descriptor.fileDescriptor)
+        val buffer = ByteArray(32_767)
+        try {
+            while (running) {
+                val read = try {
+                    input.read(buffer)
+                } catch (_: IOException) {
+                    break
+                }
+                if (read <= 0) continue
+                val packet = buffer.copyOf(read)
+                val udp = Ipv4.parseUdp(packet, read) ?: continue
+                if (udp.dstPort != 53) continue
+                val payload = packet.copyOfRange(udp.payloadOffset, udp.payloadOffset + udp.payloadLength)
+                val currentEngine = engine ?: continue
+                pool.execute {
+                    try {
+                        val response = currentEngine.resolve(payload) ?: return@execute
+                        val answer = Ipv4.buildResponse(udp, response)
+                        synchronized(output) {
+                            output.write(answer)
+                            output.flush()
+                        }
+                    } catch (_: Exception) {
+                        // 单个查询失败不影响循环
+                    }
+                }
+            }
+        } finally {
+            try {
+                input.close()
+            } catch (_: Exception) {
+            }
+            try {
+                output.close()
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    private fun stopEverything() {
+        running = false
+        teardownTun()
+        engine = null
+        VpnState.set(ProtectionState.Off)
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    private fun teardownTun() {
+        worker?.interrupt()
+        worker = null
+        try {
+            tun?.close()
+        } catch (_: Exception) {
+        }
+        tun = null
+    }
+
+    override fun onRevoke() {
+        running = false
+        teardownTun()
+        engine = null
+        VpnState.set(ProtectionState.Off)
+        super.onRevoke()
+        stopSelf()
+    }
+
+    override fun onDestroy() {
+        running = false
+        teardownTun()
+        engine = null
+        pool.shutdownNow()
+        super.onDestroy()
+    }
+
+    private fun createNotificationChannel() {
+        val manager = getSystemService(NotificationManager::class.java) ?: return
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            getString(R.string.notif_channel_name),
+            NotificationManager.IMPORTANCE_LOW,
+        ).apply {
+            description = getString(R.string.notif_channel_desc)
+            setShowBadge(false)
+        }
+        manager.createNotificationChannel(channel)
+    }
+
+    private fun buildNotification(tier: ProtectionTier): Notification {
+        val openIntent = PendingIntent.getActivity(
+            this,
+            1,
+            Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val stopIntent = PendingIntent.getService(
+            this,
+            2,
+            Intent(this, ShieldVpnService::class.java).setAction(ACTION_STOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        return NotificationCompat.Builder(this, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_shield)
+            .setContentTitle(getString(R.string.notif_running))
+            .setContentText("${getString(tier.titleRes)} · ${getString(tier.summaryRes)}")
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setContentIntent(openIntent)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+            .addAction(0, getString(R.string.notif_stop), stopIntent)
+            .build()
+    }
+
+    private fun startForegroundCompat(tier: ProtectionTier) {
+        val notification = buildNotification(tier)
+        val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+        } else {
+            0
+        }
+        ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, type)
+    }
+}

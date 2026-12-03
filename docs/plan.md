@@ -1,0 +1,246 @@
+# 隐私防护 App 技术方案
+
+> 状态：v0.1（骨架已可编译，DNS 拦截链路已实现；无线 ADB 那档为 Phase 3）
+> 适用机型：红米 K60 至尊版（HyperOS 3 / Android 16），最低兼容 Android 11（API 30）
+> 仓库：`personal/privacy-shield`（GitLab，MIT）
+
+## 1. 目标与非目标
+
+### 1.1 目标
+
+在**未 root、未解锁 Bootloader** 的零售机上，按档位逐步切断预装组件的监控与设备管理（DM）上报：
+
+| 档位 | 做什么 | 能挡住什么 |
+| --- | --- | --- |
+| 低级 | 本机 DNS 拦截（VpnService） | 靠域名解析上报的 DM / 遥测 / 反诈 SDK |
+| 中级 | 低级 + DNS 走 kr22 的 DoH（`https://dns.tuxai.org/dns-query`） | 同上，且解析内容对运营商 / Wi-Fi 不可见 |
+| 最终 | 中级 + 无线 ADB 用户级停用预装组件 | 连域名之外的直连 IP、SDK 内嵌解析、进程本身 |
+
+第三条是唯一真正"停掉组件"的手段，其余两条只是让组件解析不到目标、发不出数据。
+
+### 1.2 非目标
+
+- 不做全局代理 / 不做流量审计 / 不做广告拦截（只处理 DNS）。
+- 不修改 `/etc/hosts`、不写系统分区、不申请 root、不解锁 Bootloader。
+- 不绕过应用商店 / 不伪装系统应用 / 不申请 `QUERY_ALL_PACKAGES`。
+- 不处理 HTTPS 内容（不做中间人证书），因此 App 用 IP 直连或自带 DoH 时，前两档管不到。
+
+## 2. 威胁模型与拦截对象
+
+来源：`acxun/hyperos-dm-report`（公开审计），2026-11 整理。名单以 JSON 下发，App 内置一份种子，线上可热更新。
+
+| 包名 | 组件角色 | 上报域名 |
+| --- | --- | --- |
+| `com.mobiletools.systemhelper` | 联通 DM | `dm.wo.com.cn` |
+| `com.miui.dmregservice` | 移动 DM | `a.fxltsbl.com` |
+| `com.xiaomi.registration` | 电信注册 | `zzhc.vnet.cn`、`typdm.tydevice.com` |
+| `com.miui.misightservice` | 系统遥测 | `event-log.cnbj1.mi-fds.com` |
+| `com.miui.guardprovider` | AI 通话反诈 | `detection-aigc.engine.miui.com` |
+
+**明确不拦**：`api.installer.xiaomi.com`（应用安装/校验链路，拦住会导致装不了应用）。代码里做了硬性 allowlist，即使名单被误改也不会拦截（有单元测试锁死）。
+
+注意：审计报告给的是「包名 → 域名」的对应关系，不代表这些域名只被该包使用，也不代表域名之外没有备用上报通道。名单每条都带 `source` 字段，核不到的标 `unverified`，App 里不会把「待核」条目当成确定事实展示。
+
+## 3. 总体架构
+
+```
+┌───────────────────────────── App 进程 ─────────────────────────────┐
+│  MainActivity (Compose, MD3)                                        │
+│    ├─ HomeScreen      大按钮 + 三档选择                              │
+│    ├─ SettingsScreen  名单/端点/更新/隐私协议                         │
+│    └─ AdbScreen       Phase 3：配对 + 停用（当前仅说明与状态机）       │
+│  ShieldViewModel ── DataStore（档位、端点、名单 URL、计数）           │
+│  BlocklistRepository ── assets 种子 / filesDir 缓存 / HTTPS 热更新    │
+└───────────────┬─────────────────────────────────────────────────────┘
+                │ startForegroundService(ACTION_START, tier)
+┌───────────────▼─────────────────────────────────────────────────────┐
+│  ShieldVpnService : VpnService                                      │
+│    Builder: 10.111.222.1/32 + DNS 10.111.222.2/32 + route /32       │
+│    ├─ 读 tun：只解析 IPv4/UDP/53                                     │
+│    ├─ 命中名单 → 合成应答（A→0.0.0.0，AAAA→空 NOERROR）              │
+│    └─ 未命中 → 上游：低级=UDP，中级/最终=DoH POST                     │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+模块即包，单 module（`app`），不拆 Gradle 子模块：体量小，拆了反而增加构建负担。目录：
+
+```
+app/src/main/java/org/tuxai/shield/
+  MainActivity.kt        UI 宿主、VPN 授权、通知权限
+  ShieldViewModel.kt     状态与动作
+  data/                  ProtectionTier、Preferences(DataStore)、Blocklist
+  vpn/                   ShieldVpnService、DnsWire、Ipv4、DohClient、UdpUpstream、VpnState
+  ui/                    Theme、HomeScreen、SettingsScreen、PrivacyScreen、AdbScreen
+  adb/                   Phase 3：配对状态机与不可逆操作清单（当前无协议实现）
+```
+
+## 4. 三档防护与状态机
+
+### 4.1 状态
+
+```
+        ┌─────────┐  toggle/切档   ┌────────────┐  授权成功  ┌──────────────┐
+        │  OFF    │ ─────────────▶ │ PREPARING  │ ─────────▶ │ RUNNING(tier)│
+        └─────────┘                └────────────┘            └──────────────┘
+             ▲                          │ 拒绝/失败               │ toggle off
+             │                          ▼                         │ 或 onRevoke
+             │                     ┌─────────┐                    │
+             └─────────────────────│  ERROR  │◀───────────────────┘
+                                   └─────────┘
+```
+
+- `PREPARING`：已调 `VpnService.prepare()`，等系统授权界面返回。
+- `RUNNING(tier)`：tun 已建立，DNS 拦截生效；切档不重连 VPN，只重建引擎里的上游策略（实现上是停掉服务再起，保证 tun 参数与档位一致）。
+- `ERROR`：建立失败或 DoH 不可用导致无法解析；UI 显示原因，按钮回到 OFF 外观，但保留最后一次错误。
+- 进程被杀：`START_STICKY` + 已保存档位，重建服务；系统「始终开启的 VPN」不启用（避免开机自启拖慢）。
+- `onRevoke()`：用户或系统在别处断开 VPN → 服务停止，状态回 OFF（不回弹开关）。
+
+### 4.2 开关语义
+
+- 关：停服务、拆 tun、清通知。
+- 开：用当前档位启动；当前档位是「最终」时，ADB 部分不阻塞 DNS 拦截（两者独立，ADB 未连上时只显示提示）。
+- 切档：仅当已开启时立即按新档位重启；关闭状态下只记偏好，不动服务。
+
+## 5. VpnService 如何只接管 DNS
+
+关键点：**不设默认路由**。
+
+```
+addAddress("10.111.222.1", 32)      // tun 自身地址，必须给
+addDnsServer("10.111.222.2")        // 系统 resolver 指向这里
+addRoute("10.111.222.2", 32)        // 只有去这个地址的包进 tun
+setMtu(1500) / setBlocking(true)
+addDisallowedApplication(自己)      // 自己的 DoH 请求不进入 tun
+```
+
+因为没有任何 `0.0.0.0/0` 路由，除了发往 `10.111.222.2:53` 的 DNS 查询，其余流量（含 IPv6）完全走原网络。系统把 `10.111.222.2` 设为首选 resolver，App 通过系统 API 解析时查询就落进 tun。
+
+数据流：
+
+1. 系统 resolver 向 `10.111.222.2:53` 发 UDP 查询 → 因 `/32` 路由进入 tun。
+2. 服务从 tun 读 IPv4 包，只处理 `proto=17` 且 `dport=53`；解析 DNS 头与 question。
+3. 命中名单：合成应答写回 tun。`A` 返回 `0.0.0.0`（TTL 300），`AAAA` 返回空 NOERROR，其它类型（HTTPS/SVCB 等）返回空 NOERROR，阻止客户端拿地址或走 SVCB 绕过。保留原 query 的 EDNS0 OPT，避免部分 resolver 拒收。
+4. 未命中：
+   - 低级：明文 UDP 转发到 `223.5.5.5`、`119.29.29.29`（`protect()` 过的 socket）。
+   - 中级/最终：RFC 8484 DoH `POST application/dns-message` 到 kr22 端点；响应校验 ID 一致、长度合法才写回。DoH 失败返回 SERVFAIL，**不静默降级到明文**（降级会让中级档名不副实）。
+5. 写回：交换 IP/端口，重算 IPv4 头校验，UDP 校验置 0（IPv4 合法），单线程写 tun 并加锁。
+
+### 5.1 这套方案的边界（必须写进 UI 与协议）
+
+| 场景 | 结果 |
+| --- | --- |
+| App 用系统 resolver（绝大多数） | ✅ 被拦 / 被转发 |
+| App 自带 DoH/DoT、直接 `8.8.8.8:53`、或用 IP 直连 | ❌ 拦不到，第二档也管不到（VPN 只接管系统 resolver 指向的地址） |
+| 系统「私人 DNS」(DoT) 开启 | ❌ 系统绕过我们设置的 DNS，域名拦截整体失效。UI 检测到会提示关闭 |
+| 查询走了 TCP/53 | ❌ 未实现 TCP DNS（极少见；可能表现为个别解析超时） |
+| 已建立的长连接 / 缓存 | ⚠️ 开启前建立的连接不受影响，需要杀进程或等重连 |
+| IPv6-only 网络 | ⚠️ 我们下发的是 IPv4 DNS，必要时回退系统解析 |
+
+正因如此，「最终」档才是唯一能真正停掉组件的那一档。
+
+## 6. 权限清单
+
+| 权限 / 声明 | 为什么需要 | 不给会怎样 | 备注 |
+| --- | --- | --- | --- |
+| `INTERNET` | 拉名单、DoH | 只能用内置名单、中级档不可用 | 普通权限 |
+| `VpnService`（`BIND_VPN_SERVICE` + intent-filter） | 建 tun、接管 DNS | 低级/中级档不可用 | 首次开启弹系统授权框 |
+| `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_SPECIAL_USE`（`specialUse`，子类型 `vpn-dns-filter`） | Android 14+ 前台服务要求 | 服务被系统杀、拦截时断时续 | targetSdk 35 必须声明 |
+| `POST_NOTIFICATIONS` | 常驻通知（VPN 必须有可见通知） | 拦截仍工作，但用户看不到状态 | Android 13+ 运行时申请 |
+| `ACCESS_NETWORK_STATE` | 网络切换时重建上游 socket | 切 Wi-Fi/流量后可能暂时解析失败 | 普通权限 |
+
+**不申请**：`QUERY_ALL_PACKAGES`（ADB 档靠 `pm list packages` 拿列表，不需要）、位置、通讯录、存储、`READ_LOGS`、`READ_PHONE_STATE`、无障碍、设备管理员。App 不读剪贴板、不读已安装应用列表（ADB 档的包名由用户配对后通过 shell 查询，且只在内存里比对名单）。
+
+## 7. 无线 ADB（Shizuku 式）——Phase 3
+
+### 7.1 原理
+
+Android 11+ 的「无线调试」分两个端口：配对端口（随机）与调试端口（默认 5555）。配对走 SPAKE2（`adb pair` 协议），用 6 位配对码换取 ADB 公钥信任；之后用普通 ADB 协议连 5555，执行 `pm uninstall --user 0 <包名>`。
+
+参考 Shizuku 的做法：配对与连接都在本机完成（App 直接连 `127.0.0.1` 的配对端口），不需要电脑。实现上需要：TLS + SPAKE2 配对协议、ADB 帧协议、密钥对生成与保存（应用私有目录）。这部分工作量大，v0.1 只落状态机、UI 说明和不可逆操作清单，协议实现放 Phase 3，避免半成品误伤系统。
+
+替代路径（不写代码也能用）：用户自己在「开发者选项 → 无线调试」里配对，用电脑执行同样的 `pm uninstall --user 0`；App 的「最终」档会给出可直接复制的命令清单。
+
+### 7.2 用户需要做什么
+
+1. 设置 → 关于手机 → 连点版本号开启开发者选项。
+2. 开发者选项 → 无线调试 → 打开；点「使用配对码配对设备」，得到 IP:端口 + 6 位码。
+3. App 内输入 IP:端口 与配对码 → 配对（密钥存本机）。
+4. 确认要停用的组件清单（逐条显示包名 + 作用 + 影响）。
+5. 执行停用；App 记录执行结果，提供「一键恢复」。
+
+### 7.3 不可逆 / 可逆
+
+| 操作 | 可逆性 | 说明 |
+| --- | --- | --- |
+| `pm uninstall --user 0 <pkg>` | ✅ 可恢复 | 只对当前用户卸载，APK 仍在系统分区；`cmd package install-existing <pkg>` 可恢复。**不是**删系统分区文件 |
+| 停用 DM / 注册组件 | ⚠️ 部分功能受影响 | 可能影响运营商 DM 注册、查找手机、系统更新推送、AI 通话反诈；恢复后一般可用，但注册状态可能要重新走一遍 |
+| 系统 OTA 升级 | ❌ 会恢复 | 升级后用户级卸载状态被清空，需重新执行；这是预期行为，不是 bug |
+| 已上报的数据 | ❌ 不可撤回 | 停用只阻止之后的上报，之前发出去的数据收不回来 |
+| 账号 / 设备绑定 | ⚠️ 不会自动解除 | 小米账号、运营商侧的设备登记不受影响，需要用户自己去解除 |
+| 关闭无线调试 | ✅ 立即失效 | ADB 授权随之失效；App 保存的密钥不再可用，重配即可 |
+| 误停用导致功能异常 | ⚠️ 可恢复但麻烦 | 极端情况可能需要恢复出厂/线刷；因此 App 强制二次确认 + 提供恢复命令，不提供「全部停用」一键按钮 |
+
+App 不做：不写 `/system`、不 `pm disable`（系统应用可能引起开机异常）、不改 `settings` 全局项、不 root。
+
+## 8. 名单热更新
+
+接口按运维给的定义：`GET https://dns.tuxai.org/shield/list.json`，字段 `domain / match / action / category / source`：
+
+```json
+{
+  "version": 7,
+  "updated_at": "2026-12-03T21:57:00+08:00",
+  "entries": [
+    {"domain": "dm.wo.com.cn", "match": "exact", "action": "block", "category": "carrier-dm", "source": "acxun/hyperos-dm-report report_public.md"},
+    {"domain": "a.fxltsbl.com", "match": "suffix", "action": "block"},
+    {"domain": "api.installer.xiaomi.com", "match": "exact", "action": "allow"}
+  ]
+}
+```
+
+- 内置 `assets/blocklist.json` 作种子（同样字段），断网可用；缓存在 `filesDir/blocklist.cache.json`。
+- 解析器兼容：根节点数组、`entries/items/domains/rules` 任一数组键、`action` 缺省视为 block、`match` 含 suffix/wildcard 或域名以 `.`/`*.` 开头视为后缀。
+- 更新：启动时若缓存超过 12 小时则在后台拉取；设置页提供「立即更新」。仅接受 `https://`，限制 1 MiB，逐条校验域名（不含 `..`、长度 ≤253）。
+- 解析失败 / 条目为空 / 网络错误 → 保留旧名单，UI 显示来源与时间；不会把失败当成功。
+- 匹配：精确 + 后缀；`allow` 优先于 block。
+- 热更新地址默认 `https://dns.tuxai.org/shield/list.json`，设置页可改。
+- **当前状态（2026-12-03）**：`dns.tuxai.org` 仍是 NXDOMAIN、证书自签，拉取会失败并回退内置名单——这是联调前的预期状态，不是代码问题。样例见 `docs/kr22-list-example.json`。
+
+## 9. 隐私与数据流
+
+App 端：
+
+- 不采集设备标识、不采集使用行为、无第三方 SDK、无崩溃上报。
+- 只在本机 DataStore 保存：档位、DoH 端点、名单地址、名单更新时间、累计拦截计数（**不保存被拦域名**）。
+- 名单请求与 DoH 请求只带 DNS 报文本身；DoH 不带 Cookie / UA / 设备信息。
+
+kr22 端（由运维负责，文档需与实现一致）：
+
+- 能看到：源 IP、查询域名、查询时间、查询类型、响应码。
+- 看不到：HTTPS 内容、App 身份（除 IP 外）、设备型号。
+- 保留期限与访问控制由运维在其侧文档中声明；本项目默认要求 7 天滚动删除，不用于画像、不出售、不共享给第三方（法律强制除外）。
+
+详见 `docs/privacy-policy.md`。
+
+## 10. 测试计划
+
+1. JVM 单测：DNS 报文解析/合成（A/AAAA/EDNS0/异常包）、名单匹配、allowlist 生效、IPv4/UDP 校验和。
+2. 真机（K60 至尊版，HyperOS 3 / Android 16）：
+   - 三档开关、杀进程后恢复、切档、系统「始终开启 VPN」、通知权限拒绝。
+   - 拦截回归：`dig @10.111.222.2 dm.wo.com.cn`（用 adb 或 termux）应得 `0.0.0.0`；`api.installer.xiaomi.com` 必须正常解析、能装应用。
+3. 影响面回归（运维侧日志配合）：安装/更新应用、小米账号登录、推送、定位、通话，观察 24h 无异常再进下一档。
+4. 隐私自查：抓包确认中级档无明文 53 出网、App 无多余请求。
+
+## 11. 里程碑
+
+- M1（本轮）：方案 + 仓库 + 可编译骨架 + MD3 主界面 + DNS 拦截链路 + 隐私协议。
+- M2：真机联调、名单接口对接、DoH 加固验收、隐私 DNS 检测提示。
+- M3：无线 ADB 配对与停用/恢复（Shizuku 式），逐组件确认影响面。
+
+## 12. 需要拍板 / 待核
+
+1. 应用显示名（暂定「隐私防护」，包名 `org.tuxai.shield` 已定）。
+2. 是否上架应用商店（影响签名、隐私政策链接、权限说明文案）。
+3. 名单 JSON 的最终 URL 与字段（等运维）。
+4. DoH 端点最终地址、证书与日志保留策略（等运维）。
+5. 「最终」档默认停用哪些包（建议先 3 个：两个 DM + misight，guardprovider 影响反诈通话，单独勾选）。

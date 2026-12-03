@@ -1,0 +1,106 @@
+package org.tuxai.shield
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.tuxai.shield.data.Blocklist
+
+class BlocklistTest {
+    private val json = """
+        {
+          "version": 3,
+          "updated_at": "2026-12-03T00:00:00Z",
+          "entries": [
+            {"domain": "dm.wo.com.cn", "category": "carrier-dm", "package": "com.mobiletools.systemhelper", "source": "acxun/hyperos-dm-report"},
+            {"domain": "event-log.cnbj1.mi-fds.com", "category": "telemetry"},
+            {"domain": ".mi-fds.com", "category": "telemetry-suffix"},
+            {"domain": "bad..domain", "category": "invalid"},
+            {"domain": "UPPER.CASE.COM", "category": "carrier-dm"}
+          ],
+          "allow": ["api.installer.xiaomi.com"]
+        }
+    """.trimIndent()
+
+    @Test
+    fun parsesAndMatchesExactDomains() {
+        val list = Blocklist.parse(json, 0L)
+        assertNotNull(list)
+        assertEquals(4, list!!.size) // 非法条目被丢弃
+        assertEquals(3, list.version)
+        assertTrue(list.updatedAtMillis > 0)
+        assertTrue(list.isBlocked("dm.wo.com.cn"))
+        assertTrue(list.isBlocked("DM.WO.COM.CN"))
+        assertTrue(list.isBlocked("dm.wo.com.cn."))
+    }
+
+    @Test
+    fun suffixEntriesCoverSubdomains() {
+        val list = Blocklist.parse(json, 0L)!!
+        assertTrue(list.isBlocked("event-log.cnbj1.mi-fds.com"))
+        assertTrue(list.isBlocked("events.other.mi-fds.com"))
+        assertFalse(list.isBlocked("mi-fds.com.attacker.example"))
+    }
+
+    @Test
+    fun allowlistAlwaysWins() {
+        val list = Blocklist.parse(json, 0L)!!
+        assertFalse(list.isBlocked("api.installer.xiaomi.com"))
+        // 即使名单里出现该域名也不会拦
+        val forced = Blocklist.parse(
+            """{"entries":[{"domain":"api.installer.xiaomi.com"}],"allow":["api.installer.xiaomi.com"]}""",
+            0L,
+        )!!
+        assertFalse(forced.isBlocked("api.installer.xiaomi.com"))
+    }
+
+    @Test
+    fun rejectsBrokenOrEmptyJson() {
+        assertEquals(null, Blocklist.parse("{not json", 0L))
+        assertEquals(null, Blocklist.parse("""{"entries":[]}""", 0L))
+        assertEquals(null, Blocklist.parse("""{"entries":[{"domain":"bad..domain"}]}""", 0L))
+    }
+
+    @Test
+    fun normalizesDomain() {
+        assertEquals("a.b.c", Blocklist.normalize("  A.B.C. "))
+        assertTrue(Blocklist.isValidDomain("a.b.c"))
+        assertFalse(Blocklist.isValidDomain("-bad.com"))
+        assertFalse(Blocklist.isValidDomain("bad..com"))
+        assertFalse(Blocklist.isValidDomain(""))
+    }
+
+    @Test
+    fun parsesKr22ApiFormat() {
+        val list = Blocklist.parse(
+            """
+            {
+              "version": 7,
+              "updated_at": "2026-12-03T13:57:00Z",
+              "entries": [
+                {"domain": "dm.wo.com.cn", "match": "exact", "action": "block", "category": "carrier-dm", "source": "report"},
+                {"domain": "a.fxltsbl.com", "match": "suffix", "action": "block"},
+                {"domain": "api.installer.xiaomi.com", "match": "exact", "action": "allow"}
+              ]
+            }
+            """.trimIndent(),
+            0L,
+        )
+        assertNotNull(list)
+        assertEquals(2, list!!.size)
+        assertEquals(7, list.version)
+        assertTrue(list.isBlocked("dm.wo.com.cn"))
+        assertTrue(list.isBlocked("a.fxltsbl.com"))
+        assertTrue(list.isBlocked("m.a.fxltsbl.com"))
+        assertFalse(list.isBlocked("api.installer.xiaomi.com"))
+    }
+
+    @Test
+    fun parsesRootArrayFormat() {
+        val list = Blocklist.parse("""["dm.wo.com.cn", "a.fxltsbl.com"]""", 0L)
+        assertNotNull(list)
+        assertEquals(2, list!!.size)
+        assertTrue(list.isBlocked("a.fxltsbl.com"))
+    }
+}

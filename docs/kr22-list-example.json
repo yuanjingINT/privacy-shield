@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-03T21:57:00+08:00",
+  "entries": [
+    {
+      "domain": "dm.wo.com.cn",
+      "match": "exact",
+      "action": "block",
+      "category": "carrier-dm",
+      "package": "com.mobiletools.systemhelper",
+      "source": "acxun/hyperos-dm-report report_public.md"
+    },
+    {
+      "domain": "a.fxltsbl.com",
+      "match": "exact",
+      "action": "block",
+      "category": "carrier-dm",
+      "package": "com.miui.dmregservice",
+      "source": "acxun/hyperos-dm-report report_public.md"
+    },
+    {
+      "domain": "zzhc.vnet.cn",
+      "match": "exact",
+      "action": "block",
+      "category": "carrier-dm",
+      "package": "com.xiaomi.registration",
+      "source": "acxun/hyperos-dm-report report_public.md"
+    },
+    {
+      "domain": "typdm.tydevice.com",
+      "match": "exact",
+      "action": "block",
+      "category": "carrier-dm",
+      "package": "com.xiaomi.registration",
+      "source": "acxun/hyperos-dm-report report_public.md"
+    },
+    {
+      "domain": "event-log.cnbj1.mi-fds.com",
+      "match": "exact",
+      "action": "block",
+      "category": "telemetry",
+      "package": "com.miui.misightservice",
+      "source": "acxun/hyperos-dm-report report_public.md"
+    },
+    {
+      "domain": "detection-aigc.engine.miui.com",
+      "match": "exact",
+      "action": "block",
+      "category": "aigc-guard",
+      "package": "com.miui.guardprovider",
+      "source": "acxun/hyperos-dm-report report_public.md"
+    },
+    {
+      "domain": "api.installer.xiaomi.com",
+      "match": "exact",
+      "action": "allow",
+      "category": "installer",
+      "source": "应用安装链路，必须放行"
+    }
+  ]
+}

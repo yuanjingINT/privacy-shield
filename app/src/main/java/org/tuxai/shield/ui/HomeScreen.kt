@@ -1,0 +1,113 @@
+package org.tuxai.shield.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import org.tuxai.shield.ShieldViewModel
+import org.tuxai.shield.data.ProtectionTier
+import org.tuxai.shield.vpn.ProtectionState
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HomeScreen(
+    state: ProtectionState,
+    activeTier: ProtectionTier,
+    blockedCount: Long,
+    viewModel: ShieldViewModel,
+    onToggle: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onOpenPrivacy: () -> Unit,
+) {
+    val running = state is ProtectionState.Running
+    val busy = state is ProtectionState.Preparing
+    val statusText = when (state) {
+        ProtectionState.Off -> "防护未开启"
+        ProtectionState.Preparing -> "正在启动…"
+        is ProtectionState.Running -> stringResource(state.tier.titleRes) + "运行中"
+        is ProtectionState.Failed -> state.message
+    }
+    val info = viewModel.blocklistInfo
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("隐私防护") },
+                actions = {
+                    IconButton(onClick = onOpenSettings) {
+                        Icon(Icons.Filled.Settings, contentDescription = "设置")
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Spacer(Modifier.height(8.dp))
+            StatusPill(statusText, running)
+            Spacer(Modifier.height(16.dp))
+            BigShieldButton(active = running, busy = busy, onClick = onToggle)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = if (running) "本次已拦截 $blockedCount 次查询" else "点一下开启防护",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(28.dp))
+            Text(
+                text = "防护等级",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(8.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                ProtectionTier.entries.forEach { tier ->
+                    TierCard(
+                        tier = tier,
+                        selected = activeTier == tier,
+                        onClick = { viewModel.selectTier(tier) },
+                    )
+                }
+            }
+            Spacer(Modifier.height(20.dp))
+            Text(
+                text = "名单 ${info.count} 个域名 · ${info.source} · ${formatTime(info.updatedAtMillis)}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            TextButton(onClick = onOpenPrivacy) {
+                Text("隐私协议：采集什么、kr22 看到什么")
+            }
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}
