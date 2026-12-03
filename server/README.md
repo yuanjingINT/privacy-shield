@@ -7,7 +7,7 @@
 
 | 路径 | 作用 |
 |---|---|
-| `list/list.json` | 当前名单（52 条 = 40 block + 12 allow） |
+| `list/list.json` | 当前名单（63 条 = 51 block + 12 allow） |
 | `list/list.json.minisig` | ed25519 签名（minisign legacy，App 验这个） |
 | `list/list.pub` | 公钥（App 内置原始 32 字节，见 `docs/trust-model.md`） |
 | `scripts/gen-blocklist.sh` | 由名单生成 stage1/stage2 dnsmasq 配置 |
