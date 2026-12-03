@@ -1,0 +1,33 @@
+# F-Droid 构建配方草案（字段核对过 Build_Metadata_Reference）
+# 状态：草案，**未提交**。0.1.14 打 tag 后把 commit 填成正式提交，再提到 gitlab.com/fdroid/fdroiddata。
+Categories:
+  - Internet
+  - Security
+License: MIT
+AuthorName: yuanjingINT
+WebSite: https://github.com/yuanjingINT/privacy-shield
+SourceCode: https://github.com/yuanjingINT/privacy-shield
+IssueTracker: https://github.com/yuanjingINT/privacy-shield/issues
+
+RepoType: git
+Repo: https://github.com/yuanjingINT/privacy-shield
+
+Builds:
+  - versionName: 0.1.14
+    versionCode: 15
+    commit: __COMMIT__
+    gradle:
+      - yes
+
+MaintainerNotes: |
+  本项目默认 DoH 端点为 https://dns.tuxai.org/dns-query，但设置页提供两个可自由编辑的输入框：
+  - 「DoH 端点」：SettingsScreen.kt:100（保存后立即生效）
+  - 「名单地址」：SettingsScreen.kt:126
+  服务端本身 MIT 开源在本仓库 server/ 下，可自行部署后把上面两个地址指向自己的实例。
+  按 Anti-Features 原文（有简单配置项可指向可自建替代服务器即豁免），本应用不应标 TetheredNet。
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+UpdateCheckName: org.tuxai.shield
+CurrentVersion: 0.1.14
+CurrentVersionCode: 15
