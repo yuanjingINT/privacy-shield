@@ -85,6 +85,13 @@ class UpdateRepository(
         onProgress: (Float) -> Unit,
     ): File = withContext(Dispatchers.IO) {
         val target = File(appContext.cacheDir, "update-${manifest.versionCode}.apk")
+        // 上次下完但没装成（例如还没允许安装未知应用）：校验通过就直接复用，不重复下载
+        if (target.isFile && target.length() == manifest.apkSize &&
+            UpdateHashing.sha256Hex(target).equals(manifest.apkSha256, ignoreCase = true)
+        ) {
+            onProgress(1f)
+            return@withContext target
+        }
         if (target.exists()) target.delete()
         val connection = (URL(manifest.apkUrl).openConnection() as HttpsURLConnection).apply {
             connectTimeout = 15_000

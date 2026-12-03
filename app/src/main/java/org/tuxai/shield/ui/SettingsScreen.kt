@@ -21,6 +21,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -37,11 +39,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import android.content.ClipData
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import android.content.ClipboardManager
 import android.os.Build
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import org.tuxai.shield.ShieldViewModel
 import org.tuxai.shield.data.Feedback
+import org.tuxai.shield.data.ImeCheck
 import org.tuxai.shield.data.ProtectionTier
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -191,6 +198,9 @@ fun SettingsScreen(
                 )
             }
 
+            item { SectionTitle("输入法检查") }
+            item { ImeCheckCard(viewModel) }
+
             item { SectionTitle("版本与更新") }
             item {
                 SettingsRow(
@@ -228,6 +238,68 @@ fun SettingsScreen(
         }
     }
 
+}
+
+@Composable
+private fun ImeCheckCard(viewModel: ShieldViewModel) {
+    val context = LocalContext.current
+    val current = remember {
+        runCatching { ImeCheck.read(context) }.getOrNull()
+    }
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = if (current?.riskyVendor != null) colors.errorContainer.copy(alpha = 0.55f) else colors.surfaceVariant.copy(alpha = 0.35f),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (current == null) {
+                Text("读不到当前输入法，可能被系统限制。", style = MaterialTheme.typography.bodySmall)
+                return@Column
+            }
+            Text(
+                "当前输入法：${current.riskyVendor ?: current.packageName}",
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Text(
+                current.packageName,
+                fontFamily = FontFamily.Monospace,
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.onSurfaceVariant,
+            )
+            if (current.riskyVendor != null) {
+                Text(
+                    "怎么办，按有效顺序：① 优先选「离线 / 基础 / 单机模式」的输入法（实测零流量的有讯飞基础输入、微信输入法单机模式）；" +
+                        "② 其次到系统设置里关掉这个输入法的联网权限（关掉后本地打字正常，只是云输入、词库同步、语音消失）；" +
+                        "③ 最后才是靠本应用拦域名。",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                Text(
+                    "为什么把拦域名放最后：拦不全。输入法可以直连 IP 或走自己的 DoH；实测即使标称「不联网」的基础模式，" +
+                        "搜狗、豆包仍会连自家服务器，搜狗完整模式 2 分钟能发出几十万字节。装上本应用不等于安全，这一步要你自己动手。",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.onSurfaceVariant,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = {
+                        runCatching {
+                            context.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        }
+                    }) { Text("输入法设置") }
+                    TextButton(onClick = {
+                        runCatching {
+                            val uri = Uri.fromParts("package", current.packageName, null)
+                            context.startActivity(
+                                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                            )
+                        }
+                    }) { Text("该应用设置（关联网）") }
+                }
+            } else {
+                Text("没命中已知会联网的输入法；本页只提示，不修改任何设置。", style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
 }
 
 @Composable

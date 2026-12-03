@@ -28,8 +28,20 @@ object UpdateState {
  * 没有任何静默安装的可能：系统一定会让用户确认；本类只负责把校验过的字节交给系统。
  */
 object UpdateInstaller {
-    suspend fun startInstall(context: Context, apk: File): Result<Unit> = withContext(Dispatchers.IO) {
+    sealed interface StartResult {
+        data object Started : StartResult
+
+        /** 系统设置里还没允许「安装未知应用」，需要引导用户去开。 */
+        data object NeedsInstallPermission : StartResult
+
+        data class Failed(val message: String) : StartResult
+    }
+
+    suspend fun startInstall(context: Context, apk: File): StartResult = withContext(Dispatchers.IO) {
         try {
+            if (!context.packageManager.canRequestPackageInstalls()) {
+                return@withContext StartResult.NeedsInstallPermission
+            }
             val installer = context.packageManager.packageInstaller
             val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
             val sessionId = installer.createSession(params)
@@ -48,10 +60,18 @@ object UpdateInstaller {
                 )
                 session.commit(pending.intentSender)
             }
-            Result.success(Unit)
+            StartResult.Started
         } catch (error: Exception) {
-            Result.failure(error)
+            StartResult.Failed(error.message ?: "安装会话创建失败")
         }
+    }
+
+    /** 引导去系统「安装未知应用」开关；Activity 由系统打开，App 不代劳。 */
+    fun openInstallPermissionSettings(context: Context) {
+        val intent = Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
+            .setData(android.net.Uri.parse("package:${context.packageName}"))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { context.startActivity(intent) }
     }
 }
 

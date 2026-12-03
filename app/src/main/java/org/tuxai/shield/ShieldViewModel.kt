@@ -188,10 +188,19 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             try {
                 val file = updateRepository.download(manifest) { progress -> updateProgress = progress }
-                val installed = UpdateInstaller.startInstall(getApplication(), file)
-                installed.onFailure {
-                    updateError = "安装失败：${it.message ?: "未知错误"}"
-                    updateDialogVisible = true
+                when (val started = UpdateInstaller.startInstall(getApplication(), file)) {
+                    UpdateInstaller.StartResult.Started -> Unit
+
+                    UpdateInstaller.StartResult.NeedsInstallPermission -> {
+                        updateError = "还差一步：系统设置里要允许本应用「安装未知应用」，已帮你打开该开关。"
+                        updateDialogVisible = true
+                        UpdateInstaller.openInstallPermissionSettings(getApplication())
+                    }
+
+                    is UpdateInstaller.StartResult.Failed -> {
+                        updateError = "安装失败：${started.message}"
+                        updateDialogVisible = true
+                    }
                 }
             } catch (error: Exception) {
                 updateError = "下载或校验失败：${error.message ?: "网络错误"}"

@@ -77,6 +77,15 @@ fun BlocklistScreen(viewModel: ShieldViewModel, onBack: () -> Unit) {
             }
             baseGroups.forEach { (vendor, list) ->
                 item { SectionTitle("$vendor · ${list.size} 条") }
+                if (vendor == "输入法云上传") {
+                    item {
+                        Text(
+                            "拦域名不等于拦全部：输入法可以直连 IP 或走自己的 DoH。最彻底的是在系统设置里关掉该输入法的联网权限（本地打字不受影响）。",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
                 items(list, key = { it.domain }) { entry -> EntryRow(entry) }
             }
         }
