@@ -1,0 +1,72 @@
+# 自愿上报接收端
+
+默认关闭，用户在 App 里看过"会发送什么"并手动打开才会上报。服务端只做接收、校验、脱敏、轮转。
+
+## 接口
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| POST | `/report/v1` | JSON，`Content-Type: application/json` |
+| GET | `/report/health` | 返回 `{"ok":true,"reports":N,"bytes":M,...}` |
+
+## 请求字段（白名单，多一个都拒）
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `schema` | int | 必须为 1 |
+| `ts` | int | 客户端时间（Unix 秒） |
+| `app_version` | str ≤32 | |
+| `android_version` | str ≤16 | |
+| `model` | str ≤64 | 用户可关 |
+| `protection_level` | str ≤16 | low/medium/full |
+| `blocklist_version` | str ≤32 | |
+| `doh_ok` | bool | 最近一次 DoH 是否成功 |
+| `doh_ms` | int | 0–600000 |
+| `error_type` | str ≤64 | |
+| `stack` | str ≤8192 | 截断到 8 KB |
+| `install_id` | str 8–64 | 随机 ID，可重置 |
+
+**不接收**：查询域名、IP、任何用户内容。出现未知字段直接 400。
+
+## 隐私保证
+
+- 收包后立刻按白名单重建对象，原始 body 不落盘。
+- 客户端 IP 只用于内存限速：`sha256(salt + ip)`，不写文件、不进日志内容；进程重启即清空。
+- 落盘文件只有上表字段 + `received_at`，目录 `700`、文件 `600`。
+- nginx 访问日志会记录连接 IP（默认 14 天轮转）——这一点必须在隐私协议里如实写，不能宣称"完全匿名"。
+
+## 限制
+
+- 每 IP 每滚动小时 ≤ 5 次（接收端内存实现），超出 429。
+- body ≤ 64 KB（nginx 与接收端双重限制），超出 413。
+- nginx 另有 `10r/m` 的粗粒度限速挡洪水。
+
+## 存储与清理
+
+- 路径：`/opt/privacy-shield/reports/YYYYMMDD/<uuid>.json`
+- 保留 30 天，`cleanup.sh` 每天 04:40 清理过期文件。
+- 总配额 200 MB，超出按最旧优先删除。
+- 清理日志：`/var/log/shield-report-cleanup.log`
+
+## 部署
+
+```bash
+install -d -o www-data -g www-data -m 700 /opt/privacy-shield/reports
+head -c 32 /dev/urandom > /opt/privacy-shield/.report-salt
+chown root:www-data /opt/privacy-shield/.report-salt && chmod 640 /opt/privacy-shield/.report-salt
+install -m 755 receiver.py /opt/privacy-shield/receiver.py
+install -m 644 privacy-report.service /etc/systemd/system/
+systemctl daemon-reload && systemctl enable --now privacy-report
+```
+
+注意：`127.0.0.1:8099` 在 kr22 上已被 `.miyu` 注册服务占用，请用 8098（或先 `ss -lnt` 确认空闲）。
+
+## 验证
+
+```bash
+curl -s https://dns.tuxai.org/report/health
+curl -s -H 'content-type: application/json' -d '{"schema":1,"app_version":"0.1.2",
+  "android_version":"14","protection_level":"medium","blocklist_version":"2026.12.04-1",
+  "install_id":"test-0001"}' https://dns.tuxai.org/report/v1
+grep -r "<你的IP>" /opt/privacy-shield/reports && echo LEAK || echo "no ip stored"
+```

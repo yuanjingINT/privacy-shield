@@ -1,0 +1,17 @@
+[Unit]
+Description=Privacy Shield report receiver (127.0.0.1:8098)
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+ExecStart=/usr/bin/python3 /opt/privacy-shield/receiver.py
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/privacy-shield/reports
+
+[Install]
+WantedBy=multi-user.target

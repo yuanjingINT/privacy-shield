@@ -16,8 +16,12 @@
 | `scripts/observe.py` | 只统计不拦截的 24h 观察器（cron） |
 | `scripts/sign-list.sh` | 生成并校验名单签名（私钥在服务器外） |
 | `nginx/dns-tuxai.conf` | DoH 与名单的 nginx 片段 |
+| `report/receiver.py` | 自愿上报接收端（127.0.0.1:8098） |
+| `report/cleanup.sh` | 30 天清理 + 200 MB 配额 |
+| `report/privacy-report.service` | 接收端的 systemd unit |
 | `docs/update-list.md` | 新增域名与发布流程 |
 | `docs/trust-model.md` | 签名格式、公钥、测试向量 |
+| `docs/report.md` | 上报字段、限速、脱敏与清理 |
 
 ## 最少要装什么
 
