@@ -1,16 +1,16 @@
 {
   "schema": 1,
-  "versionName": "0.1.7",
-  "versionCode": 8,
+  "versionName": "0.1.8",
+  "versionCode": 9,
   "min_compatible_versionCode": 1,
-  "apk_url": "https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.7.apk",
-  "apk_sha256": "9cdd5313874f758296e776d34266cd28680a5f342e6c42f84cba54bb4d742893",
-  "apk_size": 2689604,
-  "torrent_url": "https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.7.torrent",
-  "infohash": "69c603dc731d6bbd93974daceba04466d4ad27be",
+  "apk_url": "https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.8.apk",
+  "apk_sha256": "2d71a2293b21e044ea6325abac840a84f9f686b656c82ae143c80763c02a385c",
+  "apk_size": 2944475,
+  "torrent_url": "https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.8.torrent",
+  "infohash": "28091fb5f47a64256c1b6cd5a654f1aa23b32ef1",
   "notes_url": "https://git.tuxai.org/personal/privacy-shield/-/releases",
-  "published_at": "2026-12-03T18:10:34Z",
+  "published_at": "2026-12-03T18:25:33Z",
   "changes": [
-    "界面数字与名单改为实时计算；上报 429 提示真实原因"
+    "SSE 实时名单、测速计时修正、更新弹窗"
   ]
 }
