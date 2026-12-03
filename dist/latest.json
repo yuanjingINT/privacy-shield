@@ -9,7 +9,7 @@
   "torrent_url": "https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.7.torrent",
   "infohash": "69c603dc731d6bbd93974daceba04466d4ad27be",
   "notes_url": "https://git.tuxai.org/personal/privacy-shield/-/releases",
-  "published_at": "2026-12-03T17:43:14Z",
+  "published_at": "2026-12-03T18:10:34Z",
   "changes": [
     "界面数字与名单改为实时计算；上报 429 提示真实原因"
   ]

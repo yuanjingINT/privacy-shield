@@ -123,7 +123,7 @@ PY
 cp -f "$OUT.minisig" "$OUT.sig"
 "$MINISIGN" -V -l -p "$PUB" -m "$OUT"
 
-# 5) 可选：直接落到 kr22 的静态目录（需要已配好 ssh 别名）
+# 5) 可选：先放 APK/torrent，再用 publish.sh 原子切换清单（顺序不能反）
 if [ -n "$UPLOAD_ROOT" ]; then
   HOST="$(dirname "$UPLOAD_ROOT")"   # 形如 kr22:/opt/privacy-shield 时取主机名
   DEST="$UPLOAD_ROOT"
@@ -134,8 +134,11 @@ if [ -n "$UPLOAD_ROOT" ]; then
   ssh -F "$HOME/.ssh/config" "$HOST" "mkdir -p '$DEST/apk'"
   scp -q -F "$HOME/.ssh/config" "$APK" "$HOST:$DEST/apk/$APK_NAME"
   [ -n "$TORRENT" ] && scp -q -F "$HOME/.ssh/config" "$TORRENT" "$HOST:$DEST/apk/$TORRENT_NAME"
-  scp -q -F "$HOME/.ssh/config" "$OUT" "$OUT.minisig" "$OUT.sig" "$HOST:$DEST/"
-  ssh -F "$HOME/.ssh/config" "$HOST" "chmod 644 '$DEST/latest.json' '$DEST/latest.json.minisig' '$DEST/latest.json.sig' '$DEST/apk/'*"
+  ssh -F "$HOME/.ssh/config" "$HOST" "chmod 644 '$DEST/apk/'*"
+  # 清单这一组（json + 两个签名）走原子切换：验签不过就不动线上
+  "$(dirname "$0")/publish.sh" --kind latest --version "$VNAME" \
+    --host "$HOST" --dest "$DEST" --pub "$PUB" \
+    --files "$OUT" "$OUT.minisig" "$OUT.sig"
   echo "已上传到 $HOST:$DEST"
 fi
 
