@@ -7,6 +7,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import org.tuxai.shield.data.BlocklistRealtime
 import org.tuxai.shield.data.BlocklistRepository
 import org.tuxai.shield.data.ShieldPreferences
 import org.tuxai.shield.diagnostics.DiagnosticsBuffer
@@ -20,6 +21,8 @@ class ShieldApp : Application() {
     lateinit var diagnosticsBuffer: DiagnosticsBuffer
         private set
     lateinit var diagnosticsReporter: DiagnosticsReporter
+        private set
+    lateinit var realtime: BlocklistRealtime
         private set
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -36,6 +39,7 @@ class ShieldApp : Application() {
         repository = BlocklistRepository(this, prefs)
         diagnosticsBuffer = DiagnosticsBuffer(File(filesDir, "diagnostics.log"))
         diagnosticsReporter = DiagnosticsReporter(this, prefs, diagnosticsBuffer)
+        realtime = BlocklistRealtime(repository, prefs, appScope)
         appScope.launch {
             prefs.settings.collect { settings ->
                 diagnosticsBuffer.enabled = settings.diagnosticsEnabled

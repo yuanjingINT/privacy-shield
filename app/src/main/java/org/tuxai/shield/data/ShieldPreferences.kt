@@ -37,6 +37,9 @@ data class ShieldSettings(
     val updateInstallStatus: String = "",
     /** 用户点过「稍后」的版本号，避免同一个版本反复弹。 */
     val updateSkippedVersionCode: Long = 0L,
+    /** 最近一次服务器测速的时间与失败原因；成功与否看 lastDohOk / lastDohMs。 */
+    val dohCheckedAt: Long = 0L,
+    val dohError: String = "",
 )
 
 class ShieldPreferences(context: Context) {
@@ -58,6 +61,8 @@ class ShieldPreferences(context: Context) {
         val updateLastCheck = longPreferencesKey("update_last_check")
         val updateInstallStatus = stringPreferencesKey("update_install_status")
         val updateSkipped = longPreferencesKey("update_skipped_version")
+        val dohCheckedAt = longPreferencesKey("doh_checked_at")
+        val dohError = stringPreferencesKey("doh_error")
     }
 
     val settings: Flow<ShieldSettings> = appContext.shieldDataStore.data
@@ -81,6 +86,8 @@ class ShieldPreferences(context: Context) {
                 updateLastCheck = prefs[Keys.updateLastCheck] ?: 0L,
                 updateInstallStatus = prefs[Keys.updateInstallStatus] ?: "",
                 updateSkippedVersionCode = prefs[Keys.updateSkipped] ?: 0L,
+                dohCheckedAt = prefs[Keys.dohCheckedAt] ?: 0L,
+                dohError = prefs[Keys.dohError] ?: "",
             )
         }
 
@@ -125,10 +132,12 @@ class ShieldPreferences(context: Context) {
         appContext.shieldDataStore.edit { it[Keys.diagnosticsLastSent] = millis }
     }
 
-    suspend fun setLastDohResult(ok: Boolean, latencyMs: Long?) {
+    suspend fun setLastDohResult(ok: Boolean, latencyMs: Long?, error: String? = null) {
         appContext.shieldDataStore.edit {
             it[Keys.lastDohOk] = if (ok) 1 else 0
             it[Keys.lastDohMs] = latencyMs ?: -1L
+            it[Keys.dohCheckedAt] = System.currentTimeMillis()
+            it[Keys.dohError] = if (ok) "" else (error ?: "未知错误")
         }
     }
 

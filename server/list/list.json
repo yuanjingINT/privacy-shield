@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "version": "2026.12.04-5",
- "updated": "2026-12-04T02:08:34+08:00",
+ "version": "2026.12.04-6",
+ "updated": "2026-12-04T02:15:47+08:00",
  "next_review": "2026-12-11",
  "source_license": "CC BY 4.0 (acxun) / GPL-3.0 (smokedzn 列表) / Hagezi 自有许可",
  "notes": [
@@ -1509,6 +1509,340 @@
    "impact": "腾讯系埋点/广告上报中断；微信、QQ、支付、小程序不受影响",
    "vendor": "tencent",
    "harm": "AB 实验上报：A/B 实验分组与曝光上报。"
+  },
+  {
+   "domain": "app-measurement.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "analytics",
+   "label": "Firebase Analytics 埋点",
+   "component": "",
+   "source": "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，31 次查询",
+   "sources": [
+    "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，31 次查询"
+   ],
+   "note": "应用内行为分析上报，采集事件、设备与安装来源",
+   "verified": "2026-12-04 kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，31 次查询 + dig A -> 180.163.150.33",
+   "status": "verified",
+   "impact": "Google/Meta/X 的广告与分析上报中断；搜索、登录、Play 服务、推送、CDN 不受影响",
+   "vendor": "google",
+   "harm": "Firebase Analytics 埋点：应用内行为分析上报，采集事件、设备与安装来源。"
+  },
+  {
+   "domain": "ep1.adtrafficquality.google",
+   "match": "suffix",
+   "action": "block",
+   "category": "ads",
+   "label": "广告流量质量监测",
+   "component": "",
+   "source": "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，4 次查询",
+   "sources": [
+    "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，4 次查询"
+   ],
+   "note": "广告无效流量/流量质量监测上报",
+   "verified": "2026-12-04 kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，4 次查询 + dig A -> 202.101.48.102",
+   "status": "verified",
+   "impact": "Google/Meta/X 的广告与分析上报中断；搜索、登录、Play 服务、推送、CDN 不受影响",
+   "vendor": "google",
+   "harm": "广告流量质量监测：广告无效流量/流量质量监测上报。"
+  },
+  {
+   "domain": "ep2.adtrafficquality.google",
+   "match": "suffix",
+   "action": "block",
+   "category": "ads",
+   "label": "广告流量质量监测",
+   "component": "",
+   "source": "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，3 次查询",
+   "sources": [
+    "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，3 次查询"
+   ],
+   "note": "广告无效流量/流量质量监测上报（EP2）",
+   "verified": "2026-12-04 kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，3 次查询 + dig A -> 180.163.150.164",
+   "status": "verified",
+   "impact": "Google/Meta/X 的广告与分析上报中断；搜索、登录、Play 服务、推送、CDN 不受影响",
+   "vendor": "google",
+   "harm": "广告流量质量监测：广告无效流量/流量质量监测上报（EP2）。"
+  },
+  {
+   "domain": "doubleclick.net",
+   "match": "suffix",
+   "action": "block",
+   "category": "ads",
+   "label": "DoubleClick 广告",
+   "component": "",
+   "source": "policy: Chief 2026-12-04 名单",
+   "sources": [
+    "policy: Chief 2026-12-04 名单"
+   ],
+   "note": "Google 广告投放与跨站追踪域",
+   "verified": "2026-12-04 policy: Chief 2026-12-04 名单 + dig A -> 173.194.43.139",
+   "status": "pending",
+   "impact": "Google/Meta/X 的广告与分析上报中断；搜索、登录、Play 服务、推送、CDN 不受影响",
+   "vendor": "google",
+   "harm": "DoubleClick 广告：Google 广告投放与跨站追踪域。"
+  },
+  {
+   "domain": "googlesyndication.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "ads",
+   "label": "AdSense 广告",
+   "component": "",
+   "source": "policy: Chief 2026-12-04 名单",
+   "sources": [
+    "policy: Chief 2026-12-04 名单"
+   ],
+   "note": "AdSense 广告投放与计费域",
+   "verified": "2026-12-04 policy: Chief 2026-12-04 名单 + dig A -> 142.250.73.132",
+   "status": "pending",
+   "impact": "Google/Meta/X 的广告与分析上报中断；搜索、登录、Play 服务、推送、CDN 不受影响",
+   "vendor": "google",
+   "harm": "AdSense 广告：AdSense 广告投放与计费域。"
+  },
+  {
+   "domain": "googleadservices.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "ads",
+   "label": "Google 广告点击追踪",
+   "component": "",
+   "source": "policy: Chief 2026-12-04 名单",
+   "sources": [
+    "policy: Chief 2026-12-04 名单"
+   ],
+   "note": "广告点击与转化追踪域",
+   "verified": "2026-12-04 policy: Chief 2026-12-04 名单 + dig A -> 180.163.151.38",
+   "status": "pending",
+   "impact": "Google/Meta/X 的广告与分析上报中断；搜索、登录、Play 服务、推送、CDN 不受影响",
+   "vendor": "google",
+   "harm": "Google 广告点击追踪：广告点击与转化追踪域。"
+  },
+  {
+   "domain": "google-analytics.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "analytics",
+   "label": "Google Analytics",
+   "component": "",
+   "source": "policy: Chief 2026-12-04 名单",
+   "sources": [
+    "policy: Chief 2026-12-04 名单"
+   ],
+   "note": "网站/应用分析上报，采集访问与设备信息",
+   "verified": "2026-12-04 policy: Chief 2026-12-04 名单 + dig A -> 142.251.33.196",
+   "status": "pending",
+   "impact": "Google/Meta/X 的广告与分析上报中断；搜索、登录、Play 服务、推送、CDN 不受影响",
+   "vendor": "google",
+   "harm": "Google Analytics：网站/应用分析上报，采集访问与设备信息。"
+  },
+  {
+   "domain": "googletagmanager.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "analytics",
+   "label": "Tag Manager",
+   "component": "",
+   "source": "policy: Chief 2026-12-04 名单",
+   "sources": [
+    "policy: Chief 2026-12-04 名单"
+   ],
+   "note": "容器式标签加载，常用于挂分析与广告脚本",
+   "verified": "2026-12-04 policy: Chief 2026-12-04 名单 + dig A -> 180.163.150.41",
+   "status": "pending",
+   "impact": "Google/Meta/X 的广告与分析上报中断；搜索、登录、Play 服务、推送、CDN 不受影响",
+   "vendor": "google",
+   "harm": "Tag Manager：容器式标签加载，常用于挂分析与广告脚本。"
+  },
+  {
+   "domain": "graph.facebook.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "analytics",
+   "label": "Meta Graph 接口",
+   "component": "",
+   "source": "policy: Chief 2026-12-04 名单",
+   "sources": [
+    "policy: Chief 2026-12-04 名单"
+   ],
+   "note": "Meta 事件上报与 Graph API（注意：第三方 App 的 Facebook 登录也走这里）",
+   "verified": "2026-12-04 policy: Chief 2026-12-04 名单 + dig A -> 174.132.167.252",
+   "status": "pending",
+   "impact": "Google/Meta/X 的广告与分析上报中断；搜索、登录、Play 服务、推送、CDN 不受影响；另外第三方 App 的「用 Facebook 登录」会失效。",
+   "vendor": "meta",
+   "harm": "Meta Graph 接口：Meta 事件上报与 Graph API（注意：第三方 App 的 Facebook 登录也走这里）。"
+  },
+  {
+   "domain": "connect.facebook.net",
+   "match": "suffix",
+   "action": "block",
+   "category": "analytics",
+   "label": "Meta JS SDK",
+   "component": "",
+   "source": "policy: Chief 2026-12-04 名单",
+   "sources": [
+    "policy: Chief 2026-12-04 名单"
+   ],
+   "note": "网页/内嵌浏览器里的 FB SDK，用于像素与社交插件",
+   "verified": "2026-12-04 policy: Chief 2026-12-04 名单 + dig A -> 57.144.216.128",
+   "status": "pending",
+   "impact": "Google/Meta/X 的广告与分析上报中断；搜索、登录、Play 服务、推送、CDN 不受影响",
+   "vendor": "meta",
+   "harm": "Meta JS SDK：网页/内嵌浏览器里的 FB SDK，用于像素与社交插件。"
+  },
+  {
+   "domain": "ads-twitter.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "ads",
+   "label": "X 广告",
+   "component": "",
+   "source": "policy: Chief 2026-12-04 名单",
+   "sources": [
+    "policy: Chief 2026-12-04 名单"
+   ],
+   "note": "X（Twitter）广告投放与转化追踪域",
+   "verified": "2026-12-04 policy: Chief 2026-12-04 名单 + dig A 无记录",
+   "status": "pending",
+   "impact": "Google/Meta/X 的广告与分析上报中断；搜索、登录、Play 服务、推送、CDN 不受影响",
+   "vendor": "x",
+   "harm": "X 广告：X（Twitter）广告投放与转化追踪域。"
+  },
+  {
+   "domain": "googleapis.com",
+   "match": "suffix",
+   "action": "allow",
+   "category": "google-core",
+   "label": "Google API 基础设施",
+   "component": "",
+   "source": "policy: Chief 2026-12-04 边界",
+   "sources": [
+    "policy: Chief 2026-12-04 边界"
+   ],
+   "note": "搜索、登录、Play、推送共用的 API 根域；放行它才能保证 Google 服务不被误伤。注意：以后若要拦某个 *.googleapis.com，必须先调整这条 allow。",
+   "verified": "2026-12-04 按功能面显式放行",
+   "status": "verified",
+   "vendor": "google",
+   "harm": "放行项：搜索、登录、Play、推送共用的 API 根域；放行它才能保证 Google 服务不被误伤。注意：以后若要拦某个 *.googleapis.com，必须先调整这条 allow。"
+  },
+  {
+   "domain": "gstatic.com",
+   "match": "suffix",
+   "action": "allow",
+   "category": "google-core",
+   "label": "Google 静态资源 CDN",
+   "component": "",
+   "source": "policy: Chief 2026-12-04 边界",
+   "sources": [
+    "policy: Chief 2026-12-04 边界"
+   ],
+   "note": "大量 Google 服务从这里取静态资源，拦了页面会挂。",
+   "verified": "2026-12-04 按功能面显式放行",
+   "status": "verified",
+   "vendor": "google",
+   "harm": "放行项：大量 Google 服务从这里取静态资源，拦了页面会挂。"
+  },
+  {
+   "domain": "mtalk.google.com",
+   "match": "suffix",
+   "action": "allow",
+   "category": "google-core",
+   "label": "FCM 推送长连接",
+   "component": "",
+   "source": "policy: Chief 2026-12-04 边界",
+   "sources": [
+    "policy: Chief 2026-12-04 边界"
+   ],
+   "note": "拦了收不到任何推送（微信/邮件/各类通知）。",
+   "verified": "2026-12-04 按功能面显式放行",
+   "status": "verified",
+   "vendor": "google",
+   "harm": "放行项：拦了收不到任何推送（微信/邮件/各类通知）。"
+  },
+  {
+   "domain": "accounts.google.com",
+   "match": "suffix",
+   "action": "allow",
+   "category": "google-core",
+   "label": "Google 账号登录",
+   "component": "",
+   "source": "policy: Chief 2026-12-04 边界",
+   "sources": [
+    "policy: Chief 2026-12-04 边界"
+   ],
+   "note": "拦了无法登录 Google 账号。",
+   "verified": "2026-12-04 按功能面显式放行",
+   "status": "verified",
+   "vendor": "google",
+   "harm": "放行项：拦了无法登录 Google 账号。"
+  },
+  {
+   "domain": "play.googleapis.com",
+   "match": "suffix",
+   "action": "allow",
+   "category": "google-core",
+   "label": "Play 服务",
+   "component": "",
+   "source": "policy: Chief 2026-12-04 边界",
+   "sources": [
+    "policy: Chief 2026-12-04 边界"
+   ],
+   "note": "拦了 Play 服务与依赖它的 App 异常。",
+   "verified": "2026-12-04 按功能面显式放行",
+   "status": "verified",
+   "vendor": "google",
+   "harm": "放行项：拦了 Play 服务与依赖它的 App 异常。"
+  },
+  {
+   "domain": "update.googleapis.com",
+   "match": "suffix",
+   "action": "allow",
+   "category": "google-core",
+   "label": "Google 组件更新",
+   "component": "",
+   "source": "policy: Chief 2026-12-04 边界",
+   "sources": [
+    "policy: Chief 2026-12-04 边界"
+   ],
+   "note": "拦了组件/浏览器内核无法更新。",
+   "verified": "2026-12-04 按功能面显式放行",
+   "status": "verified",
+   "vendor": "google",
+   "harm": "放行项：拦了组件/浏览器内核无法更新。"
+  },
+  {
+   "domain": "connectivitycheck.gstatic.com",
+   "match": "suffix",
+   "action": "allow",
+   "category": "google-core",
+   "label": "网络连通性检测",
+   "component": "",
+   "source": "policy: Chief 2026-12-04 边界",
+   "sources": [
+    "policy: Chief 2026-12-04 边界"
+   ],
+   "note": "拦了系统会误判「无网络」，WiFi 感叹号。",
+   "verified": "2026-12-04 按功能面显式放行",
+   "status": "verified",
+   "vendor": "google",
+   "harm": "放行项：拦了系统会误判「无网络」，WiFi 感叹号。"
+  },
+  {
+   "domain": "digitalassetlinks.googleapis.com",
+   "match": "suffix",
+   "action": "allow",
+   "category": "google-core",
+   "label": "App Links 校验",
+   "component": "",
+   "source": "policy: Chief 2026-12-04 边界",
+   "sources": [
+    "policy: Chief 2026-12-04 边界"
+   ],
+   "note": "拦了已验证链接（App Links）会失效。",
+   "verified": "2026-12-04 按功能面显式放行",
+   "status": "verified",
+   "vendor": "google",
+   "harm": "放行项：拦了已验证链接（App Links）会失效。"
   }
  ]
 }

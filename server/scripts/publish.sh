@@ -68,4 +68,9 @@ ln -sfn '$REMOTE_DIR' '$DEST/live/.$KIND.new'
 mv -T '$DEST/live/.$KIND.new' '$DEST/live/$KIND'
 readlink '$DEST/live/$KIND'
 "
+# 通知 SSE 服务立刻广播（换符号链接时 inotify 看不到，别等 1 秒轮询；失败不影响发布）
+if [ "$KIND" = "list" ]; then
+  ssh -F "$HOME/.ssh/config" "$HOST" \
+    "curl -s -m 3 -X POST http://127.0.0.1:8097/notify || true" >/dev/null 2>&1 || true
+fi
 echo "OK $KIND -> $VERSION"

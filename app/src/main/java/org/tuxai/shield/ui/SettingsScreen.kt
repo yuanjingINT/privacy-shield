@@ -141,6 +141,25 @@ fun SettingsScreen(
                 }
             }
             item {
+                val doh = viewModel.settings
+                if (doh.dohCheckedAt > 0L) {
+                    val text = if (doh.lastDohOk == true) {
+                        "最近测速：${doh.lastDohMs ?: 0} ms（${formatTime(doh.dohCheckedAt)}）"
+                    } else {
+                        "最近测速失败：${doh.dohError.ifBlank { "未知原因" }}（${formatTime(doh.dohCheckedAt)}）"
+                    }
+                    Text(
+                        text,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (doh.lastDohOk == true) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.error
+                        },
+                    )
+                }
+            }
+            item {
                 viewModel.dohTestResult?.let { result ->
                     Text(
                         text = result.message,

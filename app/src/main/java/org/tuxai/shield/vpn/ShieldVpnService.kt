@@ -136,6 +136,20 @@ class ShieldVpnService : VpnService() {
             "vpn",
             "established tier=${tier.id} excluded_apps=$excludedApplied/${excluded.size}",
         )
+        // 连接时测一次速：一次 example.com 的 DoH 查询，成功显示毫秒数，失败显示原因。
+        if (tier != ProtectionTier.LOW) {
+            thread(name = "doh-probe", isDaemon = true) {
+                val probe = DnsWire.buildQuery(
+                    name = "example.com",
+                    type = DnsWire.TYPE_A,
+                    id = (System.nanoTime() and 0xFFFF).toInt(),
+                )
+                when (val outcome = DohClient.queryForLatency(doh, probe)) {
+                    is DohOutcome.Ok -> runBlocking { app.prefs.setLastDohResult(true, outcome.elapsedMs) }
+                    is DohOutcome.Failed -> runBlocking { app.prefs.setLastDohResult(false, null, outcome.reason) }
+                }
+            }
+        }
         worker = thread(name = "shield-dns-loop", isDaemon = true) {
             readLoop(descriptor)
         }

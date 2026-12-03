@@ -18,8 +18,10 @@ data class UpdateManifest(
     val notesUrl: String? = null,
     val publishedAt: String? = null,
     val minCompatibleVersionCode: Long? = null,
-    /** 可选的「会关掉什么」变化摘要，卡片上直接显示。 */
+    /** 可选的「会关掉什么」变化摘要。 */
     val summary: String? = null,
+    /** 清单里的 changes[]，弹窗最多展示三条。 */
+    val changes: List<String> = emptyList(),
 ) {
     /** 只有 versionCode 更大才算有更新；同版本不提示。 */
     fun isNewerThan(localVersionCode: Long): Boolean = versionCode > localVersionCode
@@ -68,6 +70,11 @@ data class UpdateManifest(
                     minCompatibleVersionCode = root.optLong("min_compatible_versionCode", 0L).takeIf { it > 0L }
                         ?: root.optLong("min_compatible_versioncode", 0L).takeIf { it > 0L },
                     summary = root.optString("summary").trim().ifBlank { null },
+                    changes = root.optJSONArray("changes")?.let { array ->
+                        (0 until array.length()).mapNotNull { index ->
+                            array.optString(index).trim().ifBlank { null }
+                        }
+                    } ?: emptyList(),
                 )
             }
         } catch (_: Exception) {

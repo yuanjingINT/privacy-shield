@@ -28,6 +28,7 @@ import org.tuxai.shield.diagnostics.RateLimit
 import org.tuxai.shield.diagnostics.SendResult
 import org.tuxai.shield.vpn.DnsWire
 import org.tuxai.shield.vpn.DohClient
+import org.tuxai.shield.vpn.DohOutcome
 import org.tuxai.shield.vpn.ProtectionState
 import org.tuxai.shield.vpn.VpnController
 import org.tuxai.shield.vpn.VpnState
@@ -89,6 +90,10 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
         private set
     var updateError by mutableStateOf<String?>(null)
         private set
+    /** 检测到新版本就弹窗；「以后再说」只关掉本次会话，下次启动仍会检测。 */
+    var updateDialogVisible by mutableStateOf(false)
+        private set
+    private var dialogDismissedThisSession = false
 
     var notice by mutableStateOf<String?>(null)
         private set
@@ -114,11 +119,7 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
             prefs.settings.collect { settings = it }
         }
         publishBlocklistInfo()
-        viewModelScope.launch {
-            val outcome = runCatching { repository.refreshIfStale() }.getOrNull()
-            if (outcome is RefreshOutcome.Updated) publishBlocklistInfo()
-        }
-        viewModelScope.launch { checkForUpdate(force = false) }
+        viewModelScope.launch { checkForUpdate(minimal = true) }
         viewModelScope.launch { publishInstallResult() }
     }
 
@@ -134,8 +135,23 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    /** 进入前台：有 SSE 走 SSE，断线时由实时类每 60 秒带 ETag 补一次。 */
+    fun onForeground() {
+        app.realtime.start()
+        viewModelScope.launch {
+            when (val outcome = repository.refreshConditional()) {
+                is RefreshOutcome.Updated -> publishBlocklistInfo()
+                else -> Unit
+            }
+        }
+    }
+
+    fun onBackground() {
+        app.realtime.stop()
+    }
+
     /** 启动时最多 24 小时查一次；force 用于设置页手动检查。 */
-    fun checkForUpdate(force: Boolean = false) {
+    fun checkForUpdate(force: Boolean = false, minimal: Boolean = false) {
         if (checkingUpdate) return
         checkingUpdate = true
         updateError = null
@@ -143,11 +159,10 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
             val result = updateRepository.check(force)
             when (result) {
                 is UpdateCheck.Available -> {
-                    val skipped = settings.updateSkippedVersionCode
-                    if (force || result.manifest.versionCode > skipped) {
-                        availableUpdate = result.manifest
-                        updateBelowCompatibility = result.belowCompatibility
-                    }
+                    availableUpdate = result.manifest
+                    updateBelowCompatibility = result.belowCompatibility
+                    updateError = null
+                    if (!dialogDismissedThisSession) updateDialogVisible = true
                     if (force) notice = "有新版本 v${result.manifest.versionName}"
                 }
 
@@ -174,22 +189,23 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
             try {
                 val file = updateRepository.download(manifest) { progress -> updateProgress = progress }
                 val installed = UpdateInstaller.startInstall(getApplication(), file)
-                installed.onFailure { updateError = "安装失败：${it.message ?: "未知错误"}" }
+                installed.onFailure {
+                    updateError = "安装失败：${it.message ?: "未知错误"}"
+                    updateDialogVisible = true
+                }
             } catch (error: Exception) {
                 updateError = "下载或校验失败：${error.message ?: "网络错误"}"
+                updateDialogVisible = true
             } finally {
                 downloadingUpdate = false
             }
         }
     }
 
-    fun skipUpdate() {
-        val versionCode = availableUpdate?.versionCode ?: return
-        viewModelScope.launch {
-            prefs.setUpdateSkippedVersion(versionCode)
-            availableUpdate = null
-            notice = "已忽略 v$versionCode，可在设置里手动检查更新"
-        }
+    /** 「以后再说」：只关本次会话，不写偏好、下次启动照样检测。 */
+    fun dismissUpdateDialog() {
+        updateDialogVisible = false
+        dialogDismissedThisSession = true
     }
 
     fun dismissUpdateError() {
@@ -432,23 +448,21 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
                     type = DnsWire.TYPE_A,
                     id = (System.currentTimeMillis() and 0xFFFF).toInt(),
                 )
-                val started = System.nanoTime()
-                val response = DohClient.query(endpoint, query, 10_000)
-                val elapsedMs = (System.nanoTime() - started) / 1_000_000
-                when {
-                    response == null -> {
-                        app.prefs.setLastDohResult(false, null)
-                        DohTestResult(false, "无法连接或无响应：检查 dns.tuxai.org 解析与证书")
+                when (val outcome = DohClient.queryForLatency(endpoint, query)) {
+                    is DohOutcome.Ok -> {
+                        val valid = DnsWire.isValidResponse(query, outcome.body)
+                        app.prefs.setLastDohResult(valid, if (valid) outcome.elapsedMs else null,
+                            if (valid) null else "响应不是合法 DNS 应答")
+                        if (valid) {
+                            DohTestResult(true, "端点可用，往返 ${outcome.elapsedMs}ms")
+                        } else {
+                            DohTestResult(false, "响应无效：不是合法 DNS 应答")
+                        }
                     }
 
-                    !DnsWire.isValidResponse(query, response) -> {
-                        app.prefs.setLastDohResult(false, null)
-                        DohTestResult(false, "响应无效：不是合法 DNS 应答")
-                    }
-
-                    else -> {
-                        app.prefs.setLastDohResult(true, elapsedMs)
-                        DohTestResult(true, "端点可用，往返 ${elapsedMs}ms")
+                    is DohOutcome.Failed -> {
+                        app.prefs.setLastDohResult(false, null, outcome.reason)
+                        DohTestResult(false, "测速失败：${outcome.reason}")
                     }
                 }
             }

@@ -24,8 +24,10 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
+# 注意：发布走符号链接（live/list -> versions/list/<版本>），所以必须盯 live 路径，
+# 而且不能只靠 inotify（换链接时旧目录上的 watch 会失效）——另有 1 秒 stat 轮询兜底。
 PORT = int(os.environ.get("SHIELD_EVENTS_PORT", "8097"))
-LIST = os.environ.get("SHIELD_EVENTS_FILE", "/opt/privacy-shield/list.json")
+LIST = os.environ.get("SHIELD_EVENTS_FILE", "/opt/privacy-shield/live/list/list.json")
 HEARTBEAT = 20.0
 MAX_CLIENTS = 200
 RETRY_MS = 3000
@@ -121,9 +123,18 @@ def struct_unpack(buf, off):
 
 
 def poll_loop():
-    print("[events] fallback: 1s polling", file=sys.stderr, flush=True)
+    """1 秒 stat 轮询：换符号链接（rename）时 inotify 看不到，靠它保证 ≤1s 被发现。"""
+    print("[events] poll loop: 1s (symlink-safe)", file=sys.stderr, flush=True)
+    last = None
     while True:
-        notify_if_changed()
+        try:
+            st = os.stat(LIST)          # 跟随符号链接，链接换了这里立刻变
+            sig = (st.st_mtime_ns, st.st_size, st.st_ino)
+        except OSError:
+            sig = None
+        if sig != last:
+            last = sig
+            notify_if_changed()
         time.sleep(1.0)
 
 
@@ -167,6 +178,20 @@ class Handler(BaseHTTPRequestHandler):
             with _subs_lock:
                 _subs.discard(q)
 
+    def do_POST(self):
+        """发布脚本切换链接后调一次，立刻广播（只接受本机回环）。"""
+        if urlparse(self.path).path != "/notify":
+            return self._json(404, {"ok": False})
+        if self.client_address[0] not in ("127.0.0.1", "::1"):
+            return self._json(403, {"ok": False})
+        n = int(self.headers.get("Content-Length", "0") or 0)
+        if n:
+            self.rfile.read(n)
+        before = _state["sig"]
+        notify_if_changed()
+        return self._json(200, {"ok": True, "changed": _state["sig"] != before,
+                                "version": _state["version"]})
+
     def _send(self, q, payload):
         del q
         self.wfile.write(("event: list\ndata: %s\n\n" % payload).encode())
@@ -183,11 +208,15 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     notify_if_changed()                                   # 记录初始状态
-    t = threading.Thread(target=inotify_watch, args=(LIST,), daemon=True)
-    t.start()
-    time.sleep(0.2)
-    if not t.is_alive():
-        threading.Thread(target=poll_loop, daemon=True).start()
+    threading.Thread(target=poll_loop, daemon=True).start()   # 兜底：1s，且能看见换链接
+
+    def _watch():
+        try:
+            inotify_watch(LIST)
+        except Exception as e:                       # 没有 inotify 也不影响功能
+            print("[events] inotify unavailable: %r" % (e,), file=sys.stderr, flush=True)
+
+    threading.Thread(target=_watch, daemon=True).start()
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     srv.daemon_threads = True
     print("[events] listening 127.0.0.1:%d file=%s" % (PORT, LIST), file=sys.stderr, flush=True)

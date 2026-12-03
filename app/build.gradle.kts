@@ -23,8 +23,8 @@ android {
         applicationId = "org.tuxai.shield"
         minSdk = 30
         targetSdk = 35
-        versionCode = 8
-        versionName = "0.1.7"
+        versionCode = 9
+        versionName = "0.1.8"
     }
 
     signingConfigs {
@@ -90,6 +90,8 @@ dependencies {
     implementation("androidx.datastore:datastore-preferences:1.1.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("net.i2p.crypto:eddsa:0.3.0")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("com.launchdarkly:okhttp-eventsource:2.7.1")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 

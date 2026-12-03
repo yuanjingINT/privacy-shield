@@ -27,6 +27,7 @@ class BlocklistRepository(
 ) {
     private val appContext = context.applicationContext
     private val cacheFile = File(appContext.filesDir, CACHE_NAME)
+    private val etagFile = File(appContext.filesDir, ETAG_NAME)
 
     @Volatile
     var current: Blocklist = loadBundled()
@@ -67,7 +68,15 @@ class BlocklistRepository(
         return refresh()
     }
 
-    suspend fun refresh(): RefreshOutcome = withContext(Dispatchers.IO) {
+    /**
+     * 实时/前台用的条件请求：带上上次的 ETag，304 就什么都不做（Skipped），
+     * 只有内容真变了才下载、验签、热替换。失败保持旧名单，不弹错。
+     */
+    suspend fun refreshConditional(): RefreshOutcome = refresh(conditional = true)
+
+    suspend fun refresh(): RefreshOutcome = refresh(conditional = false)
+
+    private suspend fun refresh(conditional: Boolean): RefreshOutcome = withContext(Dispatchers.IO) {
         val url = prefs.snapshot().blocklistUrl
         if (!url.startsWith("https://", ignoreCase = true)) {
             return@withContext RefreshOutcome.Failed("只接受 https 名单地址")
@@ -76,11 +85,18 @@ class BlocklistRepository(
         if (publicKeys.isEmpty()) {
             return@withContext RefreshOutcome.Failed("未内置名单签名公钥，暂用内置/缓存名单")
         }
-        val bodyBytes = try {
-            fetchBytes(url)
+        val cachedEtag = if (conditional) readEtag() else null
+        val fetched = try {
+            fetchConditional(url, cachedEtag)
         } catch (error: Exception) {
             return@withContext RefreshOutcome.Failed(error.message ?: "网络请求失败")
         }
+        if (fetched == null) {
+            // 304：内容没变，不算失败，也不写日志
+            prefs.setLastRefresh(System.currentTimeMillis())
+            return@withContext RefreshOutcome.Skipped
+        }
+        val bodyBytes = fetched
         val signature = try {
             fetchSignature(url)
         } catch (error: Exception) {
@@ -116,6 +132,37 @@ class BlocklistRepository(
         throw lastError ?: IOException("签名文件不存在")
     }
 
+    private fun readEtag(): String? = runCatching {
+        etagFile.readText().trim().ifBlank { null }
+    }.getOrNull()
+
+    private fun saveEtag(etag: String?) {
+        if (etag.isNullOrBlank()) return
+        runCatching { etagFile.writeText(etag) }
+    }
+
+    /** 返回 null 表示 304（内容没变）。 */
+    private fun fetchConditional(url: String, etag: String?): ByteArray? {
+        val connection = URL(url).openConnection() as? HttpsURLConnection
+            ?: throw IOException("不是 HTTPS 连接")
+        connection.connectTimeout = TIMEOUT_MS
+        connection.readTimeout = TIMEOUT_MS
+        connection.instanceFollowRedirects = true
+        connection.setRequestProperty("Accept", "application/json")
+        if (!etag.isNullOrBlank()) connection.setRequestProperty("If-None-Match", etag)
+        try {
+            val code = connection.responseCode
+            if (code == HttpsURLConnection.HTTP_NOT_MODIFIED) return null
+            if (code != HttpsURLConnection.HTTP_OK) throw IOException("HTTP $code")
+            saveEtag(connection.getHeaderField("ETag"))
+            val bytes = connection.inputStream.use { it.readBytes() }
+            if (bytes.size > MAX_BYTES) throw IOException("文件超出大小上限")
+            return bytes
+        } finally {
+            connection.disconnect()
+        }
+    }
+
     private fun fetchBytes(url: String): ByteArray {
         val connection = URL(url).openConnection() as? HttpsURLConnection
             ?: throw IOException("不是 HTTPS 连接")
@@ -137,6 +184,7 @@ class BlocklistRepository(
     companion object {
         private const val ASSET_NAME = "blocklist.json"
         private const val CACHE_NAME = "blocklist.cache.json"
+        private const val ETAG_NAME = "blocklist.etag"
         private const val TIMEOUT_MS = 8_000
         private const val MAX_BYTES = 1_048_576
     }

@@ -4,9 +4,18 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.sp
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -82,6 +91,7 @@ fun ShieldRoot(viewModel: ShieldViewModel, onToggle: () -> Unit) {
                 onBack = { routeName = Route.Settings.name },
             )
         }
+        UpdateDialog(viewModel)
         SnackbarHost(
             hostState = snackbar,
             modifier = Modifier
@@ -89,4 +99,75 @@ fun ShieldRoot(viewModel: ShieldViewModel, onToggle: () -> Unit) {
                 .padding(16.dp),
         )
     }
+}
+
+@Composable
+private fun UpdateDialog(viewModel: ShieldViewModel) {
+    val manifest = viewModel.availableUpdate
+    if (manifest == null || !viewModel.updateDialogVisible) return
+    val failure = viewModel.updateError
+    val downloading = viewModel.downloadingUpdate
+    AlertDialog(
+        onDismissRequest = { if (!downloading) viewModel.dismissUpdateDialog() },
+        title = { Text("发现新版本 v${manifest.versionName}") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    "大小 ${"%.1f".format(manifest.apkSize / 1048576f)} MB · " +
+                        "发布 ${manifest.publishedAt ?: "未知"} · sha256 ${manifest.apkSha256.take(12)}…",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                val lines = if (manifest.changes.isNotEmpty()) {
+                    manifest.changes.take(3)
+                } else {
+                    listOfNotNull(manifest.summary)
+                }
+                lines.forEach { line -> Text("· $line", style = MaterialTheme.typography.bodySmall) }
+                if (viewModel.updateBelowCompatibility) {
+                    Text("当前版本低于兼容下限，建议尽快更新", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                }
+                if (downloading) {
+                    LinearProgressIndicator(
+                        progress = { viewModel.updateProgress },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Text(
+                        "下载中 ${(viewModel.updateProgress * 100).toInt()}% · 校验通过才会安装，防护不受影响",
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                }
+                if (failure != null) {
+                    Text(failure, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        "也可以复制 magnet 到自己装的 BT 客户端下载",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else if (!downloading) {
+                    Text(
+                        "下载后先验清单签名与 APK 的 sha256；安装由系统确认，不能静默装。",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            if (failure != null) {
+                TextButton(onClick = viewModel::copyUpdateMagnet) { Text("用种子下载") }
+            } else {
+                TextButton(
+                    onClick = viewModel::downloadAndInstallUpdate,
+                    enabled = !downloading,
+                ) { Text(if (downloading) "下载中…" else "立即更新") }
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = viewModel::dismissUpdateDialog,
+                enabled = !downloading,
+            ) { Text(if (failure != null) "关闭" else "以后再说") }
+        },
+    )
 }

@@ -176,6 +176,9 @@ private fun vendorLabel(vendor: String?): String = when (vendor?.lowercase()) {
     "sogou" -> "搜狗"
     "iflytek" -> "讯飞"
     "gboard", "google" -> "Google"
+    "tencent" -> "腾讯"
+    "meta" -> "Meta"
+    "x" -> "X"
     null, "" -> "其他"
     else -> vendor
 }
