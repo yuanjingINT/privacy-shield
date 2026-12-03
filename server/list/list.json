@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "version": "2026.12.04-12",
- "updated": "2026-12-04T02:37:49+08:00",
+ "version": "2026.12.04-13",
+ "updated": "2026-12-04T03:43:15+08:00",
  "next_review": "2026-12-11",
  "source_license": "CC BY 4.0 (acxun) / GPL-3.0 (smokedzn 列表) / Hagezi 自有许可",
  "notes": [
@@ -2167,6 +2167,132 @@
    "impact": "GitHub 遥测中断",
    "vendor": "github",
    "harm": "GitHub 遥测：GitHub 客户端/页面的遥测上报。"
+  },
+  {
+   "domain": "adx-ads-fr.heytapmobile.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "oppo-ad",
+   "label": "OPPO 广告交易",
+   "component": "",
+   "source": "Hagezi 厂商子表 + 用途推测（本机无该品牌设备，未抓包验证）",
+   "sources": [
+    "Hagezi 厂商子表 + 用途推测（本机无该品牌设备，未抓包验证）"
+   ],
+   "note": "OPPO/heytap 海外广告交易接入",
+   "verified": "2026-12-04 dig A -> 13.38.175.87",
+   "status": "pending",
+   "impact": "OPPO/vivo 的广告与浏览器统计上报中断；系统其它功能未验证（本机无该品牌设备）",
+   "vendor": "oppo",
+   "harm": "OPPO 广告交易：OPPO/heytap 海外广告交易接入。"
+  },
+  {
+   "domain": "stat.browser.heytapmobi.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "oppo-telemetry",
+   "label": "OPPO 浏览器统计",
+   "component": "",
+   "source": "Hagezi 厂商子表 + 用途推测（本机无该品牌设备，未抓包验证）",
+   "sources": [
+    "Hagezi 厂商子表 + 用途推测（本机无该品牌设备，未抓包验证）"
+   ],
+   "note": "OPPO 浏览器使用统计上报",
+   "verified": "2026-12-04 dig A -> 106.120.154.104",
+   "status": "pending",
+   "impact": "OPPO/vivo 的广告与浏览器统计上报中断；系统其它功能未验证（本机无该品牌设备）",
+   "vendor": "oppo",
+   "harm": "OPPO 浏览器统计：OPPO 浏览器使用统计上报。"
+  },
+  {
+   "domain": "logforward.browser.heytapmobi.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "oppo-telemetry",
+   "label": "OPPO 浏览器日志转发",
+   "component": "",
+   "source": "Hagezi 厂商子表 + 用途推测（本机无该品牌设备，未抓包验证）",
+   "sources": [
+    "Hagezi 厂商子表 + 用途推测（本机无该品牌设备，未抓包验证）"
+   ],
+   "note": "OPPO 浏览器日志上报",
+   "verified": "2026-12-04 dig A -> 106.120.154.135",
+   "status": "pending",
+   "impact": "OPPO/vivo 的广告与浏览器统计上报中断；系统其它功能未验证（本机无该品牌设备）",
+   "vendor": "oppo",
+   "harm": "OPPO 浏览器日志转发：OPPO 浏览器日志上报。"
+  },
+  {
+   "domain": "adlog.vivo.com.cn",
+   "match": "suffix",
+   "action": "block",
+   "category": "vivo-ad",
+   "label": "vivo 广告日志",
+   "component": "",
+   "source": "Hagezi 厂商子表 + 用途推测（本机无该品牌设备，未抓包验证）",
+   "sources": [
+    "Hagezi 厂商子表 + 用途推测（本机无该品牌设备，未抓包验证）"
+   ],
+   "note": "vivo 广告曝光与点击日志",
+   "verified": "2026-12-04 dig A -> 180.213.183.16",
+   "status": "pending",
+   "impact": "OPPO/vivo 的广告与浏览器统计上报中断；系统其它功能未验证（本机无该品牌设备）",
+   "vendor": "vivo",
+   "harm": "vivo 广告日志：vivo 广告曝光与点击日志。"
+  },
+  {
+   "domain": "adxlog-adnet.vivo.com.cn",
+   "match": "suffix",
+   "action": "block",
+   "category": "vivo-ad",
+   "label": "vivo 广告交易日志",
+   "component": "",
+   "source": "Hagezi 厂商子表 + 用途推测（本机无该品牌设备，未抓包验证）",
+   "sources": [
+    "Hagezi 厂商子表 + 用途推测（本机无该品牌设备，未抓包验证）"
+   ],
+   "note": "vivo 广告交易平台日志",
+   "verified": "2026-12-04 dig A -> 223.215.189.46",
+   "status": "pending",
+   "impact": "OPPO/vivo 的广告与浏览器统计上报中断；系统其它功能未验证（本机无该品牌设备）",
+   "vendor": "vivo",
+   "harm": "vivo 广告交易日志：vivo 广告交易平台日志。"
+  },
+  {
+   "domain": "dsplog-adnet.vivo.com.cn",
+   "match": "suffix",
+   "action": "block",
+   "category": "vivo-ad",
+   "label": "vivo 投放日志",
+   "component": "",
+   "source": "Hagezi 厂商子表 + 用途推测（本机无该品牌设备，未抓包验证）",
+   "sources": [
+    "Hagezi 厂商子表 + 用途推测（本机无该品牌设备，未抓包验证）"
+   ],
+   "note": "vivo 广告投放链路日志",
+   "verified": "2026-12-04 dig A -> 61.170.88.248",
+   "status": "pending",
+   "impact": "OPPO/vivo 的广告与浏览器统计上报中断；系统其它功能未验证（本机无该品牌设备）",
+   "vendor": "vivo",
+   "harm": "vivo 投放日志：vivo 广告投放链路日志。"
+  },
+  {
+   "domain": "tracking-adnet.vivo.com.cn",
+   "match": "suffix",
+   "action": "block",
+   "category": "vivo-ad",
+   "label": "vivo 广告追踪",
+   "component": "",
+   "source": "Hagezi 厂商子表 + 用途推测（本机无该品牌设备，未抓包验证）",
+   "sources": [
+    "Hagezi 厂商子表 + 用途推测（本机无该品牌设备，未抓包验证）"
+   ],
+   "note": "vivo 广告追踪与归因",
+   "verified": "2026-12-04 dig A -> 220.181.158.173",
+   "status": "pending",
+   "impact": "OPPO/vivo 的广告与浏览器统计上报中断；系统其它功能未验证（本机无该品牌设备）",
+   "vendor": "vivo",
+   "harm": "vivo 广告追踪：vivo 广告追踪与归因。"
   }
  ]
 }
