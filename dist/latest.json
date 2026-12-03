@@ -1,20 +1,22 @@
 {
   "schema": 1,
-  "versionName": "0.1.13",
-  "versionCode": 14,
+  "versionName": "0.1.14",
+  "versionCode": 15,
   "min_compatible_versionCode": 1,
-  "apk_url": "https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.13.apk",
-  "apk_sha256": "4a486c8b61e822c7d90bb5ff999fad669f05f21102d42f853fd6908734df6ba3",
-  "apk_size": 3028175,
-  "torrent_url": "https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.13.torrent",
-  "infohash": "8855265e8fbb4060be5780a619fe14691363e8a6",
+  "apk_url": "https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.14.apk",
+  "apk_sha256": "4fe4074989b0816e01d3690a7f78136c160e981877060029f449c8fe9ce0f896",
+  "apk_size": 3017627,
+  "torrent_url": "https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.14.torrent",
+  "infohash": "20d32cc110c8d6d9ced2ce7c8a09061ee630b795",
   "notes_url": "https://git.tuxai.org/personal/privacy-shield/-/releases",
-  "published_at": "2026-12-03T20:20:41Z",
+  "published_at": "2026-12-03T20:44:07Z",
   "mirrors": [
     "https://dns.tuxai.org/shield",
     "https://74-50-65-177.sslip.io/shield"
   ],
   "changes": [
-    "显示名改为 式遏 / GruadE，文案统一称服务器"
+    "新图标：三条竖线被横闸切断",
+    "签名守卫：签名不符不再提示更新",
+    "F-Droid 上架准备"
   ]
 }

@@ -46,6 +46,9 @@ import hashlib, json, os, sys
 d = json.load(open(sys.argv[1])); tmp = sys.argv[2]
 apk = os.path.basename(d["apk_url"])
 p = os.path.join(tmp, apk)
+if not os.path.exists(p):
+    print("缺 %s，本次保留旧镜像" % apk)
+    raise SystemExit(4)
 h = hashlib.sha256(open(p, "rb").read()).hexdigest()
 if h != d["apk_sha256"]:
     print("APK sha256 不符: %s != %s" % (h, d["apk_sha256"]))

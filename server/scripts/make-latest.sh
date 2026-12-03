@@ -138,10 +138,24 @@ if [ -n "$UPLOAD_ROOT" ]; then
   scp -q -F "$HOME/.ssh/config" "$APK" "$HOST:$DEST/apk/$APK_NAME"
   [ -n "$TORRENT" ] && scp -q -F "$HOME/.ssh/config" "$TORRENT" "$HOST:$DEST/apk/$TORRENT_NAME"
   ssh -F "$HOME/.ssh/config" "$HOST" "chmod 644 '$DEST/apk/'*"
+  # 上一版：换链之后再读 live/latest 就是新版了，所以必须换链前读；读不到就只保留当前版
+  PREV="$(ssh -F "$HOME/.ssh/config" "$HOST" "cat '$DEST/live/latest/latest.json' 2>/dev/null" 2>/dev/null \
+          | python3 -c 'import json,sys;print(json.load(sys.stdin).get("versionName",""))' 2>/dev/null || true)"
   # 清单这一组（json + 两个签名）走原子切换：验签不过就不动线上
   "$(dirname "$0")/publish.sh" --kind latest --version "$VNAME" \
     --host "$HOST" --dest "$DEST" --pub "$PUB" \
     --files "$OUT" "$OUT.minisig" "$OUT.sig"
+  # 保留清单：当前版 + 上一版（镜像同步按它决定留哪些包），换链成功后原子写入
+  RETAIN_TMP="$(mktemp)"
+  {
+    printf '%s\n' "privacy-shield-v${VNAME}.apk" "privacy-shield-v${VNAME}.torrent"
+    if [ -n "$PREV" ] && [ "$PREV" != "$VNAME" ]; then
+      printf '%s\n' "privacy-shield-v${PREV}.apk" "privacy-shield-v${PREV}.torrent"
+    fi
+  } > "$RETAIN_TMP"
+  ssh -F "$HOME/.ssh/config" "$HOST" "cat > '$DEST/apk/retain.txt.new'" < "$RETAIN_TMP"
+  rm -f "$RETAIN_TMP"
+  ssh -F "$HOME/.ssh/config" "$HOST" "mv -f '$DEST/apk/retain.txt.new' '$DEST/apk/retain.txt' && cat '$DEST/apk/retain.txt'"
   echo "已上传到 $HOST:$DEST"
 fi
 
