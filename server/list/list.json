@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "version": "2026.12.04-9",
- "updated": "2026-12-04T02:30:07+08:00",
+ "version": "2026.12.04-10",
+ "updated": "2026-12-04T02:31:34+08:00",
  "next_review": "2026-12-11",
  "source_license": "CC BY 4.0 (acxun) / GPL-3.0 (smokedzn 列表) / Hagezi 自有许可",
  "notes": [
@@ -1915,6 +1915,78 @@
    "impact": "云输入、词库同步、语音输入不可用；本地打字不受影响。注意：拦域名拦不全，输入法仍可能直连 IP 或走自己的 DoH，建议优先把输入法切到「离线/基础/单机模式」，其次到系统设置里关掉它的联网权限。",
    "vendor": "bytedance",
    "harm": "豆包日志上报：豆包（ByteDance）输入法日志上报域，视频里基础模式仍上报。"
+  },
+  {
+   "domain": "log.snssdk.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "bytedance-telemetry",
+   "label": "字节埋点日志",
+   "component": "",
+   "source": "policy: Chief 2026-12-04 名单 + dig 解析到 bytedns1.com",
+   "sources": [
+    "policy: Chief 2026-12-04 名单 + dig 解析到 bytedns1.com"
+   ],
+   "note": "字节跳动通用埋点日志上报（CNAME -> log.snssdk.com.bytedns1.com）",
+   "verified": "2026-12-04 dig A -> log.snssdk.com.bytedns1.com. log.snssdk.com.w.kunlunhuf.com.",
+   "status": "verified",
+   "impact": "字节系与穿山甲广告上报中断；依赖 api.snssdk.com 的 App 登录/功能不受影响，但涉事 App 的广告推荐会失效",
+   "vendor": "bytedance",
+   "harm": "字节埋点日志：字节跳动通用埋点日志上报（CNAME -> log.snssdk.com.bytedns1.com）。"
+  },
+  {
+   "domain": "mon.snssdk.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "bytedance-telemetry",
+   "label": "字节监控上报",
+   "component": "",
+   "source": "policy: Chief 2026-12-04 名单 + dig 解析到 bytedns1.com",
+   "sources": [
+    "policy: Chief 2026-12-04 名单 + dig 解析到 bytedns1.com"
+   ],
+   "note": "字节跳动监控与崩溃上报（CNAME -> mon.snssdk.com.bytedns1.com）",
+   "verified": "2026-12-04 dig A -> mon.snssdk.com.bytedns1.com. mon.snssdk.com.c.dsa.cdnbuild.net.",
+   "status": "verified",
+   "impact": "字节系与穿山甲广告上报中断；依赖 api.snssdk.com 的 App 登录/功能不受影响，但涉事 App 的广告推荐会失效",
+   "vendor": "bytedance",
+   "harm": "字节监控上报：字节跳动监控与崩溃上报（CNAME -> mon.snssdk.com.bytedns1.com）。"
+  },
+  {
+   "domain": "api-access.pangolin-sdk-toutiao.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "bytedance-ad",
+   "label": "穿山甲广告接入上报",
+   "component": "",
+   "source": "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，8 次查询",
+   "sources": [
+    "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，8 次查询"
+   ],
+   "note": "穿山甲（Pangle）广告 SDK 接入与请求上报",
+   "verified": "2026-12-04 dig A -> api-access.pangolin-sdk-toutiao.com.bytedns1.com. api-access.pangolin-sdk-toutiao.com.w.cdngslb.com.",
+   "status": "verified",
+   "impact": "字节系与穿山甲广告上报中断；依赖 api.snssdk.com 的 App 登录/功能不受影响，但涉事 App 的广告推荐会失效",
+   "vendor": "bytedance",
+   "harm": "穿山甲广告接入上报：穿山甲（Pangle）广告 SDK 接入与请求上报。"
+  },
+  {
+   "domain": "log-api.pangolin-sdk-toutiao-b.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "bytedance-ad",
+   "label": "穿山甲广告日志上报",
+   "component": "",
+   "source": "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，3 次查询",
+   "sources": [
+    "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，3 次查询"
+   ],
+   "note": "穿山甲广告 SDK 日志上报（B 域）",
+   "verified": "2026-12-04 dig A -> log-api.pangolin-sdk-toutiao-b.com.bytedns1.com. log-api.pangolin-sdk-toutiao-b.com.gtm.byte008.com.",
+   "status": "verified",
+   "impact": "字节系与穿山甲广告上报中断；依赖 api.snssdk.com 的 App 登录/功能不受影响，但涉事 App 的广告推荐会失效",
+   "vendor": "bytedance",
+   "harm": "穿山甲广告日志上报：穿山甲广告 SDK 日志上报（B 域）。"
   }
  ]
 }
