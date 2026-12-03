@@ -4,9 +4,9 @@
 
 ## 怎么装（三步）
 
-1. **下载**：打开 [v0.1.1-preview 发布页](https://git.tuxai.org/personal/privacy-shield/-/releases/v0.1.1-preview)，点 `app-release.apk`（2.4 MB）。直链下载也行：
-   `https://git.tuxai.org/personal/privacy-shield/-/raw/v0.1.1-preview/dist/app-release.apk`
-   种子下载（可选，慢，且会暴露你的 IP）：`magnet:?xt=urn:btih:240dae4d1fde07059a8b8c3e2af0bf904e3a5cc9&dn=privacy-shield-v0.1.1-preview.apk`
+1. **下载**：首选 [GitLab 直链](https://git.tuxai.org/personal/privacy-shield/-/raw/v0.1.1-preview/dist/app-release.apk)（2.4 MB，最快最稳）。
+   海外用户可用 [GitHub Release](https://github.com/yuanjingINT/privacy-shield/releases/tag/v0.1.1-preview)；GitHub 资产下载在部分网络会中途断开（约 600 KB 处），失败就换回 GitLab 直链。
+   种子（可选，慢且会暴露你的 IP）：`magnet:?xt=urn:btih:240dae4d1fde07059a8b8c3e2af0bf904e3a5cc9&dn=privacy-shield-v0.1.1-preview.apk`
 2. **安装**：点开 APK，允许「安装未知来源应用」。
 3. **打开**：点中间的大按钮 → 选 **中级防护** → 系统弹 VPN 授权时点允许。
 
@@ -32,7 +32,7 @@
 
 ## 想自己搭一套
 
-服务端代码在 `server/`（整理中；名单、DoH、观察器、启停脚本）。技术方案见 [`docs/plan.md`](docs/plan.md)，编译和签名见 [`docs/development.md`](docs/development.md)。
+服务端代码在 [`server/`](server/)（名单、DoH、观察器、启停脚本）；镜像仓库：[GitHub](https://github.com/yuanjingINT/privacy-shield)。技术方案见 [`docs/plan.md`](docs/plan.md)，编译和签名见 [`docs/development.md`](docs/development.md)。
 
 ## 隐私
 
