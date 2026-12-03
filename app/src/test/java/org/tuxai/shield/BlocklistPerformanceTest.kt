@@ -68,4 +68,17 @@ class BlocklistPerformanceTest {
         assertTrue(elapsedMs < 1_000)
         assertTrue(list!!.isBlocked("x.family42.example.com"))
     }
+
+    @Test
+    fun parsesShippedV2SnapshotQuickly() {
+        val json = javaClass.classLoader!!.getResource("kr22-live-list.json")!!.readText()
+        val started = System.nanoTime()
+        val list = Blocklist.parse(json, 0L)
+        val elapsedMs = (System.nanoTime() - started) / 1_000_000
+        println("[bench] real v2 snapshot (52 entries) parse = ${elapsedMs}ms")
+        assertTrue(list != null)
+        assertTrue(elapsedMs < 500)
+        assertTrue(list!!.isBlocked("tracking.miui.com"))
+        assertTrue(list.size == 40)
+    }
 }

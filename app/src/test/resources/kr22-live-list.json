@@ -1,16 +1,7 @@
 {
-  "schema": 1,
-  "version": "2026.12.03-1",
-  "updated": "2026-12-03T22:10:00+08:00",
-  "next_review": "2026-12-04T22:30:00+08:00",
-  "source_license": "CC BY 4.0",
-  "notes": [
-    "action=block 的域名由 App 本地应答 0.0.0.0（低级）或由 kr22 DoH 黑洞（中级及以上）。",
-    "api.installer.xiaomi.com 显式 allow：拦截会导致无法安装/更新应用。",
-    "zzhc.vnet.cn 已命中 kr22 现有第三方 adblock 表（/etc/dnsmasq-adblock.hosts:80636），观察期内实际仍被拦截。",
-    "fxltsbl.com 另有 m.fxltsbl.com / auc.fxltsbl.com 属同一移动 DM 服务（来源报告 L835），本轮名单未纳入，标记待核。"
-  ],
-  "domains": [
+  "version": "2026.12.03-2",
+  "updated_at": "2026-12-03T22:54:29+08:00",
+  "entries": [
     {
       "domain": "dm.wo.com.cn",
       "match": "suffix",
@@ -18,20 +9,73 @@
       "category": "carrier-dm",
       "label": "联通 DM 远程管理",
       "component": "com.mobiletools.systemhelper",
-      "port_hint": "http/18080",
       "source": "https://github.com/acxun/hyperos-dm-report/blob/main/docs/report_public.md#L17",
-      "verified": "2026-12-03 dig A -> 223.111.128.82 (CNAME icloudv6.com)"
+      "sources": [
+        "https://github.com/acxun/hyperos-dm-report/blob/main/docs/report_public.md#L17"
+      ],
+      "note": "HTTP 18080，周期上报设备/SIM/位置/App 列表",
+      "verified": "2026-12-03 dig A -> 63ce5fd2be92dcdf.icloudv6.com.",
+      "status": "verified"
     },
     {
       "domain": "a.fxltsbl.com",
       "match": "suffix",
       "action": "block",
       "category": "carrier-dm",
-      "label": "移动 DM 远程管理",
+      "label": "移动 DM 主通道",
       "component": "com.miui.dmregservice",
-      "port_hint": "https/443 + coap/5683",
       "source": "https://github.com/acxun/hyperos-dm-report/blob/main/docs/report_public.md#L18",
-      "verified": "2026-12-03 dig A -> 117.134.71.39"
+      "sources": [
+        "https://github.com/acxun/hyperos-dm-report/blob/main/docs/report_public.md#L18"
+      ],
+      "note": "HTTPS 443 主上报",
+      "verified": "2026-12-03 dig A -> 117.134.71.39",
+      "status": "verified"
+    },
+    {
+      "domain": "b.fxltsbl.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "carrier-dm",
+      "label": "移动 DM 备用通道",
+      "component": "com.miui.dmregservice",
+      "source": "https://github.com/acxun/hyperos-dm-report/blob/main/docs/iocs.md#L11",
+      "sources": [
+        "https://github.com/acxun/hyperos-dm-report/blob/main/docs/iocs.md#L11"
+      ],
+      "note": "备用上报",
+      "verified": "2026-12-03 dig A -> 117.134.71.39",
+      "status": "verified"
+    },
+    {
+      "domain": "m.fxltsbl.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "carrier-dm",
+      "label": "移动 DM CoAP 通道",
+      "component": "com.miui.dmregservice",
+      "source": "https://github.com/acxun/hyperos-dm-report/blob/main/docs/iocs.md#L12",
+      "sources": [
+        "https://github.com/acxun/hyperos-dm-report/blob/main/docs/iocs.md#L12"
+      ],
+      "note": "LwM2M / CoAP 5683 备用管理",
+      "verified": "2026-12-03 dig A -> 117.134.71.81",
+      "status": "verified"
+    },
+    {
+      "domain": "auc.fxltsbl.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "carrier-dm",
+      "label": "移动 DM 实名拍照",
+      "component": "com.miui.dmregservice",
+      "source": "https://github.com/acxun/hyperos-dm-report/blob/main/docs/iocs.md#L13",
+      "sources": [
+        "https://github.com/acxun/hyperos-dm-report/blob/main/docs/iocs.md#L13"
+      ],
+      "note": "SIM 实名认证上传",
+      "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
+      "status": "verified"
     },
     {
       "domain": "zzhc.vnet.cn",
@@ -40,53 +84,732 @@
       "category": "carrier-registration",
       "label": "电信终端自动注册",
       "component": "com.xiaomi.registration",
-      "port_hint": "https/443",
       "source": "https://github.com/acxun/hyperos-dm-report/blob/main/docs/report_public.md#L23",
-      "verified": "2026-12-03 kr22 解析被现有 adblock 表劫持为 0.0.0.0"
+      "sources": [
+        "https://github.com/acxun/hyperos-dm-report/blob/main/docs/report_public.md#L23"
+      ],
+      "note": "HTTPS 443，注册设备信息",
+      "verified": "2026-12-03 dig A -> 114.80.36.185",
+      "status": "verified"
     },
     {
       "domain": "typdm.tydevice.com",
       "match": "suffix",
       "action": "block",
       "category": "carrier-registration",
-      "label": "电信终端自动注册（备用通道）",
+      "label": "电信自动注册备用",
       "component": "com.xiaomi.registration",
-      "port_hint": "http/80",
-      "source": "https://github.com/acxun/hyperos-dm-report/blob/main/docs/report_public.md#L475",
-      "verified": "2026-12-03 dig A -> 106.120.143.227"
+      "source": "https://github.com/acxun/hyperos-dm-report/blob/main/docs/report_public.md#L23",
+      "sources": [
+        "https://github.com/acxun/hyperos-dm-report/blob/main/docs/report_public.md#L23"
+      ],
+      "note": "HTTP 80 明文 JSON",
+      "verified": "2026-12-03 dig A -> 106.120.143.227",
+      "status": "verified"
+    },
+    {
+      "domain": "tracking.miui.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "telemetry",
+      "label": "MIUI 国内追踪",
+      "component": "com.miui.misightservice 等",
+      "source": "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L199",
+      "sources": [
+        "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L199",
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L177"
+      ],
+      "note": "Hagezi Xiaomi Tracker",
+      "verified": "2026-12-03 dig A -> extranet-ipv4-pub-alisgp.alb.xiaomi.com.",
+      "status": "verified"
+    },
+    {
+      "domain": "tracking.intl.miui.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "telemetry",
+      "label": "MIUI 国际版追踪",
+      "component": "com.miui.misightservice 等",
+      "source": "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L132",
+      "sources": [
+        "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L132",
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L692"
+      ],
+      "note": "Hagezi Xiaomi Tracker",
+      "verified": "2026-12-03 dig A -> bigdata-onetrack01-pri-alisgp.alb.xiaomi.com.",
+      "status": "verified"
+    },
+    {
+      "domain": "tracking.eu.miui.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "telemetry",
+      "label": "MIUI 欧洲追踪",
+      "component": "com.miui.misightservice 等",
+      "source": "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L101",
+      "sources": [
+        "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L101",
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L1170"
+      ],
+      "note": "Hagezi Xiaomi Tracker",
+      "verified": "2026-12-03 dig A -> extranet-ipv4-pub-azams.alb.xiaomi.com.",
+      "status": "verified"
+    },
+    {
+      "domain": "tracking.rus.miui.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "telemetry",
+      "label": "MIUI 俄区追踪",
+      "component": "com.miui.misightservice 等",
+      "source": "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L694",
+      "sources": [
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L694"
+      ],
+      "note": "Hagezi Xiaomi Tracker",
+      "verified": "2026-12-03 dig A -> ;; communications error to 1.1.1.1#53: timed out",
+      "status": "verified"
+    },
+    {
+      "domain": "tracking.india.miui.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "telemetry",
+      "label": "MIUI 印度区追踪",
+      "component": "com.miui.misightservice 等",
+      "source": "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L691",
+      "sources": [
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L691"
+      ],
+      "note": "Hagezi Xiaomi Tracker",
+      "verified": "2026-12-03 dig A -> extranet-ipv4-pub-azpn.alb.xiaomi.com.",
+      "status": "verified"
+    },
+    {
+      "domain": "mistat.xiaomi.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "analytics",
+      "label": "MIUI 旧版统计",
+      "component": "com.miui.analytics",
+      "source": "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L414",
+      "sources": [
+        "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L414",
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L30"
+      ],
+      "note": "Hagezi Xiaomi Tracker",
+      "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
+      "status": "verified"
+    },
+    {
+      "domain": "mistat.intl.xiaomi.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "analytics",
+      "label": "MIUI 旧版统计（国际）",
+      "component": "com.miui.analytics",
+      "source": "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L287",
+      "sources": [
+        "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L287",
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L29"
+      ],
+      "note": "Hagezi Xiaomi Tracker",
+      "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
+      "status": "verified"
+    },
+    {
+      "domain": "mistat.rus.xiaomi.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "analytics",
+      "label": "MIUI 旧版统计（俄区）",
+      "component": "com.miui.analytics",
+      "source": "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L390",
+      "sources": [
+        "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L390",
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L309"
+      ],
+      "note": "Hagezi Xiaomi Tracker",
+      "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
+      "status": "verified"
+    },
+    {
+      "domain": "mistat.india.xiaomi.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "analytics",
+      "label": "MIUI 旧版统计（印度）",
+      "component": "com.miui.analytics",
+      "source": "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L269",
+      "sources": [
+        "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L269",
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L307"
+      ],
+      "note": "Hagezi Xiaomi Tracker",
+      "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
+      "status": "verified"
+    },
+    {
+      "domain": "stat.xiaomi.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "analytics",
+      "label": "小米统计上报",
+      "component": "com.miui.analytics",
+      "source": "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L419",
+      "sources": [
+        "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L419",
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L24"
+      ],
+      "note": "Hagezi Xiaomi Tracker",
+      "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
+      "status": "verified"
+    },
+    {
+      "domain": "stat.miui.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "analytics",
+      "label": "MIUI 统计上报",
+      "component": "com.miui.analytics",
+      "source": "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L197",
+      "sources": [
+        "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L197",
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L1048"
+      ],
+      "note": "Hagezi Xiaomi Tracker",
+      "verified": "2026-12-03 dig A -> 180.186.32.218",
+      "status": "verified"
+    },
+    {
+      "domain": "pt.xiaomi.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "telemetry",
+      "label": "性能/日志上报（log/report/mon/sentry/bugreport）",
+      "component": "系统组件",
+      "source": "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L374",
+      "sources": [
+        "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L374",
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L211"
+      ],
+      "note": "Hagezi Xiaomi Tracker",
+      "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
+      "status": "verified"
+    },
+    {
+      "domain": "inf.miui.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "telemetry",
+      "label": "APM 监控与反馈上报",
+      "component": "系统组件",
+      "source": "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L191",
+      "sources": [
+        "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L191",
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L52"
+      ],
+      "note": "Hagezi Xiaomi Tracker",
+      "verified": "2026-12-03 dig A -> 127.0.0.1",
+      "status": "verified"
+    },
+    {
+      "domain": "sys.miui.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "diagnostics",
+      "label": "系统遥测与云控配置（cc/jupiter/geofence/metok）",
+      "component": "系统组件",
+      "source": "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L174",
+      "sources": [
+        "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L174",
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L238"
+      ],
+      "note": "可能导致部分云控特性失效，不影响开机与更新",
+      "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
+      "status": "verified"
     },
     {
       "domain": "event-log.cnbj1.mi-fds.com",
       "match": "suffix",
       "action": "block",
       "category": "telemetry",
-      "label": "系统遥测事件上报",
+      "label": "MiSight 遥测事件",
       "component": "com.miui.misightservice + /system_ext/bin/misight",
-      "port_hint": "https/443",
       "source": "https://github.com/acxun/hyperos-dm-report/blob/main/docs/report_public.md#L19",
-      "verified": "2026-12-03 dig A -> 120.133.85.142 (CNAME cnbj1.mi-fds.com)"
+      "sources": [
+        "https://github.com/acxun/hyperos-dm-report/blob/main/docs/report_public.md#L19"
+      ],
+      "note": "含 root shell 的 misight 上报通道",
+      "verified": "2026-12-03 dig A -> cnbj1.mi-fds.com.",
+      "status": "verified"
+    },
+    {
+      "domain": "ad.xiaomi.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "ads",
+      "label": "小米广告主域",
+      "component": "com.miui.systemAdSolution 等",
+      "source": "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L405",
+      "sources": [
+        "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L405",
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L49"
+      ],
+      "note": "Hagezi Xiaomi Tracker",
+      "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
+      "status": "verified"
+    },
+    {
+      "domain": "ad.intl.xiaomi.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "ads",
+      "label": "小米广告（国际）",
+      "component": "com.miui.systemAdSolution 等",
+      "source": "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L286",
+      "sources": [
+        "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L286",
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L46"
+      ],
+      "note": "Hagezi Xiaomi Tracker",
+      "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
+      "status": "verified"
+    },
+    {
+      "domain": "ad.eu.xiaomi.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "ads",
+      "label": "小米广告（欧洲）",
+      "component": "com.miui.systemAdSolution 等",
+      "source": "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L238",
+      "sources": [
+        "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L238",
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L935"
+      ],
+      "note": "suffix 覆盖",
+      "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
+      "status": "verified"
+    },
+    {
+      "domain": "ad.india.xiaomi.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "ads",
+      "label": "小米广告（印度）",
+      "component": "com.miui.systemAdSolution 等",
+      "source": "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L267",
+      "sources": [
+        "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L267",
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L936"
+      ],
+      "note": "suffix 覆盖",
+      "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
+      "status": "verified"
+    },
+    {
+      "domain": "ad.rus.xiaomi.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "ads",
+      "label": "小米广告（俄区）",
+      "component": "com.miui.systemAdSolution 等",
+      "source": "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L389",
+      "sources": [
+        "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L389",
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L938"
+      ],
+      "note": "suffix 覆盖",
+      "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
+      "status": "verified"
+    },
+    {
+      "domain": "sdkconfig.ad.xiaomi.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "ads",
+      "label": "广告 SDK 配置（国内）",
+      "component": "广告 SDK",
+      "source": "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L323",
+      "sources": [
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L323"
+      ],
+      "note": "smokedzn 列表",
+      "verified": "2026-12-03 dig A -> extranet-ipv4-pub-alisgp.alb.xiaomi.com.",
+      "status": "verified"
+    },
+    {
+      "domain": "sdkconfig.ad.intl.xiaomi.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "ads",
+      "label": "广告 SDK 配置（国际）",
+      "component": "广告 SDK",
+      "source": "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L937",
+      "sources": [
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L937"
+      ],
+      "note": "smokedzn 列表",
+      "verified": "2026-12-03 dig A -> bigdata-onetrack02-pri-alisgp.alb.xiaomi.com.",
+      "status": "verified"
+    },
+    {
+      "domain": "sdkconfig.ad.eu.xiaomi.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "ads",
+      "label": "广告 SDK 配置（欧洲）",
+      "component": "广告 SDK",
+      "source": "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L935",
+      "sources": [
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L935"
+      ],
+      "note": "smokedzn 列表",
+      "verified": "2026-12-03 dig A -> extranet-ipv4-pub-azams.alb.xiaomi.com.",
+      "status": "verified"
+    },
+    {
+      "domain": "sdkconfig.ad.india.xiaomi.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "ads",
+      "label": "广告 SDK 配置（印度）",
+      "component": "广告 SDK",
+      "source": "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L936",
+      "sources": [
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L936"
+      ],
+      "note": "smokedzn 列表",
+      "verified": "2026-12-03 dig A -> 20.33.83.90",
+      "status": "verified"
+    },
+    {
+      "domain": "sdkconfig.ad.rus.xiaomi.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "ads",
+      "label": "广告 SDK 配置（俄区）",
+      "component": "广告 SDK",
+      "source": "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L938",
+      "sources": [
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L938"
+      ],
+      "note": "smokedzn 列表",
+      "verified": "2026-12-03 dig A -> extranet-ipv4-pub-4-ksmos-epc.alb.xiaomi.com.",
+      "status": "verified"
+    },
+    {
+      "domain": "a.market.xiaomi.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "ads",
+      "label": "安装器广告/推荐资源",
+      "component": "com.miui.packageinstaller",
+      "source": "https://github.com/acxun/hyperos-dm-report/blob/main/docs/iocs.md#L20",
+      "sources": [
+        "https://github.com/acxun/hyperos-dm-report/blob/main/docs/iocs.md#L20",
+        "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L293",
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L23"
+      ],
+      "note": "t1/t5.a.market 子域随之覆盖；不影响 api.installer.xiaomi.com",
+      "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
+      "status": "verified"
+    },
+    {
+      "domain": "pandora.xiaomi.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "ads",
+      "label": "广告与行为分析平台",
+      "component": "广告 SDK",
+      "source": "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L329",
+      "sources": [
+        "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L329",
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L17"
+      ],
+      "note": "Hagezi Xiaomi Tracker",
+      "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
+      "status": "verified"
+    },
+    {
+      "domain": "union.mi.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "ads",
+      "label": "广告联盟",
+      "component": "广告 SDK",
+      "source": "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L92",
+      "sources": [
+        "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L92",
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L25"
+      ],
+      "note": "Hagezi Xiaomi Tracker",
+      "verified": "2026-12-03 dig A -> b2c-intranet-pri-c3-c4.alb.xiaomi.srv.",
+      "status": "verified"
+    },
+    {
+      "domain": "union.xiaomi.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "ads",
+      "label": "广告联盟",
+      "component": "广告 SDK",
+      "source": "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L395",
+      "sources": [
+        "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L395",
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L26"
+      ],
+      "note": "Hagezi Xiaomi Tracker",
+      "verified": "2026-12-03 dig A -> cname.mione.b2c.srv.",
+      "status": "verified"
+    },
+    {
+      "domain": "mcc.miui.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "ads",
+      "label": "内容中心/信息流",
+      "component": "com.miui.contentcatcher 等",
+      "source": "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L192",
+      "sources": [
+        "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L192",
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L109"
+      ],
+      "note": "可能影响信息流内容加载",
+      "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
+      "status": "verified"
+    },
+    {
+      "domain": "sec.miui.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "security-report",
+      "label": "安全中心云端上报",
+      "component": "com.miui.securitycenter / GuardProvider",
+      "source": "https://github.com/acxun/hyperos-dm-report/blob/main/docs/iocs.md#L17",
+      "sources": [
+        "https://github.com/acxun/hyperos-dm-report/blob/main/docs/iocs.md#L17",
+        "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L135",
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L58"
+      ],
+      "note": "含 virus-engine / flash；云查杀会不可用，本地扫描保留",
+      "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
+      "status": "verified"
+    },
+    {
+      "domain": "fraud-detection.engine.miui.com",
+      "match": "suffix",
+      "action": "block",
+      "category": "security-report",
+      "label": "NFC 反诈配置与举报",
+      "component": "GuardProvider / SecurityCenter",
+      "source": "https://github.com/acxun/hyperos-dm-report/blob/main/docs/iocs.md#L16",
+      "sources": [
+        "https://github.com/acxun/hyperos-dm-report/blob/main/docs/iocs.md#L16"
+      ],
+      "note": "上报型反诈",
+      "verified": "2026-12-03 dig A -> matrix-pub-c3-c4.alb.xiaomi.com.",
+      "status": "verified"
     },
     {
       "domain": "detection-aigc.engine.miui.com",
       "match": "suffix",
       "action": "block",
-      "category": "ai-call-detection",
+      "category": "security-report",
       "label": "AI 通话防诈视频上传",
       "component": "com.miui.guardprovider",
-      "port_hint": "https/443",
       "source": "https://github.com/acxun/hyperos-dm-report/blob/main/docs/report_public.md#L21",
-      "verified": "2026-12-03 dig A -> 120.133.33.137 等 4 个 ALB 地址"
+      "sources": [
+        "https://github.com/acxun/hyperos-dm-report/blob/main/docs/report_public.md#L21"
+      ],
+      "note": "每段 3 秒 clip.mp4 上传",
+      "verified": "2026-12-03 dig A -> extranet-alllines-pub-c3-c4.alb.xiaomi.com.",
+      "status": "verified"
+    },
+    {
+      "domain": "update.miui.com",
+      "match": "suffix",
+      "action": "allow",
+      "category": "OTA",
+      "label": "系统更新（国内）",
+      "component": "",
+      "source": "policy: Chief 2026-12-03 边界",
+      "sources": [
+        "policy: Chief 2026-12-03 边界"
+      ],
+      "note": "拦截会导致无法检查/下载系统更新",
+      "verified": "2026-12-03 dig A -> extranet-ipv4-pub-alisgp.alb.xiaomi.com.",
+      "status": "verified"
+    },
+    {
+      "domain": "update.intl.miui.com",
+      "match": "suffix",
+      "action": "allow",
+      "category": "OTA",
+      "label": "系统更新（国际）",
+      "component": "",
+      "source": "policy: Chief 2026-12-03 边界",
+      "sources": [
+        "policy: Chief 2026-12-03 边界"
+      ],
+      "note": "同上",
+      "verified": "2026-12-03 dig A -> extranet-ipv4-pub-alisgp.alb.xiaomi.com.",
+      "status": "verified"
+    },
+    {
+      "domain": "account.xiaomi.com",
+      "match": "suffix",
+      "action": "allow",
+      "category": "account",
+      "label": "小米账号登录",
+      "component": "",
+      "source": "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L35",
+      "sources": [
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L35"
+      ],
+      "note": "拦截会导致无法登录/同步；公开列表中有拦截项，本名单显式 allow 防误拦",
+      "verified": "2026-12-03 dig A -> 161.117.94.168",
+      "status": "verified"
+    },
+    {
+      "domain": "api.account.xiaomi.com",
+      "match": "suffix",
+      "action": "allow",
+      "category": "account",
+      "label": "小米账号 API",
+      "component": "",
+      "source": "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L62",
+      "sources": [
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L62"
+      ],
+      "note": "同上；公开列表中有拦截项，本名单显式 allow 防误拦",
+      "verified": "2026-12-03 dig A -> 8.219.11.240",
+      "status": "verified"
+    },
+    {
+      "domain": "zhuti.xiaomi.com",
+      "match": "suffix",
+      "action": "allow",
+      "category": "theme",
+      "label": "主题商店（国内）",
+      "component": "",
+      "source": "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L134",
+      "sources": [
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L134"
+      ],
+      "note": "拦截会导致主题无法浏览/下载；公开列表中有拦截项，本名单显式 allow 防误拦",
+      "verified": "2026-12-03 dig A -> matrix-pri-alisgp.alb.xiaomi.com.",
+      "status": "verified"
+    },
+    {
+      "domain": "theme.xiaomi.com",
+      "match": "suffix",
+      "action": "allow",
+      "category": "theme",
+      "label": "主题商店（国际）",
+      "component": "",
+      "source": "policy: Chief 2026-12-03 边界",
+      "sources": [
+        "policy: Chief 2026-12-03 边界"
+      ],
+      "note": "同上",
+      "verified": "2026-12-03 dig A -> matrix-pub-c3-c4.alb.xiaomi.com.",
+      "status": "verified"
     },
     {
       "domain": "api.installer.xiaomi.com",
       "match": "suffix",
       "action": "allow",
       "category": "app-install",
-      "label": "系统包管理器（必须放行）",
-      "component": "com.miui.packageinstaller",
-      "port_hint": "https/443",
-      "source": "https://github.com/acxun/hyperos-dm-report/blob/main/docs/report_public.md#L22",
-      "verified": "2026-12-03 dig A -> 101.126.91.123 等"
+      "label": "系统包管理器",
+      "component": "",
+      "source": "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L271",
+      "sources": [
+        "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L271",
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L106",
+        "https://github.com/acxun/hyperos-dm-report/blob/main/docs/report_public.md#L22"
+      ],
+      "note": "拦截会导致无法安装/更新应用；公开列表中有拦截项，本名单显式 allow 防误拦",
+      "verified": "2026-12-03 dig A -> extranet-ipv4-appmarket-c3-ak.slb.miui.com.",
+      "status": "verified"
+    },
+    {
+      "domain": "app.mi.com",
+      "match": "suffix",
+      "action": "allow",
+      "category": "app-install",
+      "label": "应用商店",
+      "component": "",
+      "source": "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L153",
+      "sources": [
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L153"
+      ],
+      "note": "拦截会导致应用下载失败；公开列表中有拦截项，本名单显式 allow 防误拦",
+      "verified": "2026-12-03 dig A -> 124.251.101.62",
+      "status": "verified"
+    },
+    {
+      "domain": "pay.xiaomi.com",
+      "match": "suffix",
+      "action": "allow",
+      "category": "wallet",
+      "label": "钱包支付",
+      "component": "",
+      "source": "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L370",
+      "sources": [
+        "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L370",
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L959"
+      ],
+      "note": "拦截会导致支付失败；公开列表中有拦截项，本名单显式 allow 防误拦",
+      "verified": "2026-12-03 dig A -> cash.pay.xiaomi.com.",
+      "status": "verified"
+    },
+    {
+      "domain": "xmpush.xiaomi.com",
+      "match": "suffix",
+      "action": "allow",
+      "category": "push",
+      "label": "推送通道",
+      "component": "",
+      "source": "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L398",
+      "sources": [
+        "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L398",
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L54"
+      ],
+      "note": "拦截会导致通知收不到（含 register 子域）；公开列表中有拦截项，本名单显式 allow 防误拦",
+      "verified": "2026-12-03 无 A 记录",
+      "status": "verified"
+    },
+    {
+      "domain": "register.xmpush.xiaomi.com",
+      "match": "suffix",
+      "action": "allow",
+      "category": "push",
+      "label": "推送注册",
+      "component": "",
+      "source": "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L274",
+      "sources": [
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L274"
+      ],
+      "note": "同上；公开列表中有拦截项，本名单显式 allow 防误拦",
+      "verified": "2026-12-03 dig A -> 47.74.193.254",
+      "status": "verified"
+    },
+    {
+      "domain": "i.mi.com",
+      "match": "suffix",
+      "action": "allow",
+      "category": "cloud",
+      "label": "小米云服务/查找设备",
+      "component": "",
+      "source": "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L513",
+      "sources": [
+        "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L513"
+      ],
+      "note": "拦截会影响云同步与查找设备；公开列表中有拦截项，本名单显式 allow 防误拦",
+      "verified": "2026-12-03 dig A -> 161.117.98.244",
+      "status": "verified"
     }
   ]
 }

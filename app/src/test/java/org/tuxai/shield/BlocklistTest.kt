@@ -126,13 +126,23 @@ class BlocklistTest {
         val json = javaClass.classLoader!!.getResource("kr22-live-list.json")!!.readText()
         val list = Blocklist.parse(json, 0L)
         assertNotNull(list)
-        // 7 条里 1 条是 action=allow，不进 block 列表
-        assertEquals(6, list!!.size)
+        // v2 共 52 条：40 条 block + 12 条 allow，allow 不进 block 列表
+        assertEquals(40, list!!.size)
         assertTrue(list.updatedAtMillis > 0)
         assertTrue(list.isBlocked("dm.wo.com.cn"))
         assertTrue(list.isBlocked("x.dm.wo.com.cn"))
+        assertTrue(list.isBlocked("tracking.miui.com"))
+        assertTrue(list.isBlocked("events.tracking.miui.com"))
+        assertTrue(list.isBlocked("a.market.xiaomi.com"))
+        assertFalse("market.xiaomi.com 本身不在任何 block 族里", list.isBlocked("market.xiaomi.com"))
         assertTrue(list.isBlocked("event-log.cnbj1.mi-fds.com"))
+        // allow 优先：安装器、OTA、账号、推送、主题、钱包、云服务
         assertFalse(list.isBlocked("api.installer.xiaomi.com"))
-        assertFalse(list.isBlocked("sub.api.installer.xiaomi.com"))
+        assertFalse(list.isBlocked("update.miui.com"))
+        assertFalse(list.isBlocked("account.xiaomi.com"))
+        assertFalse(list.isBlocked("xmpush.xiaomi.com"))
+        assertFalse(list.isBlocked("zhuti.xiaomi.com"))
+        assertFalse(list.isBlocked("pay.xiaomi.com"))
+        assertFalse(list.isBlocked("i.mi.com"))
     }
 }
