@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "version": "2026.12.04-13",
- "updated": "2026-12-04T03:43:15+08:00",
+ "version": "2026.12.04-14",
+ "updated": "2026-12-04T16:42:45+08:00",
  "next_review": "2026-12-11",
  "source_license": "CC BY 4.0 (acxun) / GPL-3.0 (smokedzn 列表) / Hagezi 自有许可",
  "notes": [
@@ -2293,6 +2293,168 @@
    "impact": "OPPO/vivo 的广告与浏览器统计上报中断；系统其它功能未验证（本机无该品牌设备）",
    "vendor": "vivo",
    "harm": "vivo 广告追踪：vivo 广告追踪与归因。"
+  },
+  {
+   "domain": "logservice.hicloud.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "huawei-telemetry",
+   "label": "华为设备日志上传",
+   "component": "",
+   "source": "Hagezi 厂商子表 + 用途推测（本机无该品牌设备，未抓包验证）",
+   "sources": [
+    "Hagezi 厂商子表 + 用途推测（本机无该品牌设备，未抓包验证）"
+   ],
+   "note": "设备日志与诊断数据上传主通道",
+   "verified": "2026-12-04 dig A @223.5.5.5 -> 159.138.84.197",
+   "status": "pending",
+   "impact": "华为/鸿蒙设备的日志与指标上报中断；系统更新、账号与云空间未验证（本机无该品牌设备）",
+   "vendor": "huawei",
+   "harm": "华为设备日志上传：设备日志与诊断数据上传主通道。这类上报会带上设备标识与使用行为，关掉它不影响打电话、拍照、上网。"
+  },
+  {
+   "domain": "logservice1.hicloud.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "huawei-telemetry",
+   "label": "华为设备日志上传（备用）",
+   "component": "",
+   "source": "Hagezi 厂商子表 + 用途推测（本机无该品牌设备，未抓包验证）",
+   "sources": [
+    "Hagezi 厂商子表 + 用途推测（本机无该品牌设备，未抓包验证）"
+   ],
+   "note": "同上，备用接入点",
+   "verified": "2026-12-04 dig A @223.5.5.5 -> 121.36.117.165, 118.194.33.35",
+   "status": "pending",
+   "impact": "华为/鸿蒙设备的日志与指标上报中断；系统更新、账号与云空间未验证（本机无该品牌设备）",
+   "vendor": "huawei",
+   "harm": "华为设备日志上传（备用）：同上，备用接入点。这类上报会带上设备标识与使用行为，关掉它不影响打电话、拍照、上网。"
+  },
+  {
+   "domain": "logbak.hicloud.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "huawei-telemetry",
+   "label": "华为日志备份回传",
+   "component": "",
+   "source": "Hagezi 厂商子表 + 用途推测（本机无该品牌设备，未抓包验证）",
+   "sources": [
+    "Hagezi 厂商子表 + 用途推测（本机无该品牌设备，未抓包验证）"
+   ],
+   "note": "日志备份回传通道",
+   "verified": "2026-12-04 dig A @223.5.5.5 -> 119.8.176.181",
+   "status": "pending",
+   "impact": "华为/鸿蒙设备的日志与指标上报中断；系统更新、账号与云空间未验证（本机无该品牌设备）",
+   "vendor": "huawei",
+   "harm": "华为日志备份回传：日志备份回传通道。这类上报会带上设备标识与使用行为，关掉它不影响打电话、拍照、上网。"
+  },
+  {
+   "domain": "logservice-dra.platform.hicloud.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "huawei-telemetry",
+   "label": "华为日志服务（DRA 区）",
+   "component": "",
+   "source": "Hagezi 厂商子表 + 用途推测（本机无该品牌设备，未抓包验证）",
+   "sources": [
+    "Hagezi 厂商子表 + 用途推测（本机无该品牌设备，未抓包验证）"
+   ],
+   "note": "区域日志上报接入点",
+   "verified": "2026-12-04 dig A @223.5.5.5 -> 159.138.90.32",
+   "status": "pending",
+   "impact": "华为/鸿蒙设备的日志与指标上报中断；系统更新、账号与云空间未验证（本机无该品牌设备）",
+   "vendor": "huawei",
+   "harm": "华为日志服务（DRA 区）：区域日志上报接入点。这类上报会带上设备标识与使用行为，关掉它不影响打电话、拍照、上网。"
+  },
+  {
+   "domain": "logservice-dre.platform.hicloud.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "huawei-telemetry",
+   "label": "华为日志服务（DRE 区）",
+   "component": "",
+   "source": "Hagezi 厂商子表 + 用途推测（本机无该品牌设备，未抓包验证）",
+   "sources": [
+    "Hagezi 厂商子表 + 用途推测（本机无该品牌设备，未抓包验证）"
+   ],
+   "note": "区域日志上报接入点",
+   "verified": "2026-12-04 dig A @223.5.5.5 -> 80.158.43.38",
+   "status": "pending",
+   "impact": "华为/鸿蒙设备的日志与指标上报中断；系统更新、账号与云空间未验证（本机无该品牌设备）",
+   "vendor": "huawei",
+   "harm": "华为日志服务（DRE 区）：区域日志上报接入点。这类上报会带上设备标识与使用行为，关掉它不影响打电话、拍照、上网。"
+  },
+  {
+   "domain": "metrics1-data-hicloud-com.gere.dbankedge.cn",
+   "match": "suffix",
+   "action": "block",
+   "category": "huawei-telemetry",
+   "label": "华为指标上报",
+   "component": "",
+   "source": "Hagezi 厂商子表 + 用途推测（本机无该品牌设备，未抓包验证）",
+   "sources": [
+    "Hagezi 厂商子表 + 用途推测（本机无该品牌设备，未抓包验证）"
+   ],
+   "note": "设备指标经 dbankedge 边缘回传",
+   "verified": "2026-12-04 dig A @223.5.5.5 -> 49.4.34.27, 114.115.188.159",
+   "status": "pending",
+   "impact": "华为/鸿蒙设备的日志与指标上报中断；系统更新、账号与云空间未验证（本机无该品牌设备）",
+   "vendor": "huawei",
+   "harm": "华为指标上报：设备指标经 dbankedge 边缘回传。这类上报会带上设备标识与使用行为，关掉它不影响打电话、拍照、上网。"
+  },
+  {
+   "domain": "nebula-collector.huawei.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "huawei-telemetry",
+   "label": "华为数据采集器",
+   "component": "",
+   "source": "Hagezi 厂商子表 + 用途推测（本机无该品牌设备，未抓包验证）",
+   "sources": [
+    "Hagezi 厂商子表 + 用途推测（本机无该品牌设备，未抓包验证）"
+   ],
+   "note": "数据采集接入点（CNAME 到华为 CDN）",
+   "verified": "2026-12-04 dig A @223.5.5.5 -> CNAME huawei CDN",
+   "status": "pending",
+   "impact": "华为/鸿蒙设备的日志与指标上报中断；系统更新、账号与云空间未验证（本机无该品牌设备）",
+   "vendor": "huawei",
+   "harm": "华为数据采集器：数据采集接入点（CNAME 到华为 CDN）。这类上报会带上设备标识与使用行为，关掉它不影响打电话、拍照、上网。"
+  },
+  {
+   "domain": "uba.huaweicloud.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "huawei-telemetry",
+   "label": "华为云用户行为分析",
+   "component": "",
+   "source": "Hagezi 厂商子表 + 用途推测（本机无该品牌设备，未抓包验证）",
+   "sources": [
+    "Hagezi 厂商子表 + 用途推测（本机无该品牌设备，未抓包验证）"
+   ],
+   "note": "用户行为分析上报",
+   "verified": "2026-12-04 dig A @223.5.5.5 -> 49.4.112.122, 117.78.12.122",
+   "status": "pending",
+   "impact": "华为/鸿蒙设备的日志与指标上报中断；系统更新、账号与云空间未验证（本机无该品牌设备）",
+   "vendor": "huawei",
+   "harm": "华为云用户行为分析：用户行为分析上报。这类上报会带上设备标识与使用行为，关掉它不影响打电话、拍照、上网。"
+  },
+  {
+   "domain": "data.hicloud.com",
+   "match": "suffix",
+   "action": "block",
+   "category": "huawei-telemetry",
+   "label": "华为设备数据上报",
+   "component": "",
+   "source": "Hagezi 厂商子表 + 用途推测（本机无该品牌设备，未抓包验证）",
+   "sources": [
+    "Hagezi 厂商子表 + 用途推测（本机无该品牌设备，未抓包验证）"
+   ],
+   "note": "设备数据/统计上报（用途为推测）",
+   "verified": "2026-12-04 dig A @223.5.5.5 -> 49.4.38.90",
+   "status": "pending",
+   "impact": "华为/鸿蒙设备的日志与指标上报中断；系统更新、账号与云空间未验证（本机无该品牌设备）",
+   "vendor": "huawei",
+   "harm": "华为设备数据上报：设备数据/统计上报（用途为推测）。这类上报会带上设备标识与使用行为，关掉它不影响打电话、拍照、上网。"
   }
  ]
 }
