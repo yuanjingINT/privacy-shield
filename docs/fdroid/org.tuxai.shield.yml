@@ -1,6 +1,6 @@
 # F-Droid 构建配方草案（字段核对过 Build_Metadata_Reference）
-# 状态：草案，**未提交**。Builds 里 0.1.15 的 commit 是占位（REPLACE_ME），等 v0.1.15 打 tag 后只改这一行，再整份拷进 fdroiddata。
-# 已发布的 0.1.14（tag v0.1.14-preview → 提交 743229a，versionCode 15）供对照，不写进 Builds：MR 只提交一版，避免 F-Droid 建两个包。
+# 状态：草案，**未提交**。commit 已填成 tag v0.1.15-preview 指向的提交（21eb8b2），提 MR 时整份拷进 fdroiddata。
+# 0.1.14（tag v0.1.14-preview → 提交 743229a，versionCode 15）供对照，不写进 Builds：MR 只提交一版，避免 F-Droid 建两个包。
 Categories:
   - Internet
   - Security
@@ -16,7 +16,7 @@ Repo: https://github.com/yuanjingINT/privacy-shield
 Builds:
   - versionName: 0.1.15
     versionCode: 16
-    commit: REPLACE_ME_WITH_v0.1.15_COMMIT   # 打 tag v0.1.15-preview 后填 tag 指向的提交
+    commit: 21eb8b2
     gradle:
       - yes
 
