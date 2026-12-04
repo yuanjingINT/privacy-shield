@@ -26,7 +26,7 @@ if ! curl -fsS --max-time 20 "$URL" -o "$TMP"; then
   ALERT="镜像站 https://74-50-65-177.sslip.io/seed-status.json 取不到（nginx 或 transmission 异常）"
 else
 ALERT=$(python3 - "$TMP" "$LATEST" "$STATE" <<'PY'
-import json, os, sys, time
+import json, os, sys, time, datetime
 status_path, latest_path, state_path = sys.argv[1:4]
 try:
     st = json.load(open(status_path))
@@ -38,8 +38,20 @@ want = "privacy-shield-v%s.apk" % latest.get("versionName", "")
 tor = {t.get("name"): t for t in st.get("torrents", [])}
 cur = tor.get(want)
 problems = []
+grace = ""
 if cur is None:
-    problems.append("当前版 %s 不在做种列表" % want)
+    # 发布宽限：清单刚发布的 10 分钟内，做种端的上报（每 5 分钟一次）可能还没跟上，
+    # 这一段里"当前版不在做种列表"只记日志不发信；其它判定照旧立刻发信。
+    try:
+        pub = datetime.datetime.fromisoformat(str(latest.get("published_at", "")).replace("Z", "+00:00"))
+        age = time.time() - pub.timestamp()
+    except Exception:
+        age = None
+    if age is not None and 0 <= age < 600:
+        grace = "grace until %s（清单发布于 %d 秒前，做种上报可能未到）" % (
+            datetime.datetime.fromtimestamp(pub.timestamp() + 600).isoformat(timespec="seconds"), int(age))
+    else:
+        problems.append("当前版 %s 不在做种列表" % want)
 else:
     if not cur.get("seeding"):
         problems.append("%s 状态 %s（非 seeding）" % (want, cur.get("status")))
@@ -78,12 +90,23 @@ json.dump({"uploaded": up_now, "stall": stall, "at": int(__import__("time").time
 if stall >= 3:
     problems.append("有 %d 个 leecher 但上传量连续 %d 轮未增长" % (leech, stall))
 
-print("；".join(problems))
+# 有真问题时只报问题；没有问题时若处于发布宽限内，单独输出一行 GRACE 供日志记录（发信逻辑在 bash 侧）
+if problems:
+    print("；".join(problems))
+elif grace:
+    print("GRACE " + grace)
 PY
 )
 fi
 
-if [ -n "${ALERT:-}" ]; then
+case "${ALERT:-}" in
+  GRACE*)
+    log "${ALERT}"
+    ;;
+  "")
+    log "ok 当前版在做种，DHT enabled=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1])).get("dht_enabled"))' "$TMP" 2>/dev/null || echo '?')"
+    ;;
+  *)
   log "ALERT $ALERT"
   python3 - "$SMTP_ENV" "$TO" "$ALERT" <<'PY'
 import json, os, smtplib, ssl, sys
@@ -114,6 +137,5 @@ except Exception as e:
     raise SystemExit(1)
 PY
   [ $? -eq 0 ] || log "FAIL 告警邮件没发出去"
-else
-  log "ok 当前版在做种，DHT enabled=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1])).get("dht_enabled"))' "$TMP" 2>/dev/null || echo '?')"
-fi
+    ;;
+esac
