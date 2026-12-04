@@ -68,6 +68,7 @@ App 内置 ed25519 公钥集合（`assets/blocklist-public.keys`，每行 base64
 - 目的：服务器被拿下后，攻击者没有私钥就无法让 App 接受被篡改的名单（例如把隐私域名放行）。
 - 私钥只存在于发布机，不进仓库、不进 App。
 - 也兼容 minisign 的 74 字节格式（取末尾 64 字节），方便运维用现成工具。
+- 第三路镜像是 GitHub raw（`https://raw.githubusercontent.com/yuanjingINT/privacy-shield/main/dist`）：只提供 `latest.json`、`list.json` 与它们的签名，**不放 APK**（仓库规矩）。所以 `dist/` 里的 `list.json`、`list.json.sig`、`list.json.minisig` 必须与 `server/list/` 同步更新，否则这一路的名单会停在旧版；APK 仍从 kr22/exit-us 取，客户端在 raw 这一路拿不到包会自动落到下一路。
 - 名单更新是多源的：`BlocklistSources` 按「上次验签通过的源 → 主源 → 清单 `mirrors[]` 的 `<base>/list.json` → 内置镜像」排序并去重，**每个源都要过签名验证**（任意源都可能被冒充，签名是唯一信任根）；主源命中 304 时按「没变化」处理，其余源拿到即整份替换；全失败保留旧名单，自动刷新路径不弹错。exit-us 镜像同步 `list.json` 与其两个签名，所以服务端不用额外配置。
 
 - 公钥集合：任何一把验过即接受，用于 key 轮换过渡；旧版单文件 `blocklist-public.key` 仍兼容。

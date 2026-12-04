@@ -1,11 +1,32 @@
 #!/bin/bash
-# exit-us：从 kr22 拉一份只读镜像（最新版清单 + 名单 + 对应 APK/种子）。
+# 镜像同步：从 kr22 拉一份只读镜像（最新版清单 + 名单 + 对应 APK/种子），整棵目录树一起同步。
 # 原则：镜像只做"可达"，不做"权威"——签名原样搬运，本地只做字节校验，验证不过就不替换。
+#
+# 目录结构（客户端按 <base>/… 自己拼路径，各镜像必须一致）：
+#   <dest>/latest.json  <dest>/latest.json.minisig  <dest>/latest.json.sig
+#   <dest>/list.json    <dest>/list.json.minisig    <dest>/list.json.sig
+#   <dest>/apk/<apk|torrent>
+#
+# 用法（无参数时保持 exit-us 的旧行为，cron 不用改）：
+#   mirror-sync.sh [--src <base-url>] [--dest <目录>] [--log <文件>]
+# 也可用环境变量 MIRROR_SRC / MIRROR_DEST / MIRROR_LOG 覆盖。
 set -uo pipefail
 
 SRC=${MIRROR_SRC:-https://dns.tuxai.org/shield}
 DEST=${MIRROR_DEST:-/srv/shield-mirror/shield}
-LOG=/var/log/shield-mirror-sync.log
+LOG=${MIRROR_LOG:-/var/log/shield-mirror-sync.log}
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --src)  SRC="$2"; shift 2;;
+    --dest) DEST="$2"; shift 2;;
+    --log)  LOG="$2"; shift 2;;
+    -h|--help) sed -n '2,20p' "$0"; exit 0;;
+    *) echo "未知参数: $1" >&2; exit 2;;
+  esac
+done
+
+mkdir -p "$(dirname "$LOG")"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
