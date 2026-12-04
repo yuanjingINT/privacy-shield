@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import org.tuxai.shield.ShieldViewModel
 import org.tuxai.shield.data.Feedback
 import org.tuxai.shield.data.ImeCheck
+import org.tuxai.shield.data.DnsProviders
 import org.tuxai.shield.data.ProtectionTier
 import org.tuxai.shield.data.StrictMode
 
@@ -58,6 +59,7 @@ import org.tuxai.shield.data.StrictMode
 fun SettingsScreen(
     viewModel: ShieldViewModel,
     onBack: () -> Unit,
+    onOpenServers: () -> Unit,
     onOpenAdb: () -> Unit,
     onOpenDiagnostics: () -> Unit,
     onOpenBlocklist: () -> Unit,
@@ -93,12 +95,26 @@ fun SettingsScreen(
                 TierCard(tier = tier, selected = settings.tier == tier, onClick = { viewModel.selectTier(tier) })
             }
 
-            item { SectionTitle("加密 DNS 端点（中级 / 终极）") }
+            item { SectionTitle("解析来源（中级 / 终极）") }
+            item {
+                SettingsRow(
+                    title = "托管服务器",
+                    subtitle = "当前：${DnsProviders.byId(settings.dnsProvider).title} · 我们的服务器 / 公共 DNS 兜底 / 自建",
+                    onClick = onOpenServers,
+                )
+            }
             item {
                 EndpointEditor(
                     value = settings.dohEndpoint,
-                    label = "DoH 端点",
+                    label = "自建 DoH 端点",
                     onSave = viewModel::saveDohEndpoint,
+                )
+            }
+            item {
+                Text(
+                    "这个地址只在「托管服务器 → 自建」被选中时生效。",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 

@@ -15,6 +15,9 @@ import org.tuxai.shield.data.BlocklistEntry
 import org.tuxai.shield.data.BlockEvent
 import org.tuxai.shield.data.BlockLog
 import org.tuxai.shield.data.CustomBlocklist
+import org.tuxai.shield.data.DnsProvider
+import org.tuxai.shield.data.DnsProviders
+import org.tuxai.shield.data.effectiveDohEndpoint
 import org.tuxai.shield.data.FunctionalImpacts
 import org.tuxai.shield.data.AppWhitelist
 import org.tuxai.shield.data.InstalledApp
@@ -434,10 +437,19 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    /** 隧道参数（档位、排除列表）改了就必须重建，否则 addDisallowedApplication 不生效。 */
-    private fun restartIfRunning(strictMode: Boolean = settings.strictMode): Boolean {
+    /**
+     * 隧道参数（档位、端点、排除列表）改了就必须重建，否则不生效。
+     *
+     * 注意：刚写进 DataStore 的值要过一会儿才会回流到 [settings]，所以新建隧道时不能读 [settings]
+     * 里的同一项——必须由调用方把「新值」显式传进来，否则会用旧端点重建（切托管服务器时会踩）。
+     */
+    private fun restartIfRunning(
+        strictMode: Boolean = settings.strictMode,
+        tier: ProtectionTier = settings.tier,
+        endpoint: String = settings.effectiveDohEndpoint(),
+    ): Boolean {
         if (VpnState.state.value is ProtectionState.Running) {
-            VpnController.start(getApplication(), settings.tier, settings.dohEndpoint, strictMode)
+            VpnController.start(getApplication(), tier, endpoint, strictMode)
             return true
         }
         return false
@@ -447,13 +459,13 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             prefs.setTier(tier)
             if (VpnState.state.value is ProtectionState.Running) {
-                VpnController.start(getApplication(), tier, settings.dohEndpoint, settings.strictMode)
+                VpnController.start(getApplication(), tier, settings.effectiveDohEndpoint(), settings.strictMode)
             }
         }
     }
 
     fun startProtection() {
-        VpnController.start(getApplication(), settings.tier, settings.dohEndpoint, settings.strictMode)
+        VpnController.start(getApplication(), settings.tier, settings.effectiveDohEndpoint(), settings.strictMode)
     }
 
     /**
@@ -484,7 +496,14 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
         }
         viewModelScope.launch {
             prefs.setDohEndpoint(trimmed)
-            notice = "DoH 端点已保存，切换档位后生效"
+            val usingCustom = DnsProviders.byId(settings.dnsProvider).kind ==
+                org.tuxai.shield.data.DnsProviderKind.CUSTOM
+            val rebuilt = if (usingCustom) restartIfRunning(endpoint = trimmed) else false
+            notice = when {
+                usingCustom && rebuilt -> "自建端点已保存，隧道已按新端点重建（网络闪断一下）"
+                usingCustom -> "自建端点已保存；当前解析来源是自建，开防护后生效"
+                else -> "DoH 端点已保存；当前解析来源不是「自建」，要切过去才生效"
+            }
         }
     }
 
@@ -646,14 +665,57 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
 
     /** 从手机侧直接打一次 DoH，用户可据此区分「端点坏了」和「本机网络坏了」。 */
     fun testDohEndpoint() {
+        testEndpoint(settings.effectiveDohEndpoint(), providerId = settings.dnsProvider, persist = true)
+    }
+
+    /** 每个托管服务器各自的测速结果（只在内存里，重启 App 清空）。 */
+    var providerProbes by mutableStateOf<Map<String, DohTestResult>>(emptyMap())
+        private set
+
+    /** 「托管服务器」页：选一个来源，立即切 DNS；正在防护时重建隧道，并顺手测一次速。 */
+    fun selectDnsProvider(id: String) {
+        if (settings.dnsProvider == id) {
+            probeProvider(id)
+            return
+        }
+        viewModelScope.launch {
+            prefs.setDnsProvider(id)
+            val provider = DnsProviders.byId(id)
+            val endpoint = DnsProviders.effectiveEndpoint(id, settings.dohEndpoint)
+            val rebuilt = restartIfRunning(endpoint = endpoint)
+            notice = when {
+                provider.kind == org.tuxai.shield.data.DnsProviderKind.CUSTOM && rebuilt ->
+                    "已切到自建：隧道已按当前「DoH 端点」重建，要改地址去设置页"
+                provider.kind == org.tuxai.shield.data.DnsProviderKind.CUSTOM ->
+                    "已切到自建：先在设置页填好「DoH 端点」，再开防护"
+                rebuilt -> "已切到「${provider.title}」，隧道已重建（网络闪断一下）"
+                else -> "已切到「${provider.title}」，开防护后生效"
+            }
+        }
+    }
+
+    /** 只测某一个托管服务器，不动当前选择。 */
+    fun probeProvider(id: String) {
+        val provider = DnsProviders.byId(id)
+        val endpoint = if (provider.kind == org.tuxai.shield.data.DnsProviderKind.CUSTOM) {
+            settings.dohEndpoint
+        } else {
+            provider.endpoint
+        }
+        testEndpoint(endpoint, providerId = id, persist = id == settings.dnsProvider)
+    }
+
+    /** 一次性测速：persist=true 时把结果写进「最近测速」，设置页和首页读它。 */
+    private fun testEndpoint(endpoint: String, providerId: String, persist: Boolean) {
         if (testingDoh) return
-        val endpoint = settings.dohEndpoint
         if (!endpoint.startsWith("https://", ignoreCase = true)) {
-            dohTestResult = DohTestResult(false, "端点必须是 https:// 地址")
+            val failed = DohTestResult(false, "端点必须是 https:// 地址")
+            if (persist) dohTestResult = failed
+            providerProbes = providerProbes + (providerId to failed)
             return
         }
         testingDoh = true
-        dohTestResult = null
+        if (persist) dohTestResult = null
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) {
                 val query = DnsWire.buildQuery(
@@ -664,8 +726,10 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
                 when (val outcome = DohClient.queryForLatency(endpoint, query)) {
                     is DohOutcome.Ok -> {
                         val valid = DnsWire.isValidResponse(query, outcome.body)
-                        app.prefs.setLastDohResult(valid, if (valid) outcome.elapsedMs else null,
-                            if (valid) null else "响应不是合法 DNS 应答")
+                        if (persist) {
+                            app.prefs.setLastDohResult(valid, if (valid) outcome.elapsedMs else null,
+                                if (valid) null else "响应不是合法 DNS 应答")
+                        }
                         if (valid) {
                             DohTestResult(true, "端点可用，往返 ${outcome.elapsedMs}ms")
                         } else {
@@ -674,12 +738,13 @@ class ShieldViewModel(application: Application) : AndroidViewModel(application) 
                     }
 
                     is DohOutcome.Failed -> {
-                        app.prefs.setLastDohResult(false, null, outcome.reason)
+                        if (persist) app.prefs.setLastDohResult(false, null, outcome.reason)
                         DohTestResult(false, "测速失败：${outcome.reason}")
                     }
                 }
             }
-            dohTestResult = result
+            providerProbes = providerProbes + (providerId to result)
+            if (persist) dohTestResult = result
             testingDoh = false
         }
     }

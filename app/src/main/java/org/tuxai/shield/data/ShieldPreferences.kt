@@ -52,6 +52,8 @@ data class ShieldSettings(
     val blockLogEnabled: Boolean = true,
     /** 众包上报：默认关闭；只上报自定义屏蔽的域名本身。 */
     val crowdReportEnabled: Boolean = false,
+    /** 「托管服务器」页选中的解析来源：ours（默认）/ public-* / custom。 */
+    val dnsProvider: String = DnsProviders.OURS_ID,
 )
 
 class ShieldPreferences(context: Context) {
@@ -81,6 +83,7 @@ class ShieldPreferences(context: Context) {
         val updateCachedManifest = stringPreferencesKey("update_cached_manifest")
         val blockLogEnabled = booleanPreferencesKey("block_log_enabled")
         val crowdReportEnabled = booleanPreferencesKey("crowd_report_enabled")
+        val dnsProvider = stringPreferencesKey("dns_provider")
     }
 
     val settings: Flow<ShieldSettings> = appContext.shieldDataStore.data
@@ -112,6 +115,7 @@ class ShieldPreferences(context: Context) {
                 updateCachedManifest = prefs[Keys.updateCachedManifest] ?: "",
                 blockLogEnabled = prefs[Keys.blockLogEnabled] ?: true,
                 crowdReportEnabled = prefs[Keys.crowdReportEnabled] ?: false,
+                dnsProvider = prefs[Keys.dnsProvider] ?: DnsProviders.OURS_ID,
             )
         }
 
@@ -119,6 +123,10 @@ class ShieldPreferences(context: Context) {
 
     suspend fun setTier(tier: ProtectionTier) {
         appContext.shieldDataStore.edit { it[Keys.tier] = tier.id }
+    }
+
+    suspend fun setDnsProvider(providerId: String) {
+        appContext.shieldDataStore.edit { it[Keys.dnsProvider] = providerId }
     }
 
     suspend fun setDohEndpoint(endpoint: String) {
