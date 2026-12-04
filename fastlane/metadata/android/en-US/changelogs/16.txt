@@ -1,0 +1,1 @@
+New "Hosted server" screen: choose our server, a public encrypted DNS fallback, or your own endpoint; switching is immediate. Third tier renamed. Blocklist updates now fall back across mirrors with signature checks. Bundled list refreshed.
