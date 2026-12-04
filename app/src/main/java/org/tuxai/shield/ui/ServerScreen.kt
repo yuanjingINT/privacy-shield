@@ -128,7 +128,7 @@ fun ServerScreen(
 
             item {
                 Text(
-                    "换到公共 DNS 后，本机的拦截名单照样生效（拦掉的域名不会发出去）；变的是服务器侧的能力——Hagezi 全量表兜底、名单签名热更新、按地区解析都会换成对方的行为。",
+                    "换到公共 DNS 或自建后，本机的拦截名单照样生效（拦掉的域名不会发出去），但服务器侧那份大名单不再参与——115 个域名族和 Hagezi 约 17 万条兜底都失效，拦截能力退回到 App 内置的这一份。名单签名热更新与按地区解析也会换成对方的行为。",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
