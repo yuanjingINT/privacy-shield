@@ -46,6 +46,8 @@ data class ShieldSettings(
     val customDomains: Set<String> = emptySet(),
     /** 上次验签通过的更新源；下次先试它，避免每次都在被墙的主源上等 3 秒。 */
     val updateLastGoodSource: String = "",
+    /** 上次验签通过的名单源；下次拉名单先试它（服务器被墙时仍能拿到新名单）。 */
+    val blocklistLastGoodSource: String = "",
     /** 上次成功解析的清单原文；全源失败时用它给种子兜底（磁力链接）。 */
     val updateCachedManifest: String = "",
     /** 拦截日志开关：只记被拦的域名，内存 200 条；关闭即清空。 */
@@ -80,6 +82,7 @@ class ShieldPreferences(context: Context) {
         val strictMode = booleanPreferencesKey("strict_mode")
         val customDomains = stringSetPreferencesKey("custom_domains")
         val updateLastGoodSource = stringPreferencesKey("update_last_good_source")
+        val blocklistLastGoodSource = stringPreferencesKey("blocklist_last_good_source")
         val updateCachedManifest = stringPreferencesKey("update_cached_manifest")
         val blockLogEnabled = booleanPreferencesKey("block_log_enabled")
         val crowdReportEnabled = booleanPreferencesKey("crowd_report_enabled")
@@ -112,6 +115,7 @@ class ShieldPreferences(context: Context) {
                 strictMode = prefs[Keys.strictMode] ?: false,
                 customDomains = prefs[Keys.customDomains] ?: emptySet(),
                 updateLastGoodSource = prefs[Keys.updateLastGoodSource] ?: "",
+                blocklistLastGoodSource = prefs[Keys.blocklistLastGoodSource] ?: "",
                 updateCachedManifest = prefs[Keys.updateCachedManifest] ?: "",
                 blockLogEnabled = prefs[Keys.blockLogEnabled] ?: true,
                 crowdReportEnabled = prefs[Keys.crowdReportEnabled] ?: false,
@@ -131,6 +135,10 @@ class ShieldPreferences(context: Context) {
 
     suspend fun setDohEndpoint(endpoint: String) {
         appContext.shieldDataStore.edit { it[Keys.doh] = endpoint }
+    }
+
+    suspend fun setBlocklistLastGoodSource(url: String) {
+        appContext.shieldDataStore.edit { it[Keys.blocklistLastGoodSource] = url }
     }
 
     suspend fun setBlocklistUrl(url: String) {

@@ -76,55 +76,71 @@ class BlocklistRepository(
 
     suspend fun refresh(): RefreshOutcome = refresh(conditional = false)
 
+    /**
+     * 多源拉名单：上次成功的源 → 主源 → 清单 `mirrors[]` → 内置镜像。
+     *
+     * 每个源都必须验签——任意源都可能被冒充，签名是唯一信任根；任一源拿到且验签通过就热替换，
+     * 全失败保持旧名单并返回 Failed（自动刷新路径不弹错）。
+     */
     private suspend fun refresh(conditional: Boolean): RefreshOutcome = withContext(Dispatchers.IO) {
-        val url = prefs.snapshot().blocklistUrl
-        if (!url.startsWith("https://", ignoreCase = true)) {
+        val settings = prefs.snapshot()
+        val primary = settings.blocklistUrl
+        if (!primary.startsWith("https://", ignoreCase = true)) {
             return@withContext RefreshOutcome.Failed("只接受 https 名单地址")
         }
         val publicKeys = BlocklistSignature.loadPublicKeys(appContext)
         if (publicKeys.isEmpty()) {
             return@withContext RefreshOutcome.Failed("未内置名单签名公钥，暂用内置/缓存名单")
         }
-        val cachedEtag = if (conditional) readEtag() else null
-        val fetched = try {
-            fetchConditional(url, cachedEtag)
-        } catch (error: Exception) {
-            return@withContext RefreshOutcome.Failed(error.message ?: "网络请求失败")
+
+        var lastReason = "所有源都不可用"
+        for ((index, url) in candidateSources(settings, primary).withIndex()) {
+            val isPrimary = url == primary
+            val useConditional = conditional && isPrimary
+            val timeout = if (index == 0 || isPrimary) TIMEOUT_MS else FALLBACK_TIMEOUT_MS
+            try {
+                val bodyBytes = if (useConditional) {
+                    fetchConditional(url, readEtag(), timeout) ?: run {
+                        // 主源 304：内容没变，不算失败
+                        prefs.setLastRefresh(System.currentTimeMillis())
+                        return@withContext RefreshOutcome.Skipped
+                    }
+                } else {
+                    fetchBytes(url, timeout)
+                }
+                val signature = fetchSignature(url, timeout)
+                if (!BlocklistSignature.verify(bodyBytes, signature, publicKeys)) {
+                    lastReason = "名单签名校验失败：$url"
+                    continue
+                }
+                val body = bodyBytes.toString(Charsets.UTF_8)
+                val blocklist = Blocklist.parse(body, fallbackUpdatedAt = System.currentTimeMillis())
+                if (blocklist == null) {
+                    lastReason = "名单格式不合法或为空：$url"
+                    continue
+                }
+                runCatching { cacheFile.writeText(body) }
+                current = blocklist
+                source = BlocklistSource.REMOTE
+                prefs.setLastRefresh(System.currentTimeMillis())
+                prefs.setBlocklistLastGoodSource(url)
+                return@withContext RefreshOutcome.Updated(blocklist)
+            } catch (error: Exception) {
+                lastReason = "${error.message ?: "网络请求失败"}：$url"
+            }
         }
-        if (fetched == null) {
-            // 304：内容没变，不算失败，也不写日志
-            prefs.setLastRefresh(System.currentTimeMillis())
-            return@withContext RefreshOutcome.Skipped
-        }
-        val bodyBytes = fetched
-        val signature = try {
-            fetchSignature(url)
-        } catch (error: Exception) {
-            return@withContext RefreshOutcome.Failed("签名文件不可用：${error.message ?: "请求失败"}")
-        }
-        if (!BlocklistSignature.verify(bodyBytes, signature, publicKeys)) {
-            return@withContext RefreshOutcome.Failed("名单签名校验失败，已保留旧名单")
-        }
-        val body = bodyBytes.toString(Charsets.UTF_8)
-        val blocklist = Blocklist.parse(body, fallbackUpdatedAt = System.currentTimeMillis())
-            ?: return@withContext RefreshOutcome.Failed("名单格式不合法或为空")
-        try {
-            cacheFile.writeText(body)
-        } catch (_: IOException) {
-            // 写缓存失败不影响本次使用
-        }
-        current = blocklist
-        source = BlocklistSource.REMOTE
-        prefs.setLastRefresh(System.currentTimeMillis())
-        RefreshOutcome.Updated(blocklist)
+        RefreshOutcome.Failed(lastReason)
     }
 
-    private fun fetchSignature(listUrl: String): String {
+    private fun candidateSources(settings: ShieldSettings, primary: String): List<String> =
+        BlocklistSources.candidates(settings, primary)
+
+    private fun fetchSignature(listUrl: String, timeoutMs: Int = TIMEOUT_MS): String {
         val candidates = listOf("$listUrl.sig", "$listUrl.minisig")
         var lastError: Exception? = null
         for (candidate in candidates) {
             try {
-                return fetchBytes(candidate).toString(Charsets.UTF_8)
+                return fetchBytes(candidate, timeoutMs).toString(Charsets.UTF_8)
             } catch (error: Exception) {
                 lastError = error
             }
@@ -142,11 +158,11 @@ class BlocklistRepository(
     }
 
     /** 返回 null 表示 304（内容没变）。 */
-    private fun fetchConditional(url: String, etag: String?): ByteArray? {
+    private fun fetchConditional(url: String, etag: String?, timeoutMs: Int = TIMEOUT_MS): ByteArray? {
         val connection = URL(url).openConnection() as? HttpsURLConnection
             ?: throw IOException("不是 HTTPS 连接")
-        connection.connectTimeout = TIMEOUT_MS
-        connection.readTimeout = TIMEOUT_MS
+        connection.connectTimeout = timeoutMs
+        connection.readTimeout = timeoutMs
         connection.instanceFollowRedirects = true
         connection.setRequestProperty("Accept", "application/json")
         if (!etag.isNullOrBlank()) connection.setRequestProperty("If-None-Match", etag)
@@ -163,11 +179,11 @@ class BlocklistRepository(
         }
     }
 
-    private fun fetchBytes(url: String): ByteArray {
+    private fun fetchBytes(url: String, timeoutMs: Int = TIMEOUT_MS): ByteArray {
         val connection = URL(url).openConnection() as? HttpsURLConnection
             ?: throw IOException("不是 HTTPS 连接")
-        connection.connectTimeout = TIMEOUT_MS
-        connection.readTimeout = TIMEOUT_MS
+        connection.connectTimeout = timeoutMs
+        connection.readTimeout = timeoutMs
         connection.instanceFollowRedirects = true
         connection.setRequestProperty("Accept", "application/json")
         try {
@@ -186,6 +202,32 @@ class BlocklistRepository(
         private const val CACHE_NAME = "blocklist.cache.json"
         private const val ETAG_NAME = "blocklist.etag"
         private const val TIMEOUT_MS = 8_000
+        /** 回退源不等太久：主源/上次成功的源失败后，镜像再各等 8 秒会让前台卡太久。 */
+        private const val FALLBACK_TIMEOUT_MS = 4_000
         private const val MAX_BYTES = 1_048_576
+    }
+}
+
+/**
+ * 名单候选源：顺序与去重规则单独放这里，便于单测。
+ *
+ * 顺序固定为「上次验签通过的源 → 主源 → 清单 `mirrors[]` 里的 `<base>/list.json` → 内置镜像」。
+ * 每个源都要过签名验证，所以这里只负责「试的顺序」，不负责信任。
+ */
+internal object BlocklistSources {
+    fun candidates(settings: ShieldSettings, primary: String): List<String> {
+        val out = LinkedHashSet<String>()
+        settings.blocklistLastGoodSource.trim()
+            .takeIf { it.startsWith("https://", ignoreCase = true) }
+            ?.let { out += it }
+        out += primary
+        val manifestMirrors = runCatching {
+            UpdateManifest.parse(settings.updateCachedManifest)?.mirrors ?: emptyList()
+        }.getOrDefault(emptyList())
+        (manifestMirrors + Defaults.UPDATE_MIRROR_BASES).forEach { base ->
+            val trimmed = base.trim().trimEnd('/')
+            if (trimmed.startsWith("https://", ignoreCase = true)) out += "$trimmed/list.json"
+        }
+        return out.toList()
     }
 }
