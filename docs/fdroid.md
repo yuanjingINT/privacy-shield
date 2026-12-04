@@ -90,4 +90,5 @@ F-Droid 的签名与原话（2026-12 抓取，`fdroid-docs/FAQ_-_App_Developers.
 ## 还缺的外部条件（不是代码问题）
 
 1. **gitlab.com 账号**：提 MR 要用户自己的 gitlab.com 用户名（fork `fdroid/fdroiddata` 后提交），`docs/fdroid/mr-body.md` 正文已就绪。
-2. **GitLab release 正文**（本仓库那一侧，非 F-Droid）：GitLab 的 releases API 要 `api` 权限，手头两把 token 都只有 `write_repository`，返回 `insufficient_scope`。要么用户在 GitLab 网页建一把带 `api` 的 PAT，要么授权运维在 NAS 用 rails 控制台生成项目访问令牌。**暂按默认走**：GitHub 是主发布页，GitLab 那边只差一段描述文字，不影响下载与更新；哪天拿到 token 再一次性贴（正文用 `docs/release-notes-v0.1.14-preview.md`）。
+2. **v0.1.15 打 tag 后填 `Builds.commit`**：`docs/fdroid/org.tuxai.shield.yml` 里现在是占位（`REPLACE_ME_WITH_v0.1.15_COMMIT`）、`CurrentVersion` 写 0.1.15，打 tag 后只改那一行；MR 只提交一版，不给 F-Droid 建两个包。
+3. **GitLab release 正文**（本仓库那一侧，非 F-Droid）：GitLab 的 releases API 要 `api` 权限，手头两把 token 都只有 `write_repository`，返回 `insufficient_scope`。要么用户在 GitLab 网页建一把带 `api` 的 PAT，要么授权运维在 NAS 用 rails 控制台生成项目访问令牌。**暂按默认走**：GitHub 是主发布页，GitLab 那边只差一段描述文字，不影响下载与更新；哪天拿到 token 再一次性贴（正文用 `docs/release-notes-v0.1.14-preview.md`）。

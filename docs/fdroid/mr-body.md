@@ -33,4 +33,5 @@
 - [x] `fastlane/metadata/android/{zh-CN,en-US}` 元数据齐
 - [x] 描述、分类、License（MIT）
 - [x] 签名差异行为已在应用内处理
-- [ ] 0.1.14 tag 与 `Builds.commit` 对齐后提交
+- [ ] v0.1.15 打 tag 后把 `Builds.commit` 的占位（`REPLACE_ME_WITH_v0.1.15_COMMIT`）换成 tag 指向的提交，并删掉这一行的占位说明
+- [ ] `fastlane/metadata/android/*/changelogs/16.txt` 随 0.1.15 提交一起进仓库（F-Droid 从 tag 树读文案）
