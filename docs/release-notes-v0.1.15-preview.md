@@ -4,7 +4,7 @@
 
 ## 装哪个
 
-- 种子（主通道）：发布后填 infohash
+- 种子（主通道）：`magnet:?xt=urn:btih:be32df4fbbd24144be5eda9bd5cedf5539598bd2&dn=privacy-shield-v0.1.15.apk`
 - 直链（备用）：<https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.15.apk>（发布后生效）
 - 备用：本页 Release 附件
 
@@ -13,6 +13,7 @@
 | `privacy-shield-v0.1.15.apk` | 3,040,639 B | `d8802a81a04cd2bc74b2fa19670f371c0bfb2b9e04a60481152651f6dd3e5361` |
 
 - versionCode 16，minSdk 30（Android 11+）。
+- 种子文件（643 B，12 片，sha256 `206e00a5…`）：<https://dns.tuxai.org/shield/apk/privacy-shield-v0.1.15.torrent>；无 tracker，webseed 指向服务器直链。
 - 与 0.1.14 同一把签名证书（`474f32c9…`），可直接覆盖升级。
 
 ## 新东西
