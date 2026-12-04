@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "version": "2026.12.04-14",
- "updated": "2026-12-04T16:42:45+08:00",
+ "version": "2026.12.04-15",
+ "updated": "2026-12-04T17:18:21+08:00",
  "next_review": "2026-12-11",
  "source_license": "CC BY 4.0 (acxun) / GPL-3.0 (smokedzn 列表) / Hagezi 自有许可",
  "notes": [
@@ -103,9 +103,9 @@
    "sources": [
     "https://github.com/acxun/hyperos-dm-report/blob/main/docs/iocs.md#L13"
    ],
-   "note": "SIM 实名认证上传",
-   "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-   "status": "verified",
+   "note": "2026-12-04 五出口复核：223.5.5.5 / 119.29.29.29 / 1.1.1.1（韩国）与 exit-us 的 8.8.8.8 / 1.1.1.1（美国）全部无解析；疑似废弃域名，规则保留、状态降为待核，下轮复核仍无解析再考虑移除。",
+   "verified": "2026-12-04 五出口均无解析（NXDOMAIN/无记录）",
+   "status": "pending",
    "impact": "移动 DM 实名拍照上传不可用",
    "vendor": "carrier",
    "harm": "运营商远程管理通道，会在后台上报设备、SIM、位置和已装应用。"
@@ -246,9 +246,9 @@
     "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L414",
     "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L30"
    ],
-   "note": "Hagezi Xiaomi Tracker",
-   "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-   "status": "verified",
+   "note": "2026-12-04 五出口复核：223.5.5.5 / 119.29.29.29 / 1.1.1.1（韩国）与 exit-us 的 8.8.8.8 / 1.1.1.1（美国）全部无解析；疑似废弃域名，规则保留、状态降为待核，下轮复核仍无解析再考虑移除。",
+   "verified": "2026-12-04 五出口均无解析（NXDOMAIN/无记录）",
+   "status": "pending",
    "vendor": "xiaomi",
    "harm": "旧版 MIUI 统计，记录使用行为与设备信息。"
   },
@@ -264,9 +264,9 @@
     "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L287",
     "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L29"
    ],
-   "note": "Hagezi Xiaomi Tracker",
-   "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-   "status": "verified",
+   "note": "2026-12-04 五出口复核：223.5.5.5 / 119.29.29.29 / 1.1.1.1（韩国）与 exit-us 的 8.8.8.8 / 1.1.1.1（美国）全部无解析；疑似废弃域名，规则保留、状态降为待核，下轮复核仍无解析再考虑移除。",
+   "verified": "2026-12-04 五出口均无解析（NXDOMAIN/无记录）",
+   "status": "pending",
    "vendor": "xiaomi",
    "harm": "统计 SDK 上报使用时长、点击和设备指纹。"
   },
@@ -282,9 +282,9 @@
     "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L390",
     "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L309"
    ],
-   "note": "Hagezi Xiaomi Tracker",
-   "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-   "status": "verified",
+   "note": "2026-12-04 五出口复核：223.5.5.5 / 119.29.29.29 / 1.1.1.1（韩国）与 exit-us 的 8.8.8.8 / 1.1.1.1（美国）全部无解析；疑似废弃域名，规则保留、状态降为待核，下轮复核仍无解析再考虑移除。",
+   "verified": "2026-12-04 五出口均无解析（NXDOMAIN/无记录）",
+   "status": "pending",
    "vendor": "xiaomi",
    "harm": "统计 SDK 上报使用时长、点击和设备指纹。"
   },
@@ -300,9 +300,9 @@
     "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L269",
     "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L307"
    ],
-   "note": "Hagezi Xiaomi Tracker",
-   "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-   "status": "verified",
+   "note": "2026-12-04 五出口复核：223.5.5.5 / 119.29.29.29 / 1.1.1.1（韩国）与 exit-us 的 8.8.8.8 / 1.1.1.1（美国）全部无解析；疑似废弃域名，规则保留、状态降为待核，下轮复核仍无解析再考虑移除。",
+   "verified": "2026-12-04 五出口均无解析（NXDOMAIN/无记录）",
+   "status": "pending",
    "vendor": "xiaomi",
    "harm": "统计 SDK 上报使用时长、点击和设备指纹。"
   },
@@ -318,9 +318,9 @@
     "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L419",
     "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L24"
    ],
-   "note": "Hagezi Xiaomi Tracker",
-   "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-   "status": "verified",
+   "note": "2026-12-04 五出口复核：223.5.5.5 / 119.29.29.29 / 1.1.1.1（韩国）与 exit-us 的 8.8.8.8 / 1.1.1.1（美国）全部无解析；疑似废弃域名，规则保留、状态降为待核，下轮复核仍无解析再考虑移除。",
+   "verified": "2026-12-04 五出口均无解析（NXDOMAIN/无记录）",
+   "status": "pending",
    "vendor": "xiaomi",
    "harm": "统计 SDK 上报使用时长、点击和设备指纹。"
   },
@@ -354,9 +354,9 @@
     "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L374",
     "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L211"
    ],
-   "note": "Hagezi Xiaomi Tracker",
-   "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-   "status": "verified",
+   "note": "2026-12-04 五出口复核：223.5.5.5 / 119.29.29.29 / 1.1.1.1（韩国）与 exit-us 的 8.8.8.8 / 1.1.1.1（美国）全部无解析；疑似废弃域名，规则保留、状态降为待核，下轮复核仍无解析再考虑移除。",
+   "verified": "2026-12-04 五出口均无解析（NXDOMAIN/无记录）",
+   "status": "pending",
    "vendor": "xiaomi",
    "harm": "性能与日志上报，包含崩溃、监控和 bugreport。"
   },
@@ -390,9 +390,9 @@
     "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L174",
     "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L238"
    ],
-   "note": "可能导致部分云控特性失效，不影响开机与更新",
-   "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-   "status": "verified",
+   "note": "2026-12-04 五出口复核：223.5.5.5 / 119.29.29.29 / 1.1.1.1（韩国）与 exit-us 的 8.8.8.8 / 1.1.1.1（美国）全部无解析；疑似废弃域名，规则保留、状态降为待核，下轮复核仍无解析再考虑移除。",
+   "verified": "2026-12-04 五出口均无解析（NXDOMAIN/无记录）",
+   "status": "pending",
    "impact": "部分云控特性失效，不影响开机与系统更新",
    "vendor": "xiaomi",
    "harm": "系统云控与诊断通道，上报运行状态并下发配置。"
@@ -426,9 +426,9 @@
     "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L405",
     "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L49"
    ],
-   "note": "Hagezi Xiaomi Tracker",
-   "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-   "status": "verified",
+   "note": "2026-12-04 五出口复核：223.5.5.5 / 119.29.29.29 / 1.1.1.1（韩国）与 exit-us 的 8.8.8.8 / 1.1.1.1（美国）全部无解析；疑似废弃域名，规则保留、状态降为待核，下轮复核仍无解析再考虑移除。",
+   "verified": "2026-12-04 五出口均无解析（NXDOMAIN/无记录）",
+   "status": "pending",
    "vendor": "xiaomi",
    "harm": "广告投放与追踪，回传设备标识、曝光和点击。"
   },
@@ -444,9 +444,9 @@
     "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L286",
     "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L46"
    ],
-   "note": "Hagezi Xiaomi Tracker",
-   "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-   "status": "verified",
+   "note": "2026-12-04 五出口复核：223.5.5.5 / 119.29.29.29 / 1.1.1.1（韩国）与 exit-us 的 8.8.8.8 / 1.1.1.1（美国）全部无解析；疑似废弃域名，规则保留、状态降为待核，下轮复核仍无解析再考虑移除。",
+   "verified": "2026-12-04 五出口均无解析（NXDOMAIN/无记录）",
+   "status": "pending",
    "vendor": "xiaomi",
    "harm": "广告投放与追踪，回传设备标识、曝光和点击。"
   },
@@ -462,9 +462,9 @@
     "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L238",
     "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L935"
    ],
-   "note": "suffix 覆盖",
-   "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-   "status": "verified",
+   "note": "2026-12-04 五出口复核：223.5.5.5 / 119.29.29.29 / 1.1.1.1（韩国）与 exit-us 的 8.8.8.8 / 1.1.1.1（美国）全部无解析；疑似废弃域名，规则保留、状态降为待核，下轮复核仍无解析再考虑移除。",
+   "verified": "2026-12-04 五出口均无解析（NXDOMAIN/无记录）",
+   "status": "pending",
    "vendor": "xiaomi",
    "harm": "广告投放与追踪，回传设备标识、曝光和点击。"
   },
@@ -480,9 +480,9 @@
     "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L267",
     "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L936"
    ],
-   "note": "suffix 覆盖",
-   "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-   "status": "verified",
+   "note": "2026-12-04 五出口复核：223.5.5.5 / 119.29.29.29 / 1.1.1.1（韩国）与 exit-us 的 8.8.8.8 / 1.1.1.1（美国）全部无解析；疑似废弃域名，规则保留、状态降为待核，下轮复核仍无解析再考虑移除。",
+   "verified": "2026-12-04 五出口均无解析（NXDOMAIN/无记录）",
+   "status": "pending",
    "vendor": "xiaomi",
    "harm": "广告投放与追踪，回传设备标识、曝光和点击。"
   },
@@ -498,9 +498,9 @@
     "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L389",
     "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L938"
    ],
-   "note": "suffix 覆盖",
-   "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-   "status": "verified",
+   "note": "2026-12-04 五出口复核：223.5.5.5 / 119.29.29.29 / 1.1.1.1（韩国）与 exit-us 的 8.8.8.8 / 1.1.1.1（美国）全部无解析；疑似废弃域名，规则保留、状态降为待核，下轮复核仍无解析再考虑移除。",
+   "verified": "2026-12-04 五出口均无解析（NXDOMAIN/无记录）",
+   "status": "pending",
    "vendor": "xiaomi",
    "harm": "广告投放与追踪，回传设备标识、曝光和点击。"
   },
@@ -602,9 +602,9 @@
     "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L293",
     "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L23"
    ],
-   "note": "t1/t5.a.market 子域随之覆盖；不影响 api.installer.xiaomi.com",
-   "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-   "status": "verified",
+   "note": "2026-12-04 五出口复核：223.5.5.5 / 119.29.29.29 / 1.1.1.1（韩国）与 exit-us 的 8.8.8.8 / 1.1.1.1（美国）全部无解析；疑似废弃域名，规则保留、状态降为待核，下轮复核仍无解析再考虑移除。",
+   "verified": "2026-12-04 五出口均无解析（NXDOMAIN/无记录）",
+   "status": "pending",
    "impact": "安装器推荐位不加载，安装功能正常",
    "vendor": "xiaomi",
    "harm": "安装器推荐位，打开安装界面就上报包名和设备信息。"
@@ -621,9 +621,9 @@
     "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L329",
     "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L17"
    ],
-   "note": "Hagezi Xiaomi Tracker",
-   "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-   "status": "verified",
+   "note": "2026-12-04 五出口复核：223.5.5.5 / 119.29.29.29 / 1.1.1.1（韩国）与 exit-us 的 8.8.8.8 / 1.1.1.1（美国）全部无解析；疑似废弃域名，规则保留、状态降为待核，下轮复核仍无解析再考虑移除。",
+   "verified": "2026-12-04 五出口均无解析（NXDOMAIN/无记录）",
+   "status": "pending",
    "vendor": "xiaomi",
    "harm": "广告投放与追踪，回传设备标识、曝光和点击。"
   },
@@ -639,7 +639,7 @@
     "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L92",
     "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L25"
    ],
-   "note": "Hagezi Xiaomi Tracker",
+   "note": "2026-12-04 复核：公共解析返回 CNAME（指向非公开的 .xiaomi.srv 名，无公共 A），域名仍在用，保留拦截。",
    "verified": "2026-12-03 dig A -> b2c-intranet-pri-c3-c4.alb.xiaomi.srv.",
    "status": "verified",
    "vendor": "xiaomi",
@@ -657,7 +657,7 @@
     "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L395",
     "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L26"
    ],
-   "note": "Hagezi Xiaomi Tracker",
+   "note": "2026-12-04 复核：公共解析返回 CNAME（指向非公开的 .xiaomi.srv 名，无公共 A），域名仍在用，保留拦截。",
    "verified": "2026-12-03 dig A -> cname.mione.b2c.srv.",
    "status": "verified",
    "vendor": "xiaomi",
@@ -675,9 +675,9 @@
     "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L192",
     "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L109"
    ],
-   "note": "可能影响信息流内容加载",
-   "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-   "status": "verified",
+   "note": "2026-12-04 五出口复核：223.5.5.5 / 119.29.29.29 / 1.1.1.1（韩国）与 exit-us 的 8.8.8.8 / 1.1.1.1（美国）全部无解析；疑似废弃域名，规则保留、状态降为待核，下轮复核仍无解析再考虑移除。",
+   "verified": "2026-12-04 五出口均无解析（NXDOMAIN/无记录）",
+   "status": "pending",
    "impact": "信息流可能加载失败",
    "vendor": "xiaomi",
    "harm": "内容中心信息流，夹带广告与行为追踪。"
@@ -695,9 +695,9 @@
     "https://data.blissdns.net/mirror/hagezi/dns-blocklists/wildcard/native.xiaomi-onlydomains.txt#L135",
     "https://github.com/smokedzn/xiaomi-dns-filter/blob/main/xiaomi_pihole_block.lst#L58"
    ],
-   "note": "含 virus-engine / flash；云查杀会不可用，本地扫描保留",
-   "verified": "2026-12-03 无 A 记录（可能仅 CNAME/子域）",
-   "status": "verified",
+   "note": "2026-12-04 五出口复核：223.5.5.5 / 119.29.29.29 / 1.1.1.1（韩国）与 exit-us 的 8.8.8.8 / 1.1.1.1（美国）全部无解析；疑似废弃域名，规则保留、状态降为待核，下轮复核仍无解析再考虑移除。",
+   "verified": "2026-12-04 五出口均无解析（NXDOMAIN/无记录）",
+   "status": "pending",
    "impact": "云查杀不可用，本地扫描保留；安全中心上报停止",
    "vendor": "xiaomi",
    "harm": "安全中心云端扫描与上报，会传应用清单和扫描结果。"
@@ -1240,12 +1240,12 @@
    "category": "ime-cloud",
    "label": "讯飞输入法云输入",
    "component": "",
-   "note": "云候选与词库同步接口。；2026-12-04 手机抓包视频里未出现该域，用途待核",
+   "note": "2026-12-04 五出口复核：223.5.5.5 / 119.29.29.29 / 1.1.1.1（韩国）与 exit-us 的 8.8.8.8 / 1.1.1.1（美国）全部无解析；疑似废弃域名，规则保留、状态降为待核，下轮复核仍无解析再考虑移除。",
    "harm": "云候选与词库同步接口。",
    "impact": "云输入、词库同步、语音输入不可用；本地打字不受影响。注意：拦域名拦不全，输入法仍可能直连 IP 或走自己的 DoH，建议优先把输入法切到「离线/基础/单机模式」，其次到系统设置里关掉它的联网权限。",
    "source": "待核：无公开列表行号，按用户要求拦截",
    "sources": [],
-   "verified": "2026-12-04 dig A -> 无 A 记录",
+   "verified": "2026-12-04 五出口均无解析（NXDOMAIN/无记录）",
    "status": "pending"
   },
   {
@@ -1413,9 +1413,9 @@
    "sources": [
     "kr22 /var/log/dnsmasq-queries.log 2026-12-02T22:49~2026-12-04T02:07，32 次查询"
    ],
-   "note": "华佗崩溃与异常上报，附带设备与堆栈信息",
-   "verified": "2026-12-04 kr22 解析日志 32 次 + dig A 无记录",
-   "status": "verified",
+   "note": "2026-12-04 五出口复核：223.5.5.5 / 119.29.29.29 / 1.1.1.1（韩国）与 exit-us 的 8.8.8.8 / 1.1.1.1（美国）全部无解析；疑似废弃域名，规则保留、状态降为待核，下轮复核仍无解析再考虑移除。",
+   "verified": "2026-12-04 五出口均无解析（NXDOMAIN/无记录）",
+   "status": "pending",
    "impact": "腾讯系埋点/广告上报中断；微信、QQ、支付、小程序不受影响",
    "vendor": "tencent",
    "harm": "华佗崩溃上报：华佗崩溃与异常上报，附带设备与堆栈信息。"
@@ -1701,8 +1701,8 @@
    "sources": [
     "policy: Chief 2026-12-04 名单"
    ],
-   "note": "X（Twitter）广告投放与转化追踪域",
-   "verified": "2026-12-04 policy: Chief 2026-12-04 名单 + dig A 无记录",
+   "note": "2026-12-04 五出口复核：223.5.5.5 / 119.29.29.29 / 1.1.1.1（韩国）与 exit-us 的 8.8.8.8 / 1.1.1.1（美国）全部无解析；疑似废弃域名，规则保留、状态降为待核，下轮复核仍无解析再考虑移除。",
+   "verified": "2026-12-04 五出口均无解析（NXDOMAIN/无记录）",
    "status": "pending",
    "impact": "Google/Meta/X 的广告与分析上报中断；搜索、登录、Play 服务、推送、CDN 不受影响",
    "vendor": "x",
@@ -1855,8 +1855,8 @@
    "sources": [
     "手机抓包视频 BV1KmyDzJE99（华为 6 款输入法，2026-12-04）"
    ],
-   "note": "讯飞语音/云输入上报域（视频里讯飞输入法的语音通道）",
-   "verified": "2026-12-04 手机抓包视频 BV1KmyDzJE99（华为 6 款输入法，2026-12-04） | 当前无 A 记录，等启用",
+   "note": "2026-12-04 五出口复核：223.5.5.5 / 119.29.29.29 / 1.1.1.1（韩国）与 exit-us 的 8.8.8.8 / 1.1.1.1（美国）全部无解析；疑似废弃域名，规则保留、状态降为待核，下轮复核仍无解析再考虑移除。",
+   "verified": "2026-12-04 五出口均无解析（NXDOMAIN/无记录）",
    "status": "pending",
    "impact": "云输入、词库同步、语音输入不可用；本地打字不受影响。注意：拦域名拦不全，输入法仍可能直连 IP 或走自己的 DoH，建议优先把输入法切到「离线/基础/单机模式」，其次到系统设置里关掉它的联网权限。",
    "vendor": "iflytek",
@@ -1873,8 +1873,8 @@
    "sources": [
     "手机抓包视频 BV1KmyDzJE99（华为 6 款输入法，2026-12-04）"
    ],
-   "note": "讯飞语音识别/合成服务域（视频里讯飞输入法使用）",
-   "verified": "2026-12-04 手机抓包视频 BV1KmyDzJE99（华为 6 款输入法，2026-12-04） | 当前无 A 记录，等启用",
+   "note": "2026-12-04 五出口复核：223.5.5.5 / 119.29.29.29 / 1.1.1.1（韩国）与 exit-us 的 8.8.8.8 / 1.1.1.1（美国）全部无解析；疑似废弃域名，规则保留、状态降为待核，下轮复核仍无解析再考虑移除。",
+   "verified": "2026-12-04 五出口均无解析（NXDOMAIN/无记录）",
    "status": "pending",
    "impact": "云输入、词库同步、语音输入不可用；本地打字不受影响。注意：拦域名拦不全，输入法仍可能直连 IP 或走自己的 DoH，建议优先把输入法切到「离线/基础/单机模式」，其次到系统设置里关掉它的联网权限。",
    "vendor": "iflytek",
@@ -1909,8 +1909,8 @@
    "sources": [
     "手机抓包视频 BV1KmyDzJE99（华为 6 款输入法，2026-12-04）"
    ],
-   "note": "豆包（ByteDance）输入法日志上报域，视频里基础模式仍上报",
-   "verified": "2026-12-04 手机抓包视频 BV1KmyDzJE99（华为 6 款输入法，2026-12-04） | 当前无 A 记录，等启用",
+   "note": "2026-12-04 五出口复核：223.5.5.5 / 119.29.29.29 / 1.1.1.1（韩国）与 exit-us 的 8.8.8.8 / 1.1.1.1（美国）全部无解析；疑似废弃域名，规则保留、状态降为待核，下轮复核仍无解析再考虑移除。",
+   "verified": "2026-12-04 五出口均无解析（NXDOMAIN/无记录）",
    "status": "pending",
    "impact": "云输入、词库同步、语音输入不可用；本地打字不受影响。注意：拦域名拦不全，输入法仍可能直连 IP 或走自己的 DoH，建议优先把输入法切到「离线/基础/单机模式」，其次到系统设置里关掉它的联网权限。",
    "vendor": "bytedance",
