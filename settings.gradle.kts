@@ -24,3 +24,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "privacy-shield"
 include(":app")
+// 实验分支专用测量客户端，不进主线
+include(":sni-client")

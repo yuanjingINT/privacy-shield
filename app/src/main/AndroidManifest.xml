@@ -58,6 +58,23 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="vpn-dns-filter" />
         </service>
+
+        <!-- 实验分支专用：按 SNI 断连的最小原型与测量入口（不进主线） -->
+        <service
+            android:name=".vpn.SniProbeService"
+            android:exported="false"
+            android:permission="android.permission.BIND_VPN_SERVICE"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="sni-gate-experiment" />
+        </service>
+        <activity
+            android:name=".SniMeasureActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
     </application>
 
 </manifest>
