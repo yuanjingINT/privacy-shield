@@ -10,7 +10,7 @@
 
 | 文件 | 大小 | sha256 |
 | --- | --- | --- |
-| `privacy-shield-v0.1.15.apk` | 待构建 | 待构建 |
+| `privacy-shield-v0.1.15.apk` | 3,040,639 B | `d8802a81a04cd2bc74b2fa19670f371c0bfb2b9e04a60481152651f6dd3e5361` |
 
 - versionCode 16，minSdk 30（Android 11+）。
 - 与 0.1.14 同一把签名证书（`474f32c9…`），可直接覆盖升级。
