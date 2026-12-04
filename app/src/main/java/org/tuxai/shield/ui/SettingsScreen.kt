@@ -93,7 +93,7 @@ fun SettingsScreen(
                 TierCard(tier = tier, selected = settings.tier == tier, onClick = { viewModel.selectTier(tier) })
             }
 
-            item { SectionTitle("加密 DNS 端点（中级 / 最终）") }
+            item { SectionTitle("加密 DNS 端点（中级 / 终极）") }
             item {
                 EndpointEditor(
                     value = settings.dohEndpoint,

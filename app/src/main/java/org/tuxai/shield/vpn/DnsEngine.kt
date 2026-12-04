@@ -48,7 +48,7 @@ class DnsEngine(
             DohClient.query(dohEndpoint, packet)
         }
         if (upstream == null || !DnsWire.isValidResponse(packet, upstream)) {
-            // 中级/最终档 DoH 失败时不静默降级到明文，直接 SERVFAIL，让问题暴露出来
+            // 中级/终极档 DoH 失败时不静默降级到明文，直接 SERVFAIL，让问题暴露出来
             if (health.recordFailure()) onUpstreamProblem()
             return DnsWire.buildEmpty(query, rcode = 2)
         }

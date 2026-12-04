@@ -11,7 +11,7 @@
     <string name="tier_mid_title">中级防护</string>
     <string name="tier_mid_badge">DoH</string>
     <string name="tier_mid_summary">本地拦截 + DNS 经服务器加密转发，运营商看不到查询</string>
-    <string name="tier_full_title">最终防护</string>
+    <string name="tier_full_title">终极防护</string>
     <string name="tier_full_badge">全开</string>
     <string name="tier_full_summary">中级 + 无线 ADB 停用预装监控组件（Phase 3）</string>
 </resources>
